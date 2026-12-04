@@ -538,6 +538,8 @@ def head(title, desc, path, extra=""):
 <meta name="description" content="{desc}">
 <meta name="robots" content="index, follow">
 <meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DSLHNBLJFQ"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-DSLHNBLJFQ');</script>
 <link rel="canonical" href="{BASE}{path}">
 <meta property="og:site_name" content="Arrival Atlas">
 <meta property="og:type" content="website">
