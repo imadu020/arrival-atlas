@@ -20,7 +20,7 @@ LOGO = ('<svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">'
         'fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 NAV = [("/", "Home"), ("/forms/", "All Forms"), ("/compare/", "Compare"),
-       ("/trips/", "Trip Plans"), ("/changes/", "What Changed"), ("/official-links/", "Official Links"),
+       ("/trips/", "Trip Plans"), ("/tools/", "Tools"), ("/changes/", "What Changed"), ("/official-links/", "Official Links"),
        ("/faq/", "FAQ")]
 
 SISTERS = [
@@ -591,10 +591,11 @@ def footer(smartlink=' · <a href="https://araplhn.org/4/a8f63fe529d7d2ade74c86e
 <footer class="site-footer">
   <div class="wrap foot-in">
     <p><strong>Arrival Atlas</strong> — every arrival form, one trip check. An independent guide, not a government website. We never file forms and never charge for anything: we show you the form you need, your filing window, and the official address.</p>
-    <p class="foot-links"><a href="/forms/">All forms</a> · <a href="/compare/">Compare</a> · <a href="/trips/">Trip plans</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a>{smartlink}</p>
+    <p class="foot-links"><a href="/forms/">All forms</a> · <a href="/compare/">Compare</a> · <a href="/trips/">Trip plans</a> · <a href="/tools/">Tools</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a>{smartlink}</p>
     <p class="foot-note">Facts checked on {CHECKED}. Filing windows and rules change often — always confirm on the official site before you travel.</p>
   </div>
 </footer>
+<a class="sticky-cta" href="/#checker">Check your trip →</a>
 <script src="/assets/js/ads.js" defer></script>
 </body>
 </html>
@@ -635,6 +636,14 @@ def page_home():
     for date, title, body, src in CHANGES[:4]:
         changes += (f'<article class="change-item"><p class="change-date">{date}</p>'
                     f'<h3>{title}</h3><p>{body}</p><p class="src">Source: {src}</p></article>')
+    board = ""
+    for f in FORMS:
+        if f["req"] != "required":
+            continue
+        wd = f'{f["window_days"]}d window' if f["window_days"] else "Before check-in"
+        board += (f'<a class="board-row" href="/forms/{f["slug"]}/"><span class="board-dest">{f["country"]}</span>'
+                  f'<span class="board-form">{f["name"]}</span><span class="board-win">{wd}</span>'
+                  f'<span class="board-pill">FREE</span></a>')
     data_js = ("<script>window.FORMS=" + json.dumps(
         [{"slug": f["slug"], "name": f["name"], "country": f["country"],
           "wd": f["window_days"], "req": f["req"], "cost": f["cost"],
@@ -649,10 +658,16 @@ def page_home():
 <main>
 <section class="hero">
   <div class="wrap">
+    <p class="hero-kicker">20 forms · every one free · windows from 24 hours to 7 days</p>
     <h1>Every arrival form. <span class="hl">One trip check.</span></h1>
     <p class="lede">The paper arrival card is disappearing. Thailand, Malaysia, India, Indonesia and a dozen more countries now want a free online form filed inside a short window before you arrive — and copycat sites charge US$10–90 for forms that cost nothing. Pick your destination and your arrival date: we show the form, work out your exact filing window, and link only to the official government address.</p>
   </div>
+  <div class="wrap board" aria-label="Required arrival forms at a glance">
+    <div class="board-head"><span>ARRIVALS BOARD</span><span>Window · Official cost</span></div>
+    {board}
+  </div>
 </section>
+<div class="scam-strip"><div class="wrap"><strong>SCAM ALERT:</strong> Thai Immigration measured at least 10% of arrivals registering through fraudulent TDAC sites in March 2026. Every form here is free on its official site — <a href="/tools/scam-checker/">test any website address before you trust it →</a></div></div>
 {AD_TOP}
 <section class="wrap checker" id="checker">
   <h2>Check your trip</h2>
@@ -681,6 +696,14 @@ def page_home():
     <div class="step"><span class="step-n">1</span><h3>Check</h3><p>Pick your destination and arrival date above. We name the form and compute your personal filing window — the day it opens and the day it closes.</p></div>
     <div class="step"><span class="step-n">2</span><h3>Wait for the window</h3><p>Most forms only open 1–7 days before arrival. Filing early is impossible, not just unnecessary — so the window, not the form, is what to plan around.</p></div>
     <div class="step"><span class="step-n">3</span><h3>File officially — free</h3><p>Every form here is filed on one official government address, and every one is free (Aruba's separate $20 sustainability fee is the one exception, stated plainly). We never file forms ourselves.</p></div>
+  </div>
+</section>
+<section class="wrap">
+  <h2>Free traveller tools</h2>
+  <div class="tool-grid">
+    <a class="tool-card" href="/tools/scam-checker/"><span class="tool-tag">Scam shield</span><h3>Is this site a scam?</h3><p>Paste any arrival-form website address and get a verdict against the 20 official government addresses — plus a price check: tell us what a site quoted you and we compare it with the official cost (free).</p><span class="sys-go">Test a website →</span></a>
+    <a class="tool-card" href="/tools/checklist/"><span class="tool-tag">Multi-leg trips</span><h3>Trip checklist builder</h3><p>Going to more than one country? Add up to 6 stops with their arrival dates and get one filing schedule — every form, its exact window, in the order the windows open — ready to print.</p><span class="sys-go">Build my checklist →</span></a>
+    <a class="tool-card" href="/compare/"><span class="tool-tag">All 20 forms</span><h3>Compare every form</h3><p>Windows, costs and official addresses for all twenty arrival forms side by side — the fastest way to see which clock your trip runs on.</p><span class="sys-go">See the table →</span></a>
   </div>
 </section>
 <section class="wrap">
@@ -942,6 +965,122 @@ def page_trip(t):
     extra = faq_schema(t["faq"]) + web_schema(title, desc, f'/trips/{t["slug"]}/')
     return head(title, desc, f'/trips/{t["slug"]}/', extra) + body
 
+
+TOOL_FAQ_SCAM = [
+ ("How does the scam-site checker work?", "Paste the address of the site you are looking at. We compare its domain with the 20 official arrival-form addresses published on this site. An exact match (or a page on the official domain) passes. Anything else is flagged with the specific warning signs we found — form-name words in the domain, 'official' or 'apply' padding, or a non-government address. The check runs entirely in your browser; the address you paste is never sent anywhere."),
+ ("A site says it is 'official' but your checker flags it. Who is right?", "Arrival forms live on exactly one government address each — they are listed on our official links page. A commercial site can be a legitimate paid agent, but it is never the government, and the form itself is always free on the official address. If a site charges for the form, you do not need it."),
+ ("I already paid a copycat site. What now?", "File again on the official site inside your window — a copycat submission may never reach the immigration system. Then contact your card issuer about the charge, and change any password you reused on that site."),
+ ("What should an arrival form cost?", "Nothing. Every official arrival form on this site is free. The single exception is Aruba: its form is free, but the official portal also collects a real US$20 sustainability fee from most air arrivals. Any other charge, for any form, is a third party's markup."),
+]
+TOOL_FAQ_LIST = [
+ ("How does the trip checklist builder work?", "Add each country you will arrive in, with its arrival date. The builder works out each form's personal filing window — the day it opens and the day it closes — sorts your forms into the order the windows open, and prints as a clean checklist. It runs entirely in your browser: nothing is stored or sent anywhere, and it never asks for passport details."),
+ ("Can one trip really need several arrival forms?", "Yes. Each country runs its own form on its own clock. A Thailand → Malaysia → Singapore → Indonesia loop needs four forms, and because each window is tied to that country's arrival date, they open one by one as you travel — which is exactly what the schedule shows."),
+ ("What do I do with the printed checklist?", "Tick each form off as you file it inside its window, and keep the printout with your travel documents. Each row carries the one official address to file on, so you never have to search for it — searching is how travellers land on copycat sites."),
+]
+
+def forms_data_js():
+    return ("<script>window.FORMS=" + json.dumps(
+        [{"slug": f["slug"], "name": f["name"], "country": f["country"],
+          "wd": f["window_days"], "req": f["req"], "cost": f["cost"],
+          "citizen": f["citizen"], "window_text": f["window_text"],
+          "official": f["official"], "official_label": f["official_label"]}
+         for f in FORMS]) + ";</script>\n")
+
+def page_tools():
+    title = "Free Arrival Form Tools — Scam-Site Checker & Trip Checklist | Arrival Atlas"
+    desc = "Two free tools: test any arrival-form website against the official addresses, and build a printable multi-country filing checklist with every window."
+    body = f"""{header("/tools/")}
+<main>
+<section class="wrap page-head">
+  <h1>Free tools for arrival forms</h1>
+  <p class="lede">Two tools, both free, both running entirely in your browser — nothing you enter is stored or sent anywhere.</p>
+</section>
+{AD_TOP}
+<section class="wrap">
+  <div class="tool-grid">
+    <a class="tool-card" href="/tools/scam-checker/"><span class="tool-tag">Scam shield</span><h3>Is this site a scam?</h3><p>Paste any arrival-form website address for a verdict against the 20 official government addresses, plus a price check against the official cost of every form.</p><span class="sys-go">Test a website →</span></a>
+    <a class="tool-card" href="/tools/checklist/"><span class="tool-tag">Multi-leg trips</span><h3>Trip checklist builder</h3><p>Add up to 6 stops with arrival dates and get one filing schedule — every form and its exact window, in the order the windows open — ready to print.</p><span class="sys-go">Build my checklist →</span></a>
+  </div>
+  <p class="muted">Looking for one country's form instead? The <a href="/#checker">trip checker</a> covers a single destination, and <a href="/compare/">compare</a> shows all twenty forms side by side.</p>
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    return head(title, desc, "/tools/", web_schema(title, desc, "/tools/")) + body
+
+def page_scam_checker():
+    title = "Is This Arrival Form Site a Scam? — Free URL & Price Checker | Arrival Atlas"
+    desc = "Paste any TDAC, MDAC or arrival-form website address: instant verdict against the 20 official government addresses, plus a price check. Free, in-browser."
+    opts = "".join(f'<option value="{f["slug"]}">{f["country"]} — {f["name"]} (official: {f["cost"]})</option>' for f in FORMS)
+    body = f"""{header("/tools/")}
+<main>
+<section class="wrap page-head">
+  <p class="crumb"><a href="/tools/">Tools</a> / Scam-site checker</p>
+  <h1>Is this arrival-form site a scam?</h1>
+  <p class="lede">In March 2026 Thai Immigration said at least 10% of foreign arrivals had registered through fraudulent TDAC websites — sites that copy the free form and add a charge (one large commercial service charges US$69.99 for the TDAC alone). Paste the address of the site in front of you: we compare it with the 20 official government addresses and tell you plainly.</p>
+</section>
+{AD_TOP}
+<section class="wrap tool-panel">
+  <h2>1 · Test the website address</h2>
+  <label class="tool-label">Website address (URL)
+    <input type="text" id="sc-url" placeholder="e.g. https://tdac.immigration.go.th" autocomplete="off" spellcheck="false"></label>
+  <p><button class="btn" id="sc-go" type="button">Test this address</button></p>
+  <div id="sc-result" aria-live="polite"></div>
+  <h2>2 · Test the price you were quoted</h2>
+  <div class="checker-grid">
+    <label class="tool-label">Which form?
+      <select id="pc-form">{opts}</select></label>
+    <label class="tool-label">Price quoted (US$)
+      <input type="number" id="pc-price" min="0" step="0.01" placeholder="0"></label>
+  </div>
+  <p><button class="btn" id="pc-go" type="button">Check this price</button></p>
+  <div id="pc-result" aria-live="polite"></div>
+  <p class="muted">Both checks run entirely in your browser — the address and price you enter are never stored or sent anywhere. The official addresses and costs are the ones published on our <a href="/official-links/">official links</a> page, checked on {CHECKED}.</p>
+</section>
+<section class="wrap">
+  <h2>Questions about arrival-form scams</h2>
+  {faq_html(TOOL_FAQ_SCAM)}
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    extra = faq_schema(TOOL_FAQ_SCAM) + web_schema(title, desc, "/tools/scam-checker/") + forms_data_js() + '<script src="/assets/js/tools.js" defer></script>\n'
+    return head(title, desc, "/tools/scam-checker/", extra) + body
+
+def page_checklist():
+    title = "Trip Checklist Builder — Every Arrival Form for Multi-Country Trips | Arrival Atlas"
+    desc = "Add up to 6 stops with arrival dates: one printable filing schedule with every arrival form's exact window, in the order the windows open. Free."
+    body = f"""{header("/tools/")}
+<main>
+<section class="wrap page-head">
+  <p class="crumb"><a href="/tools/">Tools</a> / Trip checklist</p>
+  <h1>Trip checklist builder</h1>
+  <p class="lede">One country, one form. Several countries — a filing schedule. Add each stop on your trip with its arrival date and we work out every form's window, sort them into the order the windows open, and lay it out ready to print and tick off.</p>
+</section>
+{AD_TOP}
+<section class="wrap tool-panel no-print">
+  <div id="cl-legs"></div>
+  <p><button class="btn" id="cl-add" type="button">+ Add another stop</button>
+  <button class="btn btn-alt" id="cl-build" type="button">Build my checklist</button></p>
+  <p class="muted">Up to 6 stops. Runs entirely in your browser — nothing is stored or sent anywhere, and it never asks for passport details.</p>
+</section>
+<section class="wrap">
+  <div id="cl-result" aria-live="polite"></div>
+</section>
+<section class="wrap">
+  <h2>Questions about multi-country trips</h2>
+  {faq_html(TOOL_FAQ_LIST)}
+  <p class="src">Windows and costs checked on {CHECKED} against official sources — see each form's page for its named source.</p>
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    extra = faq_schema(TOOL_FAQ_LIST) + web_schema(title, desc, "/tools/checklist/") + forms_data_js() + '<script src="/assets/js/tools.js" defer></script>\n'
+    return head(title, desc, "/tools/checklist/", extra) + body
+
 def page_faq():
     title = "Arrival Form FAQ — TDAC, MDAC & Arrival Card Questions Answered | Arrival Atlas"
     desc = "Answers to the questions travellers ask most: Are arrival cards free? When does the TDAC window open? How do I spot a fake site? Checked 4 December 2026."
@@ -1053,6 +1192,9 @@ def main():
     emit("trips/index.html", page_trips_index(), "/trips/")
     for t in TRIPS:
         emit(f'trips/{t["slug"]}/index.html', page_trip(t), f'/trips/{t["slug"]}/')
+    emit("tools/index.html", page_tools(), "/tools/")
+    emit("tools/scam-checker/index.html", page_scam_checker(), "/tools/scam-checker/")
+    emit("tools/checklist/index.html", page_checklist(), "/tools/checklist/")
     emit("faq/index.html", page_faq(), "/faq/")
     emit("about/index.html", page_about(), "/about/")
     emit("privacy/index.html", page_privacy(), "/privacy/")
