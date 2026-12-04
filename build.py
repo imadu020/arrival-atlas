@@ -12,6 +12,7 @@ import json, os
 BASE = "https://arrival-atlas.pages.dev"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CHECKED = "4 December 2026"
+INDEXNOW_KEY = "98690a281261e1d07929251c68a59e48"
 ACCENT = "#0066FF"
 
 LOGO = ('<svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">'
@@ -1057,6 +1058,7 @@ def main():
     items = "".join(f'  <url><loc>{BASE}{u}</loc><lastmod>2026-12-04</lastmod></url>\n' for u in urls)
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + items + "</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
+    write(INDEXNOW_KEY + ".txt", INDEXNOW_KEY)
     print(f"Built {len(urls)} pages + 404")
 
 if __name__ == "__main__":
