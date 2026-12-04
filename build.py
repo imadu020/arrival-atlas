@@ -586,7 +586,7 @@ def sisters():
 </section>
 """
 
-def footer(smartlink=""):
+def footer(smartlink=' · <a href="https://araplhn.org/4/a8f63fe529d7d2ade74c86ec7f2a3442" target="_blank" rel="sponsored noopener">Sponsored</a>'):
     return f"""{sisters()}
 <footer class="site-footer">
   <div class="wrap foot-in">

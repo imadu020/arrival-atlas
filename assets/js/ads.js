@@ -1,10 +1,11 @@
-/* Arrival Atlas — ad loader. Adsterra NOT yet registered for this site:
-   the config below is an EMPTY scaffold. When the site is registered in the
-   account chain, the real unit codes go into window.ADS_CONFIG.slots
-   ("page-top" = 728x90 banner · "page-bottom" = 300x250 banner + Native banner).
-   Until then every slot removes itself — no empty box ever shows. */
+/* Arrival Atlas — ad loader. Adsterra wired 4 Dec 2026 (site 6251706).
+   page-top = 728x90 banner · page-bottom = 300x250 banner + Native banner
+   (below content). Empty slots remove themselves — nothing shows. */
 window.ADS_CONFIG = {
-  slots: {}
+  slots: {
+    "page-top": "<script>atOptions={'key':'c95371712e8bb4c6573da533873ae3c5','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/c95371712e8bb4c6573da533873ae3c5/invoke.js\"></script>",
+    "page-bottom": "<script>atOptions={'key':'f638ecf03613842e563c3398869af80b','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/f638ecf03613842e563c3398869af80b/invoke.js\"></script><script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bauval.org/21/8c75e5c34670ad0c9f41c5d7357c1f46/invoke.js\"></script><div id=\"container-8c75e5c34670ad0c9f41c5d7357c1f46\"></div>"
+  }
 };
 (function () {
   var cfg = window.ADS_CONFIG || { slots: {} };
