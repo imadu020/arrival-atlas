@@ -24,11 +24,10 @@ NAV = [("/", "Home"), ("/forms/", "All Forms"), ("/compare/", "Compare"),
        ("/faq/", "FAQ")]
 
 SISTERS = [
-    ("ETA Atlas", "E", "#FFD500", "https://eta-atlas.pages.dev/?ref=arrival-atlas", "ETIAS, ESTA, UK ETA — the authorisation you need before you book"),
-    ("Work-Abroad Finder", "W", "#283593", "https://work-abroad-finder.pages.dev/?ref=arrival-atlas", "Working holidays open to your passport"),
-    ("Descent Atlas", "D", "#008080", "https://citizenship-atlas.pages.dev/?ref=arrival-atlas", "Citizenship through a parent or grandparent"),
-    ("WebMint", "M", "#25FB8E", "https://webmintpk.pages.dev/?ref=arrival-atlas", "Every free tool and website in one place"),
-    ("ScholarPath", "S", "#008000", "https://web.scholarpath.workers.dev/?ref=arrival-atlas", "Scholarships for Pakistani students"),
+    ("ETA Atlas", "E", "#FFD500", "https://eta-atlas.pages.dev/?ref=arrival-atlas", "Every electronic travel authorisation (ETIAS, ETA, ESTA) checked for your trip"),
+    ("Travel Rules Wire", "T", "#00695C", "https://travel-rules-wire.pages.dev/?ref=arrival-atlas", "Travel rule changes, logged and dated as they happen"),
+    ("Work-Abroad Finder", "W", "#283593", "https://work-abroad-finder.pages.dev/?ref=arrival-atlas", "Official work-abroad schemes matched to your passport and age"),
+    ("UAE Fines Hub", "U", "#BF360C", "https://uae-fines-hub.pages.dev/?ref=arrival-atlas", "UAE visa status, overstay fines and exit rules in plain words"),
 ]
 
 # ---------------------------------------------------------------- forms
@@ -576,12 +575,12 @@ def header(current):
 
 def sisters():
     cards = "".join(
-        f'<a class="sister-card" style="--sc:{c}" href="{u}" target="_blank" rel="noopener">'
+        f'<a class="sister-card" style="--sc:{c}" href="{u}">'
         f'<span class="sister-mark">{m}</span><span class="sister-body"><strong>{n}</strong>'
         f'<span>{d}</span></span><span class="sister-go">Open →</span></a>'
         for n, m, c, u, d in SISTERS)
     return f"""<section class="sisters wrap">
-  <h2>More free tools from the same maker</h2>
+  <h2>Related sites</h2>
   <div class="sister-grid">{cards}</div>
 </section>
 """
