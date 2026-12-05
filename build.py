@@ -28,6 +28,8 @@ SISTERS = [
     ("Travel Rules Wire", "T", "#00695C", "https://travel-rules-wire.pages.dev/?ref=arrival-atlas", "Travel rule changes, logged and dated as they happen"),
     ("Work-Abroad Finder", "W", "#283593", "https://work-abroad-finder.pages.dev/?ref=arrival-atlas", "Official work-abroad schemes matched to your passport and age"),
     ("UAE Fines Hub", "U", "#BF360C", "https://uae-fines-hub.pages.dev/?ref=arrival-atlas", "UAE visa status, overstay fines and exit rules in plain words"),
+    ("CanIPackIt", "C", "#AD1457", "https://canipackit.pages.dev/?ref=arrival-atlas", "Food &amp; customs packing checker"),
+    ("CertRoute", "C", "#C62828", "https://certroute.pages.dev/?ref=arrival-atlas", "Vaccine certificate checker"),
 ]
 
 # ---------------------------------------------------------------- forms
@@ -596,6 +598,7 @@ DIRECTORY = [
         ("Meritwala", "https://meritwala.pages.dev", "MDCAT merit calculator"),
         ("GradeHisab", "https://gradehisab.pages.dev", "GPA &amp; CGPA calculator"),
         ("Typing Test Hub", "https://typingtesthub.pages.dev", "Typing speed test &amp; courses"),
+        ("FundsProof", "https://fundsproof.pages.dev", "Proof-of-funds calculator for visas"),
     ]),
     ("Travel & Visas", [
         ("ETA Atlas", "https://eta-atlas.pages.dev", "ETA, ESTA &amp; ETIAS checker"),
@@ -605,6 +608,10 @@ DIRECTORY = [
         ("Work-Abroad Finder", "https://work-abroad-finder.pages.dev", "Work abroad by passport &amp; age"),
         ("UAE Fines Hub", "https://uae-fines-hub.pages.dev", "UAE fines &amp; overstay costs"),
         ("Gulf Settlement Wire", "https://gulf-settlement-wire.pages.dev", "Gulf gratuity &amp; settlement rights"),
+        ("PaperChain", "https://paperchain.pages.dev", "Apostille &amp; attestation chain builder"),
+        ("CanIPackIt", "https://canipackit.pages.dev", "Food &amp; customs packing checker"),
+        ("Family Rights Atlas", "https://family-rights-atlas.pages.dev", "Spouse &amp; dependant rights abroad"),
+        ("CertRoute", "https://certroute.pages.dev", "Vaccine certificate checker"),
     ]),
     ("Creator Tools", [
         ("CreatorFlow", "https://creatorsflow-ai.pages.dev", "Free tools for YouTubers"),
@@ -612,6 +619,11 @@ DIRECTORY = [
         ("Creator Money Wire", "https://creator-money-wire.pages.dev", "YouTube pay &amp; policy news"),
         ("YT Earnings", "https://yt-earnings.pages.dev", "YouTube money calculator"),
         ("PriceMyDeal", "https://pricemydeal.pages.dev", "Brand-deal price calculator"),
+        ("CutMint", "https://cutmint.pages.dev", "Auto video editor in your browser"),
+        ("SoundMint", "https://soundmint-b7t.pages.dev", "Beat maker &amp; voice studio"),
+        ("ToonMint", "https://toonmint.pages.dev", "Cartoon &amp; animation maker"),
+        ("PhotoMint", "https://photomint.pages.dev", "Photo editor &amp; ID photos"),
+        ("GuestMint", "https://guestmint.pages.dev", "Record podcast guests remotely"),
     ]),
     ("Money & Pakistan Tools", [
         ("PakCalc", "https://pakcalc.pages.dev", "Pakistan income tax calculator"),
@@ -635,6 +647,7 @@ DIRECTORY = [
         ("AniMint", "https://animint.pages.dev", "Anime charts, seasons &amp; manga"),
         ("Anime Watch-Order Wire", "https://anime-watch-order-wire.pages.dev", "Anime watch orders &amp; filler skips"),
         ("Whirlpop", "https://whirlpop.pages.dev", "Spin wheel &amp; name picker"),
+        ("PartyMint", "https://partymint.pages.dev", "Multiplayer party games on phones"),
     ]),
     ("Hub", [
         ("WebMint", "https://webmintpk.pages.dev", "All our sites in one hub"),
