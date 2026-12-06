@@ -33,7 +33,12 @@ SISTERS = [
 ]
 
 # ---------------------------------------------------------------- forms
-# window_days = how many days before arrival the filing window opens (None = no fixed window).
+# window_days = stated window length in days (None = no fixed window). open_days (optional) =
+# how many days before arrival the window actually opens when the official rule counts the
+# submission/arrival day inside the stated window (e.g. MDAC & SGAC: a 3-day window counting
+# the submission/arrival day opens 2 days before arrival — ICA example: 30 June arrival files
+# from 28 June; MDAC example: 10 December arrival files from 8 December). Checker data emits
+# open_days as wd so displayed windows match the official examples exactly.
 # req: required | optional | pilot.  citizen: files | exempt (for the destination's own citizens).
 FORMS = [
  dict(slug="thailand-tdac", name="TDAC", full="Thailand Digital Arrival Card", country="Thailand", region="Southeast Asia",
@@ -59,7 +64,7 @@ FORMS = [
  dict(slug="malaysia-mdac", name="MDAC", full="Malaysia Digital Arrival Card", country="Malaysia", region="Southeast Asia",
       req="required", status="Required for foreign visitors", since="1 January 2024",
       status_line="Compulsory for foreign citizens since 1 January 2024 — file it for every visit, however short.",
-      window_days=3, window_text="Within the 3 days before arrival",
+      window_days=3, open_days=2, window_text="Within the 3 days before arrival, including the submission day",
       cost="Free", citizen="exempt",
       official="https://imigresen-online.imi.gov.my/mdac/main", official_label="imigresen-online.imi.gov.my",
       operator="Immigration Department of Malaysia",
@@ -75,11 +80,11 @@ FORMS = [
       source="Immigration Department of Malaysia — MDAC pages, read 4 December 2026",
       faq=[("Do Singaporeans need an MDAC?", "No. Singapore citizens are exempt from the MDAC. Almost every other foreign visitor must file one."),
            ("How much does the MDAC cost?", "Nothing. It is free on the official Immigration Department site. A charge means you are on a commercial copy."),
-           ("Can I file the MDAC a week ahead?", "No. The window is the 3 days before arrival. Set a reminder for 3 days out instead.")]),
+           ("Can I file the MDAC a week ahead?", "No. The window is the 3 days before arrival, counting the submission day itself — for example, a 10 December arrival can be filed from 8 December. Set a reminder for that day instead.")]),
  dict(slug="singapore-sgac", name="SG Arrival Card", full="SG Arrival Card with Electronic Health Declaration", country="Singapore", region="Southeast Asia",
       req="required", status="Required — with health declaration", since="March 2020 (electronic health declaration); permanent replacement for the paper card",
       status_line="Every visitor files it online before arrival — it carries Singapore's electronic health declaration.",
-      window_days=3, window_text="Within the 3 days before arrival, including the arrival day",
+      window_days=3, open_days=2, window_text="Within the 3 days before arrival, including the arrival day",
       cost="Free", citizen="exempt",
       official="https://eservices.ica.gov.sg/sgarrivalcard", official_label="eservices.ica.gov.sg",
       operator="Immigration & Checkpoints Authority (ICA), Singapore",
@@ -729,7 +734,7 @@ def page_home():
                   f'<span class="board-pill">FREE</span></a>')
     data_js = ("<script>window.FORMS=" + json.dumps(
         [{"slug": f["slug"], "name": f["name"], "country": f["country"],
-          "wd": f["window_days"], "req": f["req"], "cost": f["cost"],
+          "wd": f.get("open_days", f["window_days"]), "req": f["req"], "cost": f["cost"],
           "citizen": f["citizen"], "window_text": f["window_text"],
           "official": f["official"], "official_label": f["official_label"]}
          for f in FORMS]) + ";</script>\n")
@@ -1065,7 +1070,7 @@ TOOL_FAQ_LIST = [
 def forms_data_js():
     return ("<script>window.FORMS=" + json.dumps(
         [{"slug": f["slug"], "name": f["name"], "country": f["country"],
-          "wd": f["window_days"], "req": f["req"], "cost": f["cost"],
+          "wd": f.get("open_days", f["window_days"]), "req": f["req"], "cost": f["cost"],
           "citizen": f["citizen"], "window_text": f["window_text"],
           "official": f["official"], "official_label": f["official_label"]}
          for f in FORMS]) + ";</script>\n")
