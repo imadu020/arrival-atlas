@@ -707,6 +707,12 @@ def web_schema(name, desc, path):
             "isPartOf": {"@type": "WebSite", "name": "Arrival Atlas", "url": BASE + "/"}}
     return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
 
+def crumbs_schema(items):
+    data = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n,
+                                 "item": BASE + u} for i, (n, u) in enumerate(items)]}
+    return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
+
 REQ_CLASS = {"required": "chip-need", "optional": "chip-border", "pilot": "chip-future"}
 REQ_LABEL = {"required": "Required", "optional": "Optional — faster", "pilot": "Pilot — rolling out"}
 
@@ -833,7 +839,7 @@ def page_forms_index():
 </main>
 {footer()}
 """
-    return head(title, desc, "/forms/", web_schema(title, desc, "/forms/")) + body
+    return head(title, desc, "/forms/", web_schema(title, desc, "/forms/") + crumbs_schema([("Home", "/"), ("All Forms", "/forms/")])) + body
 
 def page_form(f):
     steps = "".join(f"<li>{x}</li>" for x in f["steps"])
@@ -890,7 +896,7 @@ def page_form(f):
 </main>
 {footer()}
 """
-    extra = faq_schema(f["faq"]) + web_schema(title, desc, f'/forms/{f["slug"]}/')
+    extra = faq_schema(f["faq"]) + web_schema(title, desc, f'/forms/{f["slug"]}/') + crumbs_schema([("Home", "/"), ("All Forms", "/forms/"), (f["name"], f'/forms/{f["slug"]}/')])
     return head(title, desc, f'/forms/{f["slug"]}/', extra) + body
 
 def page_compare():
@@ -928,7 +934,7 @@ def page_compare():
 </main>
 {footer()}
 """
-    return head(title, desc, "/compare/", web_schema(title, desc, "/compare/")) + body
+    return head(title, desc, "/compare/", web_schema(title, desc, "/compare/") + crumbs_schema([("Home", "/"), ("Compare", "/compare/")])) + body
 
 def page_changes():
     items = ""
@@ -951,7 +957,7 @@ def page_changes():
 </main>
 {footer()}
 """
-    return head(title, desc, "/changes/", web_schema(title, desc, "/changes/")) + body
+    return head(title, desc, "/changes/", web_schema(title, desc, "/changes/") + crumbs_schema([("Home", "/"), ("What changed", "/changes/")])) + body
 
 def page_official_links():
     rows = ""
@@ -986,7 +992,7 @@ def page_official_links():
 </main>
 {footer()}
 """
-    return head(title, desc, "/official-links/", web_schema(title, desc, "/official-links/")) + body
+    return head(title, desc, "/official-links/", web_schema(title, desc, "/official-links/") + crumbs_schema([("Home", "/"), ("Official links", "/official-links/")])) + body
 
 def page_trips_index():
     cards = "".join(
@@ -1012,7 +1018,7 @@ def page_trips_index():
 </main>
 {footer()}
 """
-    return head(title, desc, "/trips/", web_schema(title, desc, "/trips/")) + body
+    return head(title, desc, "/trips/", web_schema(title, desc, "/trips/") + crumbs_schema([("Home", "/"), ("Trip plans", "/trips/")])) + body
 
 def page_trip(t):
     stop_rows = ""
@@ -1051,7 +1057,7 @@ def page_trip(t):
 </main>
 {footer()}
 """
-    extra = faq_schema(t["faq"]) + web_schema(title, desc, f'/trips/{t["slug"]}/')
+    extra = faq_schema(t["faq"]) + web_schema(title, desc, f'/trips/{t["slug"]}/') + crumbs_schema([("Home", "/"), ("Trip plans", "/trips/"), (t["name"], f'/trips/{t["slug"]}/')])
     return head(title, desc, f'/trips/{t["slug"]}/', extra) + body
 
 
@@ -1096,7 +1102,7 @@ def page_tools():
 </main>
 {footer()}
 """
-    return head(title, desc, "/tools/", web_schema(title, desc, "/tools/")) + body
+    return head(title, desc, "/tools/", web_schema(title, desc, "/tools/") + crumbs_schema([("Home", "/"), ("Tools", "/tools/")])) + body
 
 def page_scam_checker():
     title = "Is This Arrival Form Site a Scam? — Free URL & Price Checker | Arrival Atlas"
@@ -1135,7 +1141,7 @@ def page_scam_checker():
 </main>
 {footer()}
 """
-    extra = faq_schema(TOOL_FAQ_SCAM) + web_schema(title, desc, "/tools/scam-checker/") + forms_data_js() + '<script src="/assets/js/tools.js" defer></script>\n'
+    extra = faq_schema(TOOL_FAQ_SCAM) + web_schema(title, desc, "/tools/scam-checker/") + crumbs_schema([("Home", "/"), ("Tools", "/tools/"), ("Scam Checker", "/tools/scam-checker/")]) + forms_data_js() + '<script src="/assets/js/tools.js" defer></script>\n'
     return head(title, desc, "/tools/scam-checker/", extra) + body
 
 def page_checklist():
@@ -1167,7 +1173,7 @@ def page_checklist():
 </main>
 {footer()}
 """
-    extra = faq_schema(TOOL_FAQ_LIST) + web_schema(title, desc, "/tools/checklist/") + forms_data_js() + '<script src="/assets/js/tools.js" defer></script>\n'
+    extra = faq_schema(TOOL_FAQ_LIST) + web_schema(title, desc, "/tools/checklist/") + crumbs_schema([("Home", "/"), ("Tools", "/tools/"), ("Trip Checklist", "/tools/checklist/")]) + forms_data_js() + '<script src="/assets/js/tools.js" defer></script>\n'
     return head(title, desc, "/tools/checklist/", extra) + body
 
 def page_faq():
@@ -1187,7 +1193,7 @@ def page_faq():
 </main>
 {footer()}
 """
-    return head(title, desc, "/faq/", faq_schema(FAQ_PAGE) + web_schema(title, desc, "/faq/")) + body
+    return head(title, desc, "/faq/", faq_schema(FAQ_PAGE) + web_schema(title, desc, "/faq/") + crumbs_schema([("Home", "/"), ("FAQ", "/faq/")])) + body
 
 def page_about():
     title = "About Arrival Atlas — What This Site Is (and Is Not)"
@@ -1217,7 +1223,7 @@ def page_about():
 </main>
 {footer()}
 """
-    return head(title, desc, "/about/", web_schema(title, desc, "/about/")) + body
+    return head(title, desc, "/about/", web_schema(title, desc, "/about/") + crumbs_schema([("Home", "/"), ("About", "/about/")])) + body
 
 def page_privacy():
     title = "Privacy — Arrival Atlas"
@@ -1243,7 +1249,7 @@ def page_privacy():
 </main>
 {footer()}
 """
-    return head(title, desc, "/privacy/", web_schema(title, desc, "/privacy/")) + body
+    return head(title, desc, "/privacy/", web_schema(title, desc, "/privacy/") + crumbs_schema([("Home", "/"), ("Privacy", "/privacy/")])) + body
 
 def page_404():
     title = "Page not found — Arrival Atlas"
