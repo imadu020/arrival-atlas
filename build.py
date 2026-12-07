@@ -563,7 +563,7 @@ def head(title, desc, path, extra=""):
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 {extra}</head>
 """
@@ -757,18 +757,14 @@ def page_home():
 <main>
 <section class="hero">
   <div class="wrap">
-    <p class="hero-kicker">20 forms · every one free · windows from 24 hours to 7 days</p>
+    <p class="eyebrow eyebrow-light">Digital arrival forms</p>
     <h1>Land with your arrival form <span class="hl">already filed — free.</span></h1>
     <p class="lede">The paper arrival card is disappearing. Thailand, Malaysia, India, Indonesia and a dozen more countries now want a free online form filed inside a short window before you arrive — and copycat sites charge US$10–90 for forms that cost nothing. Pick your destination and your arrival date: we show the form, work out your exact filing window, and link only to the official government address.</p>
+    <div class="proof" aria-label="Arrival Atlas in numbers"><div class="stat"><strong>20</strong><span>arrival forms covered</span></div><div class="stat"><strong>24 hours</strong><span>shortest filing window — New Zealand</span></div><div class="stat"><strong>US$0</strong><span>official cost of every form</span></div></div>
   </div>
-  <div class="wrap board" aria-label="Required arrival forms at a glance">
-    <div class="board-head"><span>ARRIVALS BOARD</span><span>Window · Official cost</span></div>
-    {board}
-  </div>
-</section>
-<div class="scam-strip"><div class="wrap"><strong>SCAM ALERT:</strong> Thai Immigration measured at least 10% of arrivals registering through fraudulent TDAC sites in March 2026. Every form here is free on its official site — <a href="/tools/scam-checker/">test any website address before you trust it →</a></div></div>
-{AD_TOP}
-<section class="wrap checker" id="checker">
+  <div class="wrap">
+    <div class="checker" id="checker">
+      <p class="eyebrow">01 · Start here</p>
   <h2>Check your trip</h2>
   <div class="checker-grid">
     <label>Where are you arriving?
@@ -780,25 +776,58 @@ def page_home():
   <div id="ck-result" class="ck-result" aria-live="polite"></div>
   <p class="mt-save-row"><button type="button" class="btn btn-alt" id="ck-save">Save this trip to My trips</button> <span id="ck-save-msg" class="muted" aria-live="polite"></span></p>
   <p class="muted">The checker runs entirely in your browser and never asks for passport details. Checking stores nothing — a trip is only saved, on this device, when you tap the save button.</p>
+</div>
+    <div class="trip-panel" aria-label="Example trip checklist: Malaysia MDAC">
+      <div class="tp-head"><p class="eyebrow">A real trip checklist</p><span class="chip chip-need">Required</span></div>
+      <h3>Malaysia — MDAC</h3>
+      <p class="tp-sub">Malaysia Digital Arrival Card · compulsory for foreign citizens since 1 January 2024 · free</p>
+      <ul class="tp-list">
+        <li><span class="tp-box" aria-hidden="true"></span><span><strong>File inside the window:</strong> within the 3 days before arrival, including the submission day — a 10 December arrival files from 8 December.</span></li>
+        <li><span class="tp-box" aria-hidden="true"></span><span><strong>Have ready:</strong> your passport, your travel dates and flight details, and your address in Malaysia.</span></li>
+        <li><span class="tp-box" aria-hidden="true"></span><span><strong>File only on the official site:</strong> imigresen-online.imi.gov.my — every other address is a commercial copy.</span></li>
+        <li><span class="tp-box" aria-hidden="true"></span><span><strong>Keep the confirmation:</strong> some travellers are asked for the MDAC PIN or email at the gate.</span></li>
+        <li><span class="tp-box" aria-hidden="true"></span><span><strong>Repeat for every entry:</strong> file a fresh MDAC for each trip to Malaysia.</span></li>
+      </ul>
+      <p class="tp-foot">Every item comes from our <a href="/forms/malaysia-mdac/">Malaysia MDAC guide</a>. Run the check above, save the trip, and My trips builds a checklist like this for your destination.</p>
+    </div>
+  </div>
 </section>
+<div class="scam-strip"><div class="wrap"><strong>SCAM ALERT:</strong> Thai Immigration measured at least 10% of arrivals registering through fraudulent TDAC sites in March 2026. Every form here is free on its official site — <a href="/tools/scam-checker/">test any website address before you trust it →</a></div></div>
+{AD_TOP}
+
 {AD_RES}
-<section class="wrap my-trips" id="my-trips">
+<section class="band band-tint"><div class="wrap">
+  <p class="eyebrow">02 · Arrivals board</p>
+  <h2>Required arrival forms at a glance</h2>
+  <div class="board" aria-label="Required arrival forms at a glance">
+    <div class="board-head"><span>ARRIVALS BOARD</span><span>Window · Official cost</span></div>
+    {board}
+  </div>
+</div></section>
+<section class="band"><div class="wrap my-trips" id="my-trips">
+  <p class="eyebrow">03 · Saved trips</p>
   <h2>My trips</h2>
   <p>Every trip you save gets its own filing checklist — the form, the one official address, and the exact day your filing window opens — built only from the verified facts on that destination's guide page. Tick steps off as you file. Each trip also gets a <a href="/pack/">printable trip pack</a> and a calendar file (.ics) for the day its window opens — and after one visit, the pack opens offline too, so it works at the airport with no signal.</p>
   <p class="muted"><strong>Saved on this device only.</strong> Your trips live in this browser's local storage: no account, nothing sent to us, nothing synced. Clearing your browser data deletes them. Always confirm on the official site before you travel.</p>
   <div id="mt-list"></div>
   <p class="muted" id="mt-empty">No saved trips yet — run the check above and tap “Save this trip to My trips”.</p>
 </section>
-<section class="wrap">
+</div></section>
+<section class="band"><div class="wrap">
+  <p class="eyebrow">04 · All forms</p>
   <h2>All twenty forms, at a glance</h2>
   <div class="sys-grid">{cards}</div>
 </section>
-<section class="wrap">
+</div></section>
+<section class="band band-tint"><div class="wrap">
+  <p class="eyebrow">05 · What changed</p>
   <h2>Latest changes</h2>
   <div class="change-list">{changes}</div>
   <p><a class="btn" href="/changes/">See every change →</a></p>
 </section>
-<section class="wrap">
+</div></section>
+<section class="band"><div class="wrap">
+  <p class="eyebrow">06 · How it works</p>
   <h2>How Arrival Atlas works</h2>
   <div class="steps-grid">
     <div class="step"><span class="step-n">1</span><h3>Check</h3><p>Pick your destination and arrival date above. We name the form and compute your personal filing window — the day it opens and the day it closes.</p></div>
@@ -806,7 +835,9 @@ def page_home():
     <div class="step"><span class="step-n">3</span><h3>File officially — free</h3><p>Every form here is filed on one official government address, and every one is free (Aruba's separate $20 sustainability fee is the one exception, stated plainly). We never file forms ourselves.</p></div>
   </div>
 </section>
-<section class="wrap">
+</div></section>
+<section class="band band-tint"><div class="wrap">
+  <p class="eyebrow">07 · Free tools</p>
   <h2>Free traveller tools</h2>
   <div class="tool-grid">
     <a class="tool-card" href="/tools/scam-checker/"><span class="tool-tag">Scam shield</span><h3>Is this site a scam?</h3><p>Paste any arrival-form website address and get a verdict against the 20 official government addresses — plus a price check: tell us what a site quoted you and we compare it with the official cost (free).</p><span class="sys-go">Test a website →</span></a>
@@ -815,11 +846,20 @@ def page_home():
     <a class="tool-card" href="/#my-trips"><span class="tool-tag">Saved on this device</span><h3>My trips</h3><p>Save a destination and arrival date and get a personal filing checklist for that trip — form, official address, and the day your window opens. Stored only in your browser.</p><span class="sys-go">See my trips →</span></a>
   </div>
 </section>
-<section class="wrap">
+</div></section>
+<section class="band"><div class="wrap">
+  <p class="eyebrow">08 · Questions</p>
   <h2>Common questions</h2>
   {faq_html(HOME_FAQ)}
-</section>
+</div></section>
 {AD_BOT}
+<section class="closing"><div class="wrap">
+  <p class="eyebrow eyebrow-light">Before you fly</p>
+  <h2>Land with your arrival form already filed — free.</h2>
+  <p>Pick your destination and arrival date: we show you the form, work out your exact filing window, and link only to the official government address.</p>
+  <p><a class="btn btn-light" href="/#checker">Check your trip →</a></p>
+  <p class="closing-note">Filing windows and rules change often — always confirm on the official site before you travel.</p>
+</div></section>
 {directory()}
 </main>
 {footer()}
