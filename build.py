@@ -20,7 +20,7 @@ LOGO = ('<svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">'
         'fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 NAV = [("/", "Home"), ("/forms/", "All Forms"), ("/compare/", "Compare"),
-       ("/trips/", "Trip Plans"), ("/tools/", "Tools"), ("/changes/", "What Changed"), ("/official-links/", "Official Links"),
+       ("/trips/", "Trip Plans"), ("/tools/", "Tools"), ("/#my-trips", "My Trips"), ("/changes/", "What Changed"), ("/official-links/", "Official Links"),
        ("/faq/", "FAQ")]
 
 SISTERS = [
@@ -691,6 +691,11 @@ def footer(smartlink=' · <a href="https://araplhn.org/4/a8f63fe529d7d2ade74c86e
 
 AD_TOP = '<div class="ad-slot wrap" data-slot="page-top"></div>\n'
 AD_BOT = '<div class="ad-slot wrap" data-slot="page-bottom"></div>\n'
+# Results-screen slot (Wave 3 ads placement): sits after the interactive
+# result a visitor came for — checker verdict, generated checklist, scam
+# verdict. Never covers content, always labelled, reuses the existing
+# 300x250 unit (see ads.js). No popunder, no social bar — ever.
+AD_RES = '<div class="ad-slot wrap" data-slot="results"></div>\n'
 
 def faq_html(items):
     return "".join(f'<div class="faq-item"><h3>{q}</h3><p>{a}</p></div>' for q, a in items)
@@ -753,7 +758,7 @@ def page_home():
 <section class="hero">
   <div class="wrap">
     <p class="hero-kicker">20 forms · every one free · windows from 24 hours to 7 days</p>
-    <h1>Every arrival form. <span class="hl">One trip check.</span></h1>
+    <h1>Land with your arrival form <span class="hl">already filed — free.</span></h1>
     <p class="lede">The paper arrival card is disappearing. Thailand, Malaysia, India, Indonesia and a dozen more countries now want a free online form filed inside a short window before you arrive — and copycat sites charge US$10–90 for forms that cost nothing. Pick your destination and your arrival date: we show the form, work out your exact filing window, and link only to the official government address.</p>
   </div>
   <div class="wrap board" aria-label="Required arrival forms at a glance">
@@ -773,7 +778,16 @@ def page_home():
   </div>
   <label class="ck-check"><input type="checkbox" id="ck-citizen"> <span id="ck-citizen-label">I am a citizen of the destination country</span></label>
   <div id="ck-result" class="ck-result" aria-live="polite"></div>
-  <p class="muted">Nothing you enter is stored or sent anywhere — the checker runs entirely in your browser, and it never asks for passport details.</p>
+  <p class="mt-save-row"><button type="button" class="btn btn-alt" id="ck-save">Save this trip to My trips</button> <span id="ck-save-msg" class="muted" aria-live="polite"></span></p>
+  <p class="muted">The checker runs entirely in your browser and never asks for passport details. Checking stores nothing — a trip is only saved, on this device, when you tap the save button.</p>
+</section>
+{AD_RES}
+<section class="wrap my-trips" id="my-trips">
+  <h2>My trips</h2>
+  <p>Every trip you save gets its own filing checklist — the form, the one official address, and the exact day your filing window opens — built only from the verified facts on that destination's guide page. Tick steps off as you file.</p>
+  <p class="muted"><strong>Saved on this device only.</strong> Your trips live in this browser's local storage: no account, nothing sent to us, nothing synced. Clearing your browser data deletes them. Always confirm on the official site before you travel.</p>
+  <div id="mt-list"></div>
+  <p class="muted" id="mt-empty">No saved trips yet — run the check above and tap “Save this trip to My trips”.</p>
 </section>
 <section class="wrap">
   <h2>All twenty forms, at a glance</h2>
@@ -798,6 +812,7 @@ def page_home():
     <a class="tool-card" href="/tools/scam-checker/"><span class="tool-tag">Scam shield</span><h3>Is this site a scam?</h3><p>Paste any arrival-form website address and get a verdict against the 20 official government addresses — plus a price check: tell us what a site quoted you and we compare it with the official cost (free).</p><span class="sys-go">Test a website →</span></a>
     <a class="tool-card" href="/tools/checklist/"><span class="tool-tag">Multi-leg trips</span><h3>Trip checklist builder</h3><p>Going to more than one country? Add up to 6 stops with their arrival dates and get one filing schedule — every form, its exact window, in the order the windows open — ready to print.</p><span class="sys-go">Build my checklist →</span></a>
     <a class="tool-card" href="/compare/"><span class="tool-tag">All 20 forms</span><h3>Compare every form</h3><p>Windows, costs and official addresses for all twenty arrival forms side by side — the fastest way to see which clock your trip runs on.</p><span class="sys-go">See the table →</span></a>
+    <a class="tool-card" href="/#my-trips"><span class="tool-tag">Saved on this device</span><h3>My trips</h3><p>Save a destination and arrival date and get a personal filing checklist for that trip — form, official address, and the day your window opens. Stored only in your browser.</p><span class="sys-go">See my trips →</span></a>
   </div>
 </section>
 <section class="wrap">
@@ -810,7 +825,8 @@ def page_home():
 {footer()}
 """
     extra = faq_schema(HOME_FAQ) + web_schema("Arrival Atlas", desc, "/") + data_js + \
-        '<script src="/assets/js/checker.js" defer></script>\n'
+        '<script src="/assets/js/checker.js" defer></script>\n' \
+        '<script src="/assets/js/mytrips.js" defer></script>\n'
     return head(title, desc, "/", extra) + body
 
 def page_forms_index():
@@ -1096,7 +1112,7 @@ def page_tools():
     <a class="tool-card" href="/tools/scam-checker/"><span class="tool-tag">Scam shield</span><h3>Is this site a scam?</h3><p>Paste any arrival-form website address for a verdict against the 20 official government addresses, plus a price check against the official cost of every form.</p><span class="sys-go">Test a website →</span></a>
     <a class="tool-card" href="/tools/checklist/"><span class="tool-tag">Multi-leg trips</span><h3>Trip checklist builder</h3><p>Add up to 6 stops with arrival dates and get one filing schedule — every form and its exact window, in the order the windows open — ready to print.</p><span class="sys-go">Build my checklist →</span></a>
   </div>
-  <p class="muted">Looking for one country's form instead? The <a href="/#checker">trip checker</a> covers a single destination, and <a href="/compare/">compare</a> shows all twenty forms side by side.</p>
+  <p class="muted">Looking for one country's form instead? The <a href="/#checker">trip checker</a> covers a single destination, and <a href="/compare/">compare</a> shows all twenty forms side by side. Planning ahead? <a href="/#my-trips">My trips</a> saves a destination and arrival date on this device only, with its own filing checklist.</p>
 </section>
 {AD_BOT}
 </main>
@@ -1133,6 +1149,7 @@ def page_scam_checker():
   <div id="pc-result" aria-live="polite"></div>
   <p class="muted">Both checks run entirely in your browser — the address and price you enter are never stored or sent anywhere. The official addresses and costs are the ones published on our <a href="/official-links/">official links</a> page, checked on {CHECKED}.</p>
 </section>
+{AD_RES}
 <section class="wrap">
   <h2>Questions about arrival-form scams</h2>
   {faq_html(TOOL_FAQ_SCAM)}
@@ -1164,6 +1181,7 @@ def page_checklist():
 <section class="wrap">
   <div id="cl-result" aria-live="polite"></div>
 </section>
+{AD_RES}
 <section class="wrap">
   <h2>Questions about multi-country trips</h2>
   {faq_html(TOOL_FAQ_LIST)}
