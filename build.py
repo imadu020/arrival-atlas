@@ -15,8 +15,9 @@ CHECKED = "4 December 2026"
 INDEXNOW_KEY = "98690a281261e1d07929251c68a59e48"
 ACCENT = "#0066FF"
 
-LOGO = ('<svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">'
-        '<path d="M32 8 L32 38 M20 28 L32 40 L44 28 M14 50 L50 50" stroke="#fff" stroke-width="7" '
+LOGO = ('<svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true">'
+        '<path d="M32 2C19 2 9 12 9 24.5 9 40 32 62 32 62 32 62 55 40 55 24.5 55 12 45 2 32 2Z" fill="#0066FF"/>'
+        '<path d="M32 13v20M23 25l9 9 9-9" stroke="#fff" stroke-width="6.5" '
         'fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 NAV = [("/", "Home"), ("/forms/", "All Forms"), ("/compare/", "Compare"),
@@ -558,7 +559,10 @@ def head(title, desc, path, extra=""):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="{ACCENT}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
