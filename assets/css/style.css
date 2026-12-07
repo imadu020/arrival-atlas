@@ -186,3 +186,14 @@ p{margin:.5em 0}
 .mt-tick{display:flex;align-items:flex-start;cursor:pointer}
 .mt-tick input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);cursor:pointer}
 .mt-remove{margin-left:10px}
+
+/* ---- Trip pack, .ics export + offline wallet (Wave C) ---- */
+.fp-ics{margin:22px 0}
+.fp-ics input[type="date"]{margin:0 10px}
+.pack-trip{margin:16px 0}
+.pack-box{display:none;font-size:1.3rem;line-height:1.2}
+@media print{
+  .pack-box{display:inline}
+  .pack-trip{page-break-after:always}
+  .pack-trip:last-child{page-break-after:auto}
+}

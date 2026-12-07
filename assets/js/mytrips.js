@@ -174,6 +174,9 @@
         "<p>Arriving <strong>" + fmt(arrival) + '</strong> · <span class="' + statusCls + '">' + esc(status) + "</span></p>" +
         '<ul class="cl-list">' + lis + "</ul>" +
         '<p><a class="btn" href="/forms/' + f.slug + '/">Full ' + esc(f.name) + ' guide →</a> ' +
+        '<a class="btn btn-alt" href="/pack/?t=' + ti + '">Printable trip pack</a> ' +
+        ((t.citizen && f.citizen === "exempt") ? "" :
+          '<button type="button" class="btn btn-alt mt-ics" data-trip="' + ti + '">Filing-window calendar (.ics)</button> ') +
         '<button type="button" class="cl-remove mt-remove" data-trip="' + ti + '">Remove this trip</button></p>' +
         "</article>";
     }).join("");

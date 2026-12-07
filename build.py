@@ -784,7 +784,7 @@ def page_home():
 {AD_RES}
 <section class="wrap my-trips" id="my-trips">
   <h2>My trips</h2>
-  <p>Every trip you save gets its own filing checklist — the form, the one official address, and the exact day your filing window opens — built only from the verified facts on that destination's guide page. Tick steps off as you file.</p>
+  <p>Every trip you save gets its own filing checklist — the form, the one official address, and the exact day your filing window opens — built only from the verified facts on that destination's guide page. Tick steps off as you file. Each trip also gets a <a href="/pack/">printable trip pack</a> and a calendar file (.ics) for the day its window opens — and after one visit, the pack opens offline too, so it works at the airport with no signal.</p>
   <p class="muted"><strong>Saved on this device only.</strong> Your trips live in this browser's local storage: no account, nothing sent to us, nothing synced. Clearing your browser data deletes them. Always confirm on the official site before you travel.</p>
   <div id="mt-list"></div>
   <p class="muted" id="mt-empty">No saved trips yet — run the check above and tap “Save this trip to My trips”.</p>
@@ -826,7 +826,8 @@ def page_home():
 """
     extra = faq_schema(HOME_FAQ) + web_schema("Arrival Atlas", desc, "/") + data_js + \
         '<script src="/assets/js/checker.js" defer></script>\n' \
-        '<script src="/assets/js/mytrips.js" defer></script>\n'
+        '<script src="/assets/js/mytrips.js" defer></script>\n' \
+        '<script src="/assets/js/trippack.js" defer></script>\n'
     return head(title, desc, "/", extra) + body
 
 def page_forms_index():
@@ -893,7 +894,7 @@ def page_form(f):
       <tr><th>Run by</th><td>{f["operator"]}</td></tr>
     </tbody>
   </table></div>
-  <h2>Who has to file the {f["name"]}?</h2>
+{ics_block(f)}  <h2>Who has to file the {f["name"]}?</h2>
   <p>{f["who"]}</p>
   <p>Not sure about your dates? <a href="/#checker">Run the trip checker</a> — it works out your exact filing window from your arrival date.</p>
   <h2>What you need</h2>
@@ -913,7 +914,28 @@ def page_form(f):
 {footer()}
 """
     extra = faq_schema(f["faq"]) + web_schema(title, desc, f'/forms/{f["slug"]}/') + crumbs_schema([("Home", "/"), ("All Forms", "/forms/"), (f["name"], f'/forms/{f["slug"]}/')])
+    if f.get("open_days", f["window_days"]) is not None:
+        extra += forms_data_js() + '<script src="/assets/js/mytrips.js" defer></script>\n' \
+            '<script src="/assets/js/trippack.js" defer></script>\n'
     return head(title, desc, f'/forms/{f["slug"]}/', extra) + body
+
+
+def ics_block(f):
+    """Filing-window .ics wiring for form pages WITH a fixed window (Wave C).
+    Wiring only: the rule text printed here is the form's own published
+    window_text, already shown verbatim in the facts table above; the dates
+    are computed in the browser by trippack.js from the same FORMS data and
+    the same window maths as the checklist. No facts are added or changed."""
+    if f.get("open_days", f["window_days"]) is None:
+        return ""
+    return f"""  <div class="fp-ics" data-form-slug="{f["slug"]}">
+    <h2>Put your {f["name"]} window in your calendar</h2>
+    <p>Pick your arrival date and download a small calendar file (.ics) covering the day your filing window opens through your arrival day — set from this rule: {f["window_text"]}.</p>
+    <p><label>Your arrival date <input type="date" class="fp-ics-date"></label>
+    <button type="button" class="btn fp-ics-btn">Download filing-window calendar (.ics)</button>
+    <span class="muted fp-ics-msg" aria-live="polite"></span></p>
+  </div>
+"""
 
 def page_compare():
     rows = ""
@@ -1194,6 +1216,29 @@ def page_checklist():
     extra = faq_schema(TOOL_FAQ_LIST) + web_schema(title, desc, "/tools/checklist/") + crumbs_schema([("Home", "/"), ("Tools", "/tools/"), ("Trip Checklist", "/tools/checklist/")]) + forms_data_js() + '<script src="/assets/js/tools.js" defer></script>\n'
     return head(title, desc, "/tools/checklist/", extra) + body
 
+def page_pack():
+    title = "Your Trip Pack — Printable Arrival-Form Checklist | Arrival Atlas"
+    desc = "One printable pack per saved trip: destination, arrival date, filing-window dates and the tick-off checklist, from the same verified facts as My trips."
+    body = f"""{header("/#my-trips")}
+<main>
+<section class="wrap page-head">
+  <h1>Your trip pack</h1>
+  <p class="lede">One printable page for each trip you saved in <a href="/#my-trips">My trips</a>: the destination, your arrival date, the exact filing-window dates, and the same tick-off checklist — assembled on this device, only from your saved trip and the verified facts on that destination's guide page.</p>
+  <p class="no-print"><button type="button" class="btn" id="pack-print">Print my trip pack</button></p>
+  <p class="muted"><strong>Works offline.</strong> After this page has loaded once, your browser keeps the pack and its checklist available with no connection — your trips never leave this device. Ticking a step here ticks it in My trips too. Always confirm on the official site before you travel.</p>
+</section>
+<section class="wrap">
+  <div id="pack-list"></div>
+  <p class="muted" id="pack-empty">No saved trips on this device yet — <a href="/#checker">run the trip checker</a> and tap “Save this trip to My trips”, then come back here for the printable pack.</p>
+</section>
+</main>
+{footer()}
+"""
+    extra = web_schema(title, desc, "/pack/") + crumbs_schema([("Home", "/"), ("Trip Pack", "/pack/")]) + forms_data_js() + \
+        '<script src="/assets/js/mytrips.js" defer></script>\n' \
+        '<script src="/assets/js/trippack.js" defer></script>\n'
+    return head(title, desc, "/pack/", extra) + body
+
 def page_faq():
     title = "Arrival Form FAQ — TDAC, MDAC & Arrival Card Questions Answered | Arrival Atlas"
     desc = "Answers to the questions travellers ask most: Are arrival cards free? When does the TDAC window open? How do I spot a fake site? Checked 4 December 2026."
@@ -1259,6 +1304,8 @@ def page_privacy():
     <li>No names, passport numbers, dates of birth or travel documents — the site never asks for them.</li>
     <li>No sign-ups, no newsletters, no contact forms.</li>
   </ul>
+  <h2>Saved trips, trip packs and offline use</h2>
+  <p>If you save a trip in My trips, the destination, arrival date and your ticked steps are stored only in this browser's local storage, on this device — never sent to us or anyone else, and deleting your browser data deletes them. The printable trip pack is assembled from that stored trip on this device. To make the pack open with no connection, the site stores its own pages and scripts in your browser's cache (a service worker); that cache holds only the site's own files, never your trip details, which stay in local storage as above. Calendar (.ics) files are generated in your browser and downloaded by you — nothing about them is sent anywhere.</p>
   <h2>Advertising</h2>
   <p>The site is supported by advertising. Ad slots are labelled "Advertisement" and are served by our advertising partner; that partner may use cookies to measure and personalise ads, as described in its own privacy policy. We never sell — or even hold — personal data.</p>
   <h2>Links to official sites</h2>
@@ -1305,6 +1352,7 @@ def main():
     emit("trips/index.html", page_trips_index(), "/trips/")
     for t in TRIPS:
         emit(f'trips/{t["slug"]}/index.html', page_trip(t), f'/trips/{t["slug"]}/')
+    emit("pack/index.html", page_pack(), "/pack/")
     emit("tools/index.html", page_tools(), "/tools/")
     emit("tools/scam-checker/index.html", page_scam_checker(), "/tools/scam-checker/")
     emit("tools/checklist/index.html", page_checklist(), "/tools/checklist/")
