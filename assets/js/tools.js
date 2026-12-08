@@ -6,7 +6,7 @@
   function bySlug(slug) { for (var i = 0; i < window.FORMS.length; i++) if (window.FORMS[i].slug === slug) return window.FORMS[i]; return null; }
   function hostOf(f) { return f.official.replace(/^https?:\/\//, "").split("/")[0].toLowerCase(); }
   function fmt(d) { return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }); }
-  function parseDate(v) { var p = (v || "").split("-"); if (p.length !== 3) return null; return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function parseDate(v) { var p = (v || "").split("-"); if (p.length !== 3) return null; var y = +p[0], m = +p[1], dd = +p[2]; if (!isFinite(y) || !isFinite(m) || !isFinite(dd)) return null; var d = new Date(y, m - 1, dd); if (isNaN(d.getTime())) return null; if (d.getFullYear() !== y || d.getMonth() !== m - 1 || d.getDate() !== dd) return null; return d; } /* round-trip check (D3): no silent rollover of impossible dates; callers already treat null as "pick a date" */
   function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
   function iso(d) { var m = String(d.getMonth() + 1).padStart(2, "0"), dd = String(d.getDate()).padStart(2, "0"); return d.getFullYear() + "-" + m + "-" + dd; }
   var today = new Date(); today.setHours(0, 0, 0, 0);
@@ -16,6 +16,20 @@
   var scUrl = document.getElementById("sc-url"), scGo = document.getElementById("sc-go"), scOut = document.getElementById("sc-result");
   if (scUrl && scGo && scOut) {
     var OFFICIAL = window.FORMS.map(function (f) { return { f: f, host: hostOf(f) }; });
+    /* Genuine PARENT domains of the official addresses (D5a): for each
+       official host, the domain one level up that still names the same
+       government organisation — "www." stripped hosts (arrival.gov.kh for
+       www.arrival.gov.kh), otherwise the host minus its first label, kept
+       only when what remains still has 3+ labels (ica.gov.sg for
+       eservices.ica.gov.sg, imi.gov.my for imigresen-online.imi.gov.my).
+       Generic suffixes (gov.ph, gov.in, .com) never qualify. */
+    var OFFICIAL_PARENTS = [];
+    OFFICIAL.forEach(function (o) {
+      var cand = null, parts = o.host.split(".");
+      if (o.host.indexOf("www.") === 0) cand = o.host.slice(4);
+      else if (parts.length >= 4) cand = parts.slice(1).join(".");
+      if (cand && cand.split(".").length >= 2) OFFICIAL_PARENTS.push({ f: o.f, parent: cand });
+    });
     function scamCheck() {
       var raw = scUrl.value.trim();
       if (!raw) { scOut.innerHTML = '<div class="ck-card"><h3>Paste an address first</h3><p>Copy the address from the site you are checking and paste it above.</p></div>'; return; }
@@ -23,6 +37,12 @@
       try { u = new URL(/^https?:\/\//i.test(raw) ? raw : "https://" + raw); }
       catch (e) { scOut.innerHTML = '<div class="ck-card verdict-bad"><h3>That is not a readable web address</h3><p>Copy the full address from your browser bar and try again.</p></div>'; return; }
       var host = u.hostname.toLowerCase();
+      /* D5b: URL() happily parses garbage like "!!!" into a "hostname".
+         If what came back is not a plausible dotted domain, this is the
+         couldn't-read-it case, not a "Not official" verdict. */
+      if (!host || !/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(host) || !/^[a-z]{2,}$/.test(host.split(".").pop())) {
+        scOut.innerHTML = '<div class="ck-card verdict-bad"><h3>That is not a readable web address</h3><p>Copy the full address from your browser bar and try again.</p></div>'; return;
+      }
       var exact = null, parent = null;
       OFFICIAL.forEach(function (o) {
         if (host === o.host) exact = o;
@@ -31,6 +51,20 @@
       if (exact) {
         scOut.innerHTML = '<div class="ck-card verdict-good"><span class="chip chip-none">Official</span><h3>This is the official ' + exact.f.name + ' address</h3>' +
           '<p><strong>' + host + '</strong> is the one official address for the ' + exact.f.country + ' ' + exact.f.name + ', run by the government operator listed on our <a href="/forms/' + exact.f.slug + '/">guide page</a>. The form there is free' + (exact.f.slug === "aruba-ed-card" ? " (Aruba's separate US$20 sustainability fee is collected inside it)" : "") + ' — if this page asks for a card payment for the form itself, leave and type the address again yourself.</p></div>';
+        return;
+      }
+      /* D5a: the input is a genuine official PARENT domain of one of the
+         20 official addresses (e.g. www.ica.gov.sg, parent of the SGAC
+         host eservices.ica.gov.sg). Say exactly that — it is the official
+         organisation's domain, but NOT the exact filing address — and
+         link the exact official address. This is deliberately not the
+         "Official" verdict above: only an exact host match earns that. */
+      var bareHost = host.replace(/^www\./, "");
+      var parentOfficial = null;
+      OFFICIAL_PARENTS.forEach(function (o) { if (bareHost === o.parent || host === o.parent) parentOfficial = o; });
+      if (parentOfficial) {
+        scOut.innerHTML = '<div class="ck-card"><span class="chip chip-border">Official domain — not the filing address</span><h3>This is the official organisation\'s domain, but not the exact filing address</h3>' +
+          '<p><strong>' + host + '</strong> is the parent domain of the government operator behind the ' + parentOfficial.f.country + ' ' + parentOfficial.f.name + ' — you are on the real organisation\'s domain. The form itself is not filed here, though: the one exact official filing address is <a href="' + parentOfficial.f.official + '" target="_blank" rel="noopener">' + parentOfficial.f.official + '</a>. File only there — see our <a href="/forms/' + parentOfficial.f.slug + '/">guide page</a>.</p></div>';
         return;
       }
       var flags = [];
@@ -49,8 +83,14 @@
     }
     scGo.addEventListener("click", scamCheck);
     scUrl.addEventListener("keydown", function (e) { if (e.key === "Enter") scamCheck(); });
+  }
 
-    var pcForm = document.getElementById("pc-form"), pcPrice = document.getElementById("pc-price"), pcGo = document.getElementById("pc-go"), pcOut = document.getElementById("pc-result");
+  /* ---------------- price checker ----------------
+     Wired independently under its OWN presence check (D4): it used to be
+     nested inside the scam-checker block above, so a page carrying only
+     the price checker would have left its button silently dead. */
+  var pcForm = document.getElementById("pc-form"), pcPrice = document.getElementById("pc-price"), pcGo = document.getElementById("pc-go"), pcOut = document.getElementById("pc-result");
+  if (pcForm && pcPrice && pcGo && pcOut) {
     pcGo.addEventListener("click", function () {
       var f = bySlug(pcForm.value), price = parseFloat(pcPrice.value);
       if (!f || isNaN(price)) { pcOut.innerHTML = '<div class="ck-card"><h3>Enter the quoted price</h3><p>Type the total the site quoted you, in US dollars.</p></div>'; return; }

@@ -57,7 +57,7 @@ const NOW = new Date(2026, 11, 1, 9, 0, 0);
 const ICS_CASES = [
   { slug: "malaysia-mdac", arrival: "2026-12-10", start: "20261208", end: "20261211" }, // Dec correction
   { slug: "singapore-sgac", arrival: "2026-06-30", start: "20260628", end: "20260701" }, // Dec correction
-  { slug: "thailand-tdac", arrival: "2026-12-20", start: "20261217", end: "20261221" },
+  { slug: "thailand-tdac", arrival: "2026-12-20", start: "20261218", end: "20261221" },
   { slug: "new-zealand-nztd", arrival: "2026-12-20", start: "20261219", end: "20261221" },
 ];
 for (const c of ICS_CASES) {
@@ -94,9 +94,9 @@ ok("citizen-exempt and invalid trips produce no calendar file", () => {
 const PACK_CASES = [
   { slug: "malaysia-mdac", date: "2026-12-10", citizen: false, openISO: "2026-12-08" },
   { slug: "singapore-sgac", date: "2026-06-30", citizen: false, openISO: "2026-06-28" },
-  { slug: "thailand-tdac", date: "2026-12-20", citizen: false, openISO: "2026-12-17" },
+  { slug: "thailand-tdac", date: "2026-12-20", citizen: false, openISO: "2026-12-18" },
   { slug: "japan-visit-japan-web", date: "2026-12-20", citizen: false, openISO: null },
-  { slug: "thailand-tdac", date: "2026-12-20", citizen: true, openISO: "2026-12-17" },
+  { slug: "thailand-tdac", date: "2026-12-20", citizen: true, openISO: "2026-12-18" },
 ];
 for (const c of PACK_CASES) {
   ok("trip pack for " + c.slug + " (" + c.date + ") matches the on-screen checklist exactly", () => {

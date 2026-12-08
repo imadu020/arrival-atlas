@@ -17,8 +17,17 @@
   function parseDate(v) {
     var p = (v || "").split("-");
     if (p.length !== 3) return null;
-    var d = new Date(+p[0], +p[1] - 1, +p[2]);
-    return isNaN(d.getTime()) ? null : d;
+    var y = +p[0], m = +p[1], dd = +p[2];
+    if (!isFinite(y) || !isFinite(m) || !isFinite(dd)) return null;
+    var d = new Date(y, m - 1, dd);
+    /* Round-trip check (D3): new Date() silently rolls impossible dates
+       over (2026-02-30 -> 2 Mar, month 13 -> next January). Reject any
+       date whose components do not come back exactly as entered, so a
+       corrupted/hand-edited stored trip is treated as absent by
+       loadTrips() instead of rendering with a shifted arrival date. */
+    if (isNaN(d.getTime())) return null;
+    if (d.getFullYear() !== y || d.getMonth() !== m - 1 || d.getDate() !== dd) return null;
+    return d;
   }
   function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
   function iso(d) {

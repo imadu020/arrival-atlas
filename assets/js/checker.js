@@ -24,9 +24,17 @@
     return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
   }
   function parseDate(v) {
-    var p = v.split("-");
+    var p = (v || "").split("-");
     if (p.length !== 3) return null;
-    return new Date(+p[0], +p[1] - 1, +p[2]);
+    var y = +p[0], m = +p[1], dd = +p[2];
+    if (!isFinite(y) || !isFinite(m) || !isFinite(dd)) return null;
+    var d = new Date(y, m - 1, dd);
+    /* Round-trip check (D3): reject dates new Date() rolled over
+       (e.g. 2026-02-30 -> 2 Mar); render() then shows its existing
+       "Pick your arrival date" state for the invalid input. */
+    if (isNaN(d.getTime())) return null;
+    if (d.getFullYear() !== y || d.getMonth() !== m - 1 || d.getDate() !== dd) return null;
+    return d;
   }
   function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
   function dayDiff(a, b) { return Math.round((a - b) / 86400000); }

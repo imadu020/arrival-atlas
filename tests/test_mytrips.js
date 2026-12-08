@@ -52,7 +52,7 @@ function ok(name, fn) { fn(); passed++; console.log("  PASS " + name); }
 /* ---------- 1. Checklist assembles only existing facts (>=3 destinations) ---------- */
 const T = loadModule(makeStore());
 const CASES = [
-  { slug: "thailand-tdac", arrival: "2026-12-20", openISO: "2026-12-17" },
+  { slug: "thailand-tdac", arrival: "2026-12-20", openISO: "2026-12-18" },
   { slug: "malaysia-mdac", arrival: "2026-12-10", openISO: "2026-12-08" },   // official example, Dec correction
   { slug: "singapore-sgac", arrival: "2026-06-30", openISO: "2026-06-28" },  // official example, Dec correction
   { slug: "new-zealand-nztd", arrival: "2026-12-20", openISO: "2026-12-19" },

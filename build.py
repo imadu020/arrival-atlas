@@ -7,11 +7,12 @@ It tells travellers which digital arrival form a country wants, when their perso
 filing window opens and closes, what it officially costs (free, with one Aruba fee
 exception stated plainly), and the ONE official government address to file on.
 Every fact carries a source and a checked-on date. Information only — not immigration advice."""
-import json, os
+import json, os, datetime
 
 BASE = "https://arrival-atlas.pages.dev"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CHECKED = "4 December 2026"
+BUILD_DATE = datetime.date.today().isoformat()  # sitemap lastmod + schema dateModified for this rebuild
 INDEXNOW_KEY = "98690a281261e1d07929251c68a59e48"
 ACCENT = "#0066FF"
 
@@ -45,8 +46,8 @@ FORMS = [
  dict(slug="thailand-tdac", name="TDAC", full="Thailand Digital Arrival Card", country="Thailand", region="Southeast Asia",
       req="required", status="Required — paper card abolished", since="1 May 2025",
       status_line="Mandatory for every foreign arrival since 1 May 2025, when it replaced the paper TM6 card.",
-      window_days=3, window_text="Within the 3 days before arrival, including the arrival day",
-      cost="Free", citizen="exempt",
+      window_days=3, open_days=2, window_text="Within the 3 days before arrival, including the arrival day",
+      cost="Free", citizen="exempt", checked="8 December 2026",
       official="https://tdac.immigration.go.th", official_label="tdac.immigration.go.th",
       operator="Thailand Immigration Bureau",
       who="Every non-Thai national entering Thailand by air, land or sea — tourists, business travellers, everyone. Thai citizens do not file it.",
@@ -86,10 +87,10 @@ FORMS = [
       req="required", status="Required — with health declaration", since="March 2020 (electronic health declaration); permanent replacement for the paper card",
       status_line="Every visitor files it online before arrival — it carries Singapore's electronic health declaration.",
       window_days=3, open_days=2, window_text="Within the 3 days before arrival, including the arrival day",
-      cost="Free", citizen="exempt",
+      cost="Free", citizen="files", checked="8 December 2026",
       official="https://eservices.ica.gov.sg/sgarrivalcard", official_label="eservices.ica.gov.sg",
       operator="Immigration & Checkpoints Authority (ICA), Singapore",
-      who="All travellers arriving in Singapore, except those transiting without clearing immigration, and Singapore residents crossing at the Woodlands and Tuas land checkpoints. Singapore citizens and residents arriving by air use the automated lanes instead.",
+      who="All travellers arriving in Singapore, including Singapore citizens and residents, must submit the SG Arrival Card. The only exemptions are travellers transiting without clearing immigration, and Singapore residents entering via the Woodlands and Tuas land checkpoints.",
       need="Your passport, your trip details, and your answers to the health declaration questions.",
       steps=["File within the 3 days before arrival, including the arrival day.",
              "Use the official ICA e-service or the MyICA Mobile app only — both are free.",
@@ -98,7 +99,7 @@ FORMS = [
       notes=["The SG Arrival Card is the most impersonated form in this list after the TDAC: ICA repeatedly warns about fee-charging copies.",
              "Filing the card does not grant entry — it is a declaration, and the usual visa rules for your passport still apply.",
              "Transiting airside at Changi without clearing immigration? Then no card is needed."],
-      source="Immigration & Checkpoints Authority (ICA) — SG Arrival Card pages, read 4 December 2026",
+      source="Immigration & Checkpoints Authority (ICA) — SG Arrival Card pages and media release, read 8 December 2026",
       faq=[("Is the SG Arrival Card a visa?", "No. It is an arrival and health declaration. Whether you need a visa for Singapore depends on your passport, separately."),
            ("What does the SG Arrival Card cost?", "Nothing — it is free on ICA's official e-service and app. Sites charging for it are unofficial."),
            ("Do I file it if I am only changing planes at Changi?", "Only if you clear immigration. Airside transit passengers do not file it.")]),
@@ -146,10 +147,10 @@ FORMS = [
       req="required", status="Required at international airports", since="1 July 2024",
       status_line="Replaced the paper arrival card, immigration form and customs form with one online filing.",
       window_days=7, window_text="Within 7 days before arrival",
-      cost="Free", citizen="exempt",
+      cost="Free", citizen="files", checked="8 December 2026",
       official="https://www.arrival.gov.kh", official_label="arrival.gov.kh",
       operator="General Department of Immigration, Cambodia",
-      who="Foreign travellers arriving at Cambodia's international airports. The e-Arrival is filed in addition to — not instead of — your visa or e-visa, where your passport needs one.",
+      who="All travellers arriving by air at Cambodia's international airports, including Cambodian nationals. The e-Arrival is filed in addition to — not instead of — your visa or e-visa, where your passport needs one.",
       need="Your passport, a photo, your flight details and your address in Cambodia.",
       steps=["File within 7 days before you arrive.",
              "Use only arrival.gov.kh or the official Cambodia e-Arrival app. Filing is free.",
@@ -158,56 +159,56 @@ FORMS = [
       notes=["The e-Arrival does not replace the visa: most visitors still need the e-visa or a visa on arrival, which is a separate step with its own fee.",
              "The system launched at Phnom Penh in July 2024 and extended to the other international airports.",
              "Tablets are available at the airport if you could not file in advance — but filing ahead is the fast lane."],
-      source="Cambodia e-Arrival official portal (arrival.gov.kh), read 4 December 2026",
+      source="Cambodia e-Arrival official portal (arrival.gov.kh), read 8 December 2026",
       faq=[("Does the e-Arrival replace my Cambodia visa?", "No. It replaces the paper forms only. Your visa or e-visa is still required if your nationality needs one."),
            ("How much is the Cambodia e-Arrival?", "Free. The visa has a fee; the arrival form does not."),
            ("When does the window open?", "7 days before arrival — the widest window in Southeast Asia.")]),
  dict(slug="taiwan-twac", name="TWAC", full="Taiwan Online Arrival Card (TWAC)", country="Taiwan", region="East Asia",
       req="required", status="Required — online only since October 2025", since="1 October 2025 (online-only)",
       status_line="Paper arrival cards were withdrawn in October 2025 — the online card is now the only route.",
-      window_days=3, window_text="In the days before arrival — file before you fly",
-      cost="Free", citizen="exempt",
+      window_days=7, open_days=6, window_text="Within the 7 days before arrival, including the arrival day",
+      cost="Free", citizen="exempt", checked="8 December 2026",
       official="https://twac.immigration.gov.tw", official_label="twac.immigration.gov.tw",
       operator="National Immigration Agency, Taiwan",
       who="Foreign visitors arriving in Taiwan who do not hold a Taiwan residence certificate. Travellers with an Alien Resident Certificate use the resident lanes instead.",
       need="Your passport, your flight and address details in Taiwan, and your occupation and travel purpose.",
-      steps=["File online before you travel — there is no paper card on the plane any more.",
+      steps=["File online within the 7 days before arrival, including the arrival day — there is no paper card on the plane any more.",
              "Use only twac.immigration.gov.tw. The card is free.",
              "Submit and keep the confirmation; your record is matched to your passport at the gate.",
              "File one card per trip."],
       notes=["TWAC is not a visa and does not affect how long you may stay.",
              "Since the paper card was withdrawn, arriving without the online card means completing it at the airport — slower, and the official advice is to file before departure.",
              "The name to search for is 'TWAC' — Taiwan Arrival Card."],
-      source="National Immigration Agency, Taiwan — TWAC portal, read 4 December 2026",
+      source="National Immigration Agency, Taiwan — TWAC portal and user manual, read 8 December 2026",
       faq=[("Is TWAC a visa?", "No. It is the arrival card, filed online. Visa rules for Taiwan are separate."),
            ("Can I still fill in a paper card on the plane?", "No — Taiwan withdrew the paper arrival card in October 2025. The online TWAC is the standard route."),
            ("What does TWAC cost?", "Nothing. File free on the National Immigration Agency's portal.")]),
  dict(slug="south-korea-e-arrival", name="e-Arrival Card", full="South Korea e-Arrival Card", country="South Korea", region="East Asia",
       req="optional", status="Optional — paper card still accepted", since="24 February 2025",
-      status_line="An online alternative to the paper arrival card — filing ahead is faster, and a valid K-ETA replaces it entirely.",
+      status_line="An online alternative to the paper arrival card — filing ahead is faster, and a valid K-ETA usually replaces it, but a K-ETA holder entering on a visa must still submit it.",
       window_days=3, window_text="Within 3 days before arrival (Korea time)",
-      cost="Free", citizen="exempt",
+      cost="Free", citizen="exempt", checked="8 December 2026",
       official="https://www.e-arrivalcard.go.kr", official_label="e-arrivalcard.go.kr",
       operator="Korea Immigration Service, Ministry of Justice",
-      who="Foreign arrivals in South Korea. You do not need one if you hold a valid K-ETA approval, a Korean residence card, or certain other statuses — and Korean citizens never file it.",
+      who="Foreign arrivals in South Korea. You do not need one if you hold a valid K-ETA approval — unless you are entering on a visa, in which case you must still submit the e-Arrival Card — or a Korean residence card, or certain other statuses. Korean citizens never file it.",
       need="Your passport, your flight details and your address in Korea.",
-      steps=["If you hold a valid K-ETA, stop here — you are exempt from the arrival card altogether.",
+      steps=["If you hold a valid K-ETA and are not entering on a visa, stop here — you are exempt from the arrival card. If you are entering on a visa, you must still submit the e-Arrival Card even with a valid K-ETA.",
              "Otherwise, file on e-arrivalcard.go.kr within 3 days before arrival, Korea time.",
              "Submit and keep the confirmation; a submitted card stays valid for 72 hours.",
              "Prefer paper? The paper arrival card is still handed out and accepted."],
       notes=["Do not confuse this free card with K-ETA, the paid travel authorisation (₩10,000) covered by our sister site ETA Atlas — they are different systems run by the same ministry.",
              "A submitted e-Arrival Card expires 72 hours after submission or when you clear immigration, whichever comes first.",
              "The paper card remains available, so this is the lowest-stakes form on this site — filing ahead simply speeds up the gate."],
-      source="Korea Immigration Service — e-Arrival Card portal and guidance, read 4 December 2026",
-      faq=[("Do I need the e-Arrival Card if I have a K-ETA?", "No. A valid K-ETA approval exempts you from the arrival card completely."),
+      source="Korea Immigration Service — e-Arrival Card portal and guidance, read 8 December 2026",
+      faq=[("Do I need the e-Arrival Card if I have a K-ETA?", "Usually no — a valid K-ETA approval exempts you from the arrival card. But if you are entering on a visa, you must still submit the e-Arrival Card even with a valid K-ETA."),
            ("Is the Korea e-Arrival Card mandatory?", "Not yet — the paper arrival card is still accepted. The online card is the faster option, not the only one."),
            ("How long is a submitted card valid?", "72 hours from submission, or until you pass immigration.")]),
  dict(slug="japan-visit-japan-web", name="Visit Japan Web", full="Visit Japan Web", country="Japan", region="East Asia",
       req="optional", status="Optional — recommended; paper cards still exist", since="November 2022",
       status_line="Not mandatory — but one QR code for immigration and customs makes it the fastest way into Japan.",
       window_days=None, window_text="No fixed window — register your trip any time before you travel",
-      cost="Free", citizen="files",
-      official="https://services.digital.go.jp/en/visit-japan-web/", official_label="services.digital.go.jp",
+      cost="Free", citizen="files", checked="8 December 2026",
+      official="https://vjw.digital.go.jp", official_label="vjw.digital.go.jp",
       operator="Digital Agency, Government of Japan",
       who="Foreign visitors making a new entry to Japan, and Japanese citizens and re-entering residents for the customs declaration. It replaces the paper disembarkation card and the paper customs form with a single QR code.",
       need="Your passport, your flight details and your address in Japan. You register each trip separately.",
@@ -215,10 +216,10 @@ FORMS = [
              "Enter your passport, itinerary and customs answers; the service issues one QR code per traveller.",
              "Save the QR code offline — you will show it at immigration and at the customs gates.",
              "No smartphone? The paper disembarkation and customs cards are still available on board."],
-      notes=["Visit Japan Web is run by Japan's Digital Agency — the official address is on digital.go.jp. Look-alike 'Japan arrival' services have no role here.",
+      notes=["Visit Japan Web is run by Japan's Digital Agency — file on the official service at vjw.digital.go.jp; the Digital Agency's official information page is at services.digital.go.jp/en/visit-japan-web/. Look-alike 'Japan arrival' services have no role here.",
              "The QR code covers both immigration and customs; families register each traveller, with children addable to a parent's account in the service's own rules.",
              "Tax-free shopping QR features exist in the same account, but they are optional extras, not entry requirements."],
-      source="Digital Agency, Government of Japan — Visit Japan Web service pages, read 4 December 2026",
+      source="Digital Agency, Government of Japan — Visit Japan Web service pages, read 8 December 2026",
       faq=[("Is Visit Japan Web mandatory?", "No. It is optional but strongly recommended — the paper cards still exist as the fallback."),
            ("What does Visit Japan Web cost?", "Nothing. It is a free Japanese government service."),
            ("One QR code for the whole family?", "Each traveller gets their own QR code. Register everyone who is travelling.")]),
@@ -246,7 +247,7 @@ FORMS = [
       req="required", status="Required — paper card discontinued 1 April 2026", since="1 October 2025",
       status_line="The digital replacement for the paper disembarkation card — and since 1 April 2026, the only way to file it.",
       window_days=3, window_text="Within 72 hours before arrival — and not earlier",
-      cost="Free", citizen="exempt",
+      cost="Free", citizen="exempt", checked="8 December 2026",
       official="https://indianvisaonline.gov.in/earrival", official_label="indianvisaonline.gov.in",
       operator="Bureau of Immigration, Ministry of Home Affairs, India",
       who="Every foreign national entering India, on any visa type, and Overseas Citizen of India (OCI) cardholders. Indian citizens do not file it.",
@@ -256,51 +257,51 @@ FORMS = [
              "Submit and save the QR code confirmation.",
              "Show the QR code at immigration. One filing per arrival."],
       notes=["Paper disembarkation cards were permanently discontinued on 1 April 2026 after a six-month transition — there is no paper fallback at the airport desk any more.",
-             "OCI cardholders were initially exempt; the Bureau of Immigration made the card mandatory for them too in October 2025.",
+             "OCI cardholders must file the e-Arrival Card, like other foreign nationals.",
              "The e-Arrival Card is not a visa and grants no permission to enter — it is the arrival record that used to be the paper form."],
-      source="Bureau of Immigration, India — e-Arrival Card portal and launch notices, read 4 December 2026",
+      source="Bureau of Immigration, India — e-Arrival Card portal and launch notices, read 8 December 2026",
       faq=[("Can I file India's e-Arrival Card a week early?", "No. The window is the 72 hours before arrival — earlier is not accepted, so set a reminder for 3 days out."),
            ("Is the India e-Arrival Card free?", "Yes, on all three official channels. A site asking for payment is not the government."),
-           ("I am an OCI cardholder. Do I file it?", "Yes. OCI cardholders have been required to file since October 2025, like other foreign nationals.")]),
+           ("I am an OCI cardholder. Do I file it?", "Yes. OCI cardholders are required to file the e-Arrival Card, like other foreign nationals.")]),
  dict(slug="vietnam-pai", name="Pre-Arrival Information", full="Vietnam Pre-Arrival Information (PAI)", country="Vietnam", region="Southeast Asia",
       req="pilot", status="Pilot — rolling out airport by airport", since="15 April 2026",
-      status_line="Vietnam's digital arrival card is in pilot: encouraged for arrivals at Ho Chi Minh City's Tan Son Nhat since 15 April 2026, expanding by airport.",
+      status_line="Vietnam's digital arrival card is in pilot: encouraged for arrivals at five pilot airports — Tan Son Nhat, Noi Bai, Da Nang, Cam Ranh and Phu Quoc — since the pilot began on 15 April 2026, expanding by airport.",
       window_days=3, window_text="Within 3 days before arrival",
-      cost="Free", citizen="exempt",
+      cost="Free", citizen="exempt", checked="8 December 2026",
       official="https://prearrival.immigration.gov.vn", official_label="prearrival.immigration.gov.vn",
       operator="Vietnam Immigration Department",
-      who="Foreign arrivals at the airports where the pilot is live — starting with Tan Son Nhat (Ho Chi Minh City). Travellers arriving elsewhere in Vietnam should check whether their airport has joined before relying on it.",
+      who="Foreign arrivals at the five airports where the pilot is live: Tan Son Nhat (Ho Chi Minh City), Noi Bai (Hanoi), Da Nang, Cam Ranh and Phu Quoc. Travellers arriving elsewhere in Vietnam should check whether their airport has joined before relying on it.",
       need="Your passport, flight details and address in Vietnam.",
-      steps=["Check whether your arrival airport is in the pilot — Tan Son Nhat is the confirmed first airport.",
+      steps=["Check whether your arrival airport is in the pilot — the five pilot airports are Tan Son Nhat, Noi Bai, Da Nang, Cam Ranh and Phu Quoc.",
              "File on prearrival.immigration.gov.vn within 3 days before arrival.",
              "Save your confirmation for the immigration desk.",
              "Arriving at a non-pilot airport? Expect the existing paper process there for now."],
       notes=["Vietnam is the moving target in this list: the pilot began as an encouragement, not a nationwide mandate, and coverage is expanding airport by airport.",
              "The PAI is separate from Vietnam's e-visa system — different site, different purpose.",
              "Because the rollout is live, re-check this page's checked-on date against your travel date."],
-      source="Vietnam Immigration Department — pre-arrival portal and ministry notices, read 4 December 2026",
-      faq=[("Is Vietnam's arrival card mandatory?", "Not nationwide yet. It is a pilot that started at Tan Son Nhat airport on 15 April 2026 and is expanding; file it if your airport is covered."),
+      source="Vietnam Immigration Department — pre-arrival portal and ministry notices, read 8 December 2026",
+      faq=[("Is Vietnam's arrival card mandatory?", "Not nationwide yet. It is a pilot that started at Tan Son Nhat airport on 15 April 2026 and now covers five airports — Tan Son Nhat, Noi Bai, Da Nang, Cam Ranh and Phu Quoc; file it if your airport is covered."),
            ("Does the PAI replace the Vietnam e-visa?", "No. The e-visa is permission to enter; the PAI is the arrival declaration. Different systems."),
            ("What does the PAI cost?", "Nothing — it is a free government filing.")]),
  dict(slug="maldives-imuga", name="IMUGA", full="IMUGA Traveller Declaration", country="Maldives", region="South Asia",
-      req="required", status="Required — arrival and departure", since="2021 (Traveller Declaration); mandatory for all travellers",
-      status_line="Every traveller files the IMUGA declaration before arriving in the Maldives — and again before departing.",
+      req="required", status="Required — arrival only", since="2021 (Traveller Declaration); mandatory for all travellers",
+      status_line="Every traveller files the IMUGA declaration before arriving in the Maldives. The departure declaration was discontinued on 15 August 2024, so there is nothing to file when you leave.",
       window_days=4, window_text="No earlier than 96 hours before your flight",
-      cost="Free", citizen="files",
+      cost="Free", citizen="files", checked="8 December 2026",
       official="https://imuga.immigration.gov.mv", official_label="imuga.immigration.gov.mv",
       operator="Maldives Immigration",
-      who="All travellers to the Maldives, of every nationality — tourists, residents and Maldivian citizens alike — for both arrival and departure.",
+      who="All travellers arriving in the Maldives, of every nationality — tourists, residents and Maldivian citizens alike. Arrival only: the departure declaration was discontinued on 15 August 2024.",
       need="Your passport, flight details, your resort or address in the Maldives, and a recent photo upload in the form's own format.",
       steps=["File no earlier than 96 hours before your flight to the Maldives.",
              "Use only imuga.immigration.gov.mv. The declaration is free.",
              "Complete the arrival declaration and save the QR code.",
-             "Before you leave, file the departure declaration the same way."],
+             "You do not need to file anything when you leave — the departure declaration was discontinued on 15 August 2024."],
       notes=["The 96-hour window is the widest of the 'short window' forms — but filing earlier than that is not accepted.",
              "IMUGA is a declaration, not the visa: the Maldives' free 30-day visa on arrival is granted at the desk as before.",
              "Paid 'IMUGA services' exist — the official declaration costs nothing."],
-      source="Maldives Immigration — IMUGA portal, read 4 December 2026",
+      source="Maldives Immigration — IMUGA portal, read 8 December 2026",
       faq=[("How early can I file IMUGA?", "At most 96 hours (4 days) before your flight. Earlier submissions fall outside the window."),
-           ("Do I file IMUGA when I leave the Maldives too?", "Yes. The Traveller Declaration covers departure as well as arrival."),
+           ("Do I file IMUGA when I leave the Maldives too?", "No. The departure declaration was discontinued on 15 August 2024 — IMUGA is an arrival-only declaration."),
            ("Is IMUGA free?", "Yes. File only on the Maldives Immigration portal.")]),
  dict(slug="laos-ldif", name="LDIF", full="Lao Digital Immigration Form", country="Laos", region="Southeast Asia",
       req="required", status="Required at the covered checkpoints — expanding", since="1 September 2025",
@@ -386,42 +387,42 @@ FORMS = [
       req="required", status="Required — with Aruba's $20 sustainability fee inside", since="Online ED Card long-standing; sustainability fee since 1 July 2024",
       status_line="The form is free — but Aruba collects a real US$20 sustainability fee through the same official portal. This page keeps the two apart.",
       window_days=7, window_text="Within 7 days before arrival",
-      cost="Form free + US$20 sustainability fee (air arrivals, once per calendar year)",
-      citizen="exempt",
+      cost="Form free + US$20 sustainability fee (air arrivals; repeat travellers re-entering within one year of their last visit are exempt)",
+      citizen="exempt", checked="8 December 2026",
       official="https://www.edcardaruba.aw", official_label="edcardaruba.aw",
       operator="Government of Aruba (DIMAS / Immigration Aruba)",
-      who="Every visitor arriving by air, of any age — each traveller, infants included, needs their own ED Card. Aruba residents are exempt from the sustainability fee.",
+      who="Every visitor travelling to Aruba, including sea arrivals, of any age — each traveller, infants included, needs their own ED Card. Aruba residents are exempt from the sustainability fee, and the fee itself applies to air arrivals only.",
       need="Your passport, flight details and accommodation address — and a payment card for the sustainability fee if it applies to you.",
       steps=["File within 7 days before arrival, only on edcardaruba.aw.",
              "Complete the ED Card — the form itself is free.",
-             "Pay the US$20 sustainability fee in the same portal if you are an air arrival aged 8 or over; it is charged once per calendar year, not per trip, and the system recognises your passport on later visits.",
-             "Keep the confirmation — your 'OK to board' status is checked by the airline."],
-      notes=["Children under 8 do not pay the sustainability fee (they still need an ED Card), and cruise passengers are exempt because the fee applies to air arrivals only.",
+             "Pay the US$20 sustainability fee in the same portal if you are an air arrival aged 8 or over; repeat travellers re-entering within one year of their last visit are exempt, and the system recognises your passport on later visits.",
+             "Keep the confirmation — your 'qualifier' status is checked by the airline."],
+      notes=["Children under 8 do not pay the sustainability fee (they still need an ED Card), and cruise passengers are exempt from the fee because it applies to air arrivals only — the ED Card itself also covers sea arrivals.",
              "The fee appears on statements as 'Aruba Wastewater' — that is the genuine processing account, not a scam.",
              "Middlemen charge $80–100 to 'process' this form. The only official total is $20, or nothing if you are exempt."],
-      source="Government of Aruba — ED Card portal and sustainability fee rules, read 4 December 2026",
-      faq=[("How much does the Aruba ED Card cost?", "The form is free. Most air visitors aged 8+ also pay a US$20 sustainability fee in the official portal, once per calendar year. Anything above $20 is a middleman."),
+      source="Government of Aruba — ED Card portal and AWSS sustainability fee policy, read 8 December 2026",
+      faq=[("How much does the Aruba ED Card cost?", "The form is free. Most air visitors aged 8+ also pay a US$20 sustainability fee in the official portal; repeat travellers re-entering within one year of their last visit are exempt. Anything above $20 is a middleman."),
            ("Do children pay the sustainability fee?", "Children under 8 are exempt from the fee but still need their own ED Card."),
-           ("I am visiting Aruba twice this year. Do I pay twice?", "No. The fee is once per calendar year per person; the portal recognises your passport number.")]),
+           ("I am visiting Aruba again. Do I pay the fee twice?", "Not if you re-enter within one year of your last visit — repeat travellers within that year are exempt, and the portal recognises your passport number.")]),
  dict(slug="curacao-di-card", name="DI Card", full="Curaçao Digital Immigration Card", country="Curaçao", region="Caribbean",
       req="required", status="Required for international visitors", since="2019 (online ED card); digital-first since 2023",
       status_line="Every international visitor completes the DI Card online before travelling to Curaçao.",
-      window_days=7, window_text="Within 7 days before departure — at least 24 hours ahead is the official advice",
-      cost="Free", citizen="exempt",
+      window_days=7, window_text="Within 7 days before departure",
+      cost="Free", citizen="exempt", checked="8 December 2026",
       official="https://dicardcuracao.com", official_label="dicardcuracao.com",
       operator="Curaçao immigration authorities / Curaçao Tourist Board portal",
       who="All international (non-resident) visitors to Curaçao, each traveller individually. Residents use their own documentation instead.",
       need="Your passport, flight details and your accommodation address in Curaçao.",
-      steps=["Complete the DI Card within 7 days before departure — and at least 24 hours ahead, as the portal advises.",
+      steps=["Complete the DI Card within 7 days before departure. Complete it at least 24 hours ahead only if you intend to use the eGates / Curaçao Express Pass.",
              "Use only dicardcuracao.com. The card is free.",
              "Submit and keep the confirmation email with your details.",
              "Complete one card per traveller, per trip."],
       notes=["The DI Card replaced the paper immigration card handed out on flights to Curaçao.",
              "It is an immigration form only — it does not change Curaçao's visa rules for the nationalities that need one.",
              "Fill it in before the airport: the confirmation is part of a smooth arrival, and airline staff may ask for it."],
-      source="Curaçao Digital Immigration Card official portal (dicardcuracao.com), read 4 December 2026",
+      source="Curaçao Digital Immigration Card official portal (dicardcuracao.com), read 8 December 2026",
       faq=[("Is the Curaçao DI Card free?", "Yes. The official card costs nothing."),
-           ("When do I complete the DI Card?", "Within 7 days before departure, and the portal advises at least 24 hours before you travel."),
+           ("When do I complete the DI Card?", "Within 7 days before departure. The 24-hour point applies only if you intend to use the eGates / Curaçao Express Pass — it is not a general deadline."),
            ("Who does not need a DI Card?", "Curaçao residents travelling on their resident documentation. Visitors all file it.")]),
  dict(slug="barbados-travel-form", name="Immigration & Customs Form", full="Barbados Online Immigration & Customs Form", country="Barbados", region="Caribbean",
       req="required", status="Required — kiosks on arrival as backup", since="2019",
@@ -449,6 +450,9 @@ FRM = {f["slug"]: f for f in FORMS}
 
 # ---------------------------------------------------------------- changes log
 CHANGES = [
+ ("15 July 2026", "Taiwan widens the TWAC filing window to 7 days",
+  "Taiwan's National Immigration Agency widened the TWAC filing window from 3 days to 7 days: you can now file within the 7 days before arrival, including the arrival day.",
+  "National Immigration Agency, Taiwan"),
  ("1 April 2026", "India abolishes the paper disembarkation card",
   "After a six-month transition, India's paper arrival form was permanently discontinued. Every foreign national and OCI cardholder now files the free e-Arrival Card online within 72 hours before arrival.",
   "Bureau of Immigration, India"),
@@ -474,8 +478,11 @@ CHANGES = [
   "Every foreign arrival to Thailand began filing the free Thailand Digital Arrival Card online within 3 days before arrival.",
   "Thailand Immigration Bureau"),
  ("1 July 2024", "Aruba adds its US$20 sustainability fee",
-  "Aruba began collecting a US$20 sustainability fee through the official ED Card portal — once per calendar year for air arrivals, with children under 8 exempt. The form itself stayed free.",
+  "Aruba began collecting a US$20 sustainability fee through the official ED Card portal for air arrivals, with children under 8 exempt and repeat travellers re-entering within one year of their last visit exempt. The form itself stayed free.",
   "Government of Aruba"),
+ ("15 August 2024", "Maldives discontinues the departure declaration",
+  "Maldives Immigration discontinued the IMUGA departure Traveller Declaration with effect from 15 August 2024. IMUGA is now arrival only — there is nothing to file when you leave the Maldives.",
+  "Maldives Immigration"),
  ("1 January 2024", "Malaysia makes the MDAC compulsory",
   "Foreign visitors to Malaysia began filing the free Malaysia Digital Arrival Card within 3 days before every arrival. Singapore citizens are exempt.",
   "Immigration Department of Malaysia"),
@@ -507,47 +514,50 @@ TRIPS = [
       faq=[("Can I file all four forms before I leave home?", "Only if your whole loop fits inside 3 days. Each form's window is tied to that country's arrival date, so forms for later stops open later — file each one 3 days before you cross that border."),
            ("Which of these forms is also a visa?", "None of them. They are arrival declarations; your visa position for each country is separate.")]),
  dict(slug="east-asia", name="East Asia: Japan, Korea, Taiwan, China", route="Japan · South Korea · Taiwan · China",
-      lede="East Asia mixes one hard requirement with three soft ones. Taiwan's card is mandatory and online-only; Japan's and China's are optional-but-faster; Korea's is optional — and disappears entirely if you hold a K-ETA.",
+      lede="East Asia mixes one hard requirement with three soft ones. Taiwan's card is mandatory and online-only; Japan's and China's are optional-but-faster; Korea's is optional — and is usually covered if you hold a K-ETA, unless you enter on a visa.",
       stops=["taiwan-twac", "japan-visit-japan-web", "south-korea-e-arrival", "china-arrival-card"],
-      tips=["Sort your K-ETA position first (see ETA Atlas): a valid K-ETA removes Korea's arrival card from your list completely.",
+      tips=["Sort your K-ETA position first (see ETA Atlas): a valid K-ETA usually removes Korea's arrival card from your list — unless you are entering on a visa, in which case you must still file the e-Arrival Card.",
             "Taiwan is the one hard deadline here — paper cards were withdrawn in October 2025, so there is nothing to fill in on the plane.",
             "Japan's Visit Japan Web has no window at all: register the trip whenever your flights are final, and keep the QR code offline."],
       faq=[("Which East Asia form can get me stuck?", "Taiwan's TWAC — it is mandatory and online-only. The others all keep a paper or on-site fallback."),
-           ("Do I need both a K-ETA and an arrival card for Korea?", "No. A valid K-ETA exempts you from the arrival card. Without one, file the free e-Arrival Card within 3 days — or take the paper card on board.")]),
+           ("Do I need both a K-ETA and an arrival card for Korea?", "Usually no — a valid K-ETA exempts you from the arrival card, unless you are entering on a visa, in which case you must still file it. Without a K-ETA, file the free e-Arrival Card within 3 days — or take the paper card on board.")]),
  dict(slug="south-asia-pacific", name="South Asia & the Pacific", route="India · Maldives · New Zealand",
       lede="Three forms, three very different clocks: India's window is exactly 72 hours and not a minute earlier, the Maldives gives you 96 hours, and New Zealand gives you just 24 — before your trip even starts.",
       stops=["india-e-arrival", "maldives-imuga", "new-zealand-nztd"],
       tips=["India punishes early birds: the e-Arrival Card cannot be filed more than 72 hours ahead. Put it in the calendar, not on today's to-do list.",
-            "The Maldives is the only form here you file twice — IMUGA covers departure as well as arrival.",
+            "The Maldives form here is arrival only — IMUGA's departure declaration was discontinued on 15 August 2024, so there is nothing to file when you leave.",
             "New Zealand's 24-hour window runs from when your trip starts, not when you land — for a long-haul arrival that can mean filing before a connecting flight."],
       faq=[("Why did India's form reject my filing?", "Almost certainly the window: it opens exactly 72 hours before your scheduled arrival and not earlier. Wait, then file."),
            ("Is the NZTD the same as the NZeTA?", "No — the NZeTA is the paid travel authority (ETA Atlas covers it). The NZTD is the free per-trip declaration with the 24-hour window.")]),
  dict(slug="caribbean", name="The Caribbean Set", route="Cuba · Dominican Republic · Aruba · Curaçao · Barbados",
       lede="Five island forms, all free — with one honest exception. Aruba's portal collects a real US$20 sustainability fee alongside its free form, which is exactly the crack that $80–100 middleman sites widen.",
       stops=["cuba-dviajeros", "dominican-republic-eticket", "aruba-ed-card", "curacao-di-card", "barbados-travel-form"],
-      tips=["The Dominican Republic and Laos are the two departure-form countries in this atlas's set: the DR e-Ticket is needed again when you leave.",
-            "In Aruba, know the number before you start: $20 total, once per calendar year, under-8s exempt. Any other figure means you have left the official portal.",
+      tips=["Departure forms in this atlas's set: the Dominican Republic e-Ticket is needed again when you leave, the Philippines eTravel covers departing Filipino passengers, and Laos's LDIF is filed again before departure.",
+            "In Aruba, know the number before you start: $20 total, under-8s exempt, and repeat travellers re-entering within one year of their last visit are exempt. Any other figure means you have left the official portal.",
             "Cuba's D'Viajeros QR is checked by airlines before boarding — file it at home, not in the check-in queue."],
-      faq=[("Which Caribbean form costs money?", "Only Aruba's, and only the sustainability fee inside the official form: US$20 once a year for most air arrivals. The forms themselves — all five — are free."),
+      faq=[("Which Caribbean form costs money?", "Only Aruba's, and only the sustainability fee inside the official form: US$20 for most air arrivals, with repeat travellers re-entering within one year of their last visit exempt. The forms themselves — all five — are free."),
            ("Do cruise passengers file these?", "Island-hopping by ship is handled through the cruise line's manifests in most cases; Aruba's sustainability fee explicitly exempts cruise passengers. Flying in is when these forms are yours to file.")]),
 ]
 
 TRIP = {t["slug"]: t for t in TRIPS}
 
 # ---------------------------------------------------------------- templates
-def head(title, desc, path, extra=""):
+def head(title, desc, path, extra="", robots="index, follow", canonical=True):
+    canonical_tag = f'<link rel="canonical" href="{BASE}{path}">' if canonical else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>document.documentElement.classList.add('js');</script>
+<script src="/assets/js/motion.js" defer></script>
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="{robots}">
 <meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-DSLHNBLJFQ"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-DSLHNBLJFQ');</script>
-<link rel="canonical" href="{BASE}{path}">
+{canonical_tag}
 <meta property="og:site_name" content="Arrival Atlas">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{title}">
@@ -557,6 +567,9 @@ def head(title, desc, path, extra=""):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{BASE}/og-image.png">
 <meta name="theme-color" content="{ACCENT}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -678,7 +691,8 @@ def directory():
 </section>
 """
 
-def footer(smartlink=' · <a href="https://araplhn.org/4/a8f63fe529d7d2ade74c86ec7f2a3442" target="_blank" rel="sponsored noopener">Sponsored</a>'):
+def footer(smartlink=' · <a href="https://araplhn.org/4/a8f63fe529d7d2ade74c86ec7f2a3442" target="_blank" rel="sponsored noopener">Sponsored</a>', ads=True):
+    ads_script = '<script src="/assets/js/ads.js" defer></script>' if ads else ''
     return f"""{sisters()}
 <footer class="site-footer">
   <div class="wrap foot-in">
@@ -688,7 +702,7 @@ def footer(smartlink=' · <a href="https://araplhn.org/4/a8f63fe529d7d2ade74c86e
   </div>
 </footer>
 <a class="sticky-cta" href="/#checker">Check your trip →</a>
-<script src="/assets/js/ads.js" defer></script>
+{ads_script}
 </body>
 </html>
 """
@@ -712,7 +726,7 @@ def faq_schema(items):
 
 def web_schema(name, desc, path):
     data = {"@context": "https://schema.org", "@type": "WebPage", "name": name,
-            "description": desc, "url": BASE + path,
+            "description": desc, "url": BASE + path, "dateModified": BUILD_DATE,
             "isPartOf": {"@type": "WebSite", "name": "Arrival Atlas", "url": BASE + "/"}}
     return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
 
@@ -753,18 +767,16 @@ def page_home():
           "citizen": f["citizen"], "window_text": f["window_text"],
           "official": f["official"], "official_label": f["official_label"]}
          for f in FORMS]) + ";</script>\n")
-    title = "Arrival Atlas — Which Arrival Form Do You Need? TDAC, MDAC, e-Arrival Windows & Official Links"
-    if len(title) > 70: title = "Arrival Atlas — Every Arrival Form, Your Filing Window, Official Links"
+    title = "Arrival Atlas — Arrival Forms, Windows & Official Links"
     desc = "Pick your destination and arrival date: the exact digital arrival form you need — TDAC, MDAC, SG Arrival Card, India's e-Arrival — your filing window, and the one official site. Free."
-    if len(desc) > 160: desc = desc[:157] + "..."
     body = f"""{header("/")}
 <main>
 <section class="hero">
   <div class="wrap">
     <p class="eyebrow eyebrow-light">Digital arrival forms</p>
     <h1>Land with your arrival form <span class="hl">already filed — free.</span></h1>
-    <p class="lede">The paper arrival card is disappearing. Thailand, Malaysia, India, Indonesia and a dozen more countries now want a free online form filed inside a short window before you arrive — and copycat sites charge US$10–90 for forms that cost nothing. Pick your destination and your arrival date: we show the form, work out your exact filing window, and link only to the official government address.</p>
-    <div class="proof" aria-label="Arrival Atlas in numbers"><div class="stat"><strong>20</strong><span>arrival forms covered</span></div><div class="stat"><strong>24 hours</strong><span>shortest filing window — New Zealand</span></div><div class="stat"><strong>US$0</strong><span>official cost of every form</span></div></div>
+    <p class="lede">The paper arrival card is disappearing. Thailand, Malaysia, India, Indonesia and 16 more countries now want a free online form filed inside a short window before you arrive — and copycat sites charge US$10–90 for forms that cost nothing. Pick your destination and your arrival date: we show the form, work out your exact filing window, and link only to the official government address.</p>
+    <div class="proof" aria-label="Arrival Atlas in numbers"><div class="stat"><strong>20</strong><span>arrival forms covered</span></div><div class="stat"><strong>24 hours</strong><span>shortest filing window — New Zealand</span></div><div class="stat"><strong>US$0</strong><span>official cost of 19 of 20 forms — Aruba adds a US$20 fee</span></div></div>
   </div>
   <div class="wrap">
     <div class="checker" id="checker">
@@ -780,6 +792,7 @@ def page_home():
   <div id="ck-result" class="ck-result" aria-live="polite"></div>
   <p class="mt-save-row"><button type="button" class="btn btn-alt" id="ck-save">Save this trip to My trips</button> <span id="ck-save-msg" class="muted" aria-live="polite"></span></p>
   <p class="muted">The checker runs entirely in your browser and never asks for passport details. Checking stores nothing — a trip is only saved, on this device, when you tap the save button.</p>
+  <div class="search-box"><label class="search-label" for="site-search">Search a country or form</label><input id="site-search" class="search-input" type="search" placeholder="Try Malaysia, MDAC or Thailand" autocomplete="off"><div id="search-results" class="search-results" role="listbox" aria-label="Search results"></div></div>
 </div>
     <div class="trip-panel" aria-label="Example trip checklist: Malaysia MDAC">
       <div class="tp-head"><p class="eyebrow">A real trip checklist</p><span class="chip chip-need">Required</span></div>
@@ -795,12 +808,10 @@ def page_home():
       <p class="tp-foot">Every item comes from our <a href="/forms/malaysia-mdac/">Malaysia MDAC guide</a>. Run the check above, save the trip, and My trips builds a checklist like this for your destination.</p>
     </div>
   </div>
-</section>
+{AD_RES}</section>
 <div class="scam-strip"><div class="wrap"><strong>SCAM ALERT:</strong> Thai Immigration measured at least 10% of arrivals registering through fraudulent TDAC sites in March 2026. Every form here is free on its official site — <a href="/tools/scam-checker/">test any website address before you trust it →</a></div></div>
 {AD_TOP}
-
-{AD_RES}
-<section class="band band-tint"><div class="wrap">
+<section class="reveal band band-tint"><div class="wrap">
   <p class="eyebrow">02 · Arrivals board</p>
   <h2>Required arrival forms at a glance</h2>
   <div class="board" aria-label="Required arrival forms at a glance">
@@ -808,29 +819,26 @@ def page_home():
     {board}
   </div>
 </div></section>
-<section class="band"><div class="wrap my-trips" id="my-trips">
+<section class="reveal band"><div class="wrap my-trips" id="my-trips">
   <p class="eyebrow">03 · Saved trips</p>
   <h2>My trips</h2>
   <p>Every trip you save gets its own filing checklist — the form, the one official address, and the exact day your filing window opens — built only from the verified facts on that destination's guide page. Tick steps off as you file. Each trip also gets a <a href="/pack/">printable trip pack</a> and a calendar file (.ics) for the day its window opens — and after one visit, the pack opens offline too, so it works at the airport with no signal.</p>
   <p class="muted"><strong>Saved on this device only.</strong> Your trips live in this browser's local storage: no account, nothing sent to us, nothing synced. Clearing your browser data deletes them. Always confirm on the official site before you travel.</p>
   <div id="mt-list"></div>
   <p class="muted" id="mt-empty">No saved trips yet — run the check above and tap “Save this trip to My trips”.</p>
-</section>
 </div></section>
-<section class="band"><div class="wrap">
+<section class="reveal band"><div class="wrap">
   <p class="eyebrow">04 · All forms</p>
   <h2>All twenty forms, at a glance</h2>
   <div class="sys-grid">{cards}</div>
-</section>
 </div></section>
-<section class="band band-tint"><div class="wrap">
+<section class="reveal band band-tint"><div class="wrap">
   <p class="eyebrow">05 · What changed</p>
   <h2>Latest changes</h2>
   <div class="change-list">{changes}</div>
   <p><a class="btn" href="/changes/">See every change →</a></p>
-</section>
 </div></section>
-<section class="band"><div class="wrap">
+<section class="reveal band"><div class="wrap">
   <p class="eyebrow">06 · How it works</p>
   <h2>How Arrival Atlas works</h2>
   <div class="steps-grid">
@@ -838,9 +846,8 @@ def page_home():
     <div class="step"><span class="step-n">2</span><h3>Wait for the window</h3><p>Most forms only open 1–7 days before arrival. Filing early is impossible, not just unnecessary — so the window, not the form, is what to plan around.</p></div>
     <div class="step"><span class="step-n">3</span><h3>File officially — free</h3><p>Every form here is filed on one official government address, and every one is free (Aruba's separate $20 sustainability fee is the one exception, stated plainly). We never file forms ourselves.</p></div>
   </div>
-</section>
 </div></section>
-<section class="band band-tint"><div class="wrap">
+<section class="reveal band band-tint"><div class="wrap">
   <p class="eyebrow">07 · Free tools</p>
   <h2>Free traveller tools</h2>
   <div class="tool-grid">
@@ -849,15 +856,15 @@ def page_home():
     <a class="tool-card" href="/compare/"><span class="tool-tag">All 20 forms</span><h3>Compare every form</h3><p>Windows, costs and official addresses for all twenty arrival forms side by side — the fastest way to see which clock your trip runs on.</p><span class="sys-go">See the table →</span></a>
     <a class="tool-card" href="/#my-trips"><span class="tool-tag">Saved on this device</span><h3>My trips</h3><p>Save a destination and arrival date and get a personal filing checklist for that trip — form, official address, and the day your window opens. Stored only in your browser.</p><span class="sys-go">See my trips →</span></a>
   </div>
-</section>
 </div></section>
-<section class="band"><div class="wrap">
+<section class="reveal band"><div class="wrap">
   <p class="eyebrow">08 · Questions</p>
   <h2>Common questions</h2>
-  {faq_html(HOME_FAQ)}
+  <p>Are arrival cards really free? When does your filing window open, and how do you spot a fake filing site? Short, plain answers to the questions travellers ask most.</p>
+  <p><a class="btn" href="/faq/">See all frequently asked questions →</a></p>
 </div></section>
 {AD_BOT}
-<section class="closing"><div class="wrap">
+<section class="reveal closing"><div class="wrap">
   <p class="eyebrow eyebrow-light">Before you fly</p>
   <h2>Land with your arrival form already filed — free.</h2>
   <p>Pick your destination and arrival date: we show you the form, work out your exact filing window, and link only to the official government address.</p>
@@ -868,7 +875,8 @@ def page_home():
 </main>
 {footer()}
 """
-    extra = faq_schema(HOME_FAQ) + web_schema("Arrival Atlas", desc, "/") + data_js + \
+    extra = web_schema("Arrival Atlas", desc, "/") + data_js + \
+        '<script src="/assets/js/search.js" defer></script>\n' \
         '<script src="/assets/js/checker.js" defer></script>\n' \
         '<script src="/assets/js/mytrips.js" defer></script>\n' \
         '<script src="/assets/js/trippack.js" defer></script>\n'
@@ -880,13 +888,14 @@ def page_forms_index():
         rows += (f'<tr><td><a href="/forms/{f["slug"]}/"><strong>{f["name"]}</strong></a></td>'
                  f'<td>{f["country"]}</td><td>{REQ_LABEL[f["req"]]}</td>'
                  f'<td>{f["window_text"]}</td><td>{f["cost"]}</td></tr>')
-    title = "All Digital Arrival Forms — TDAC, MDAC, SGAC, eTravel, NZTD & More | Arrival Atlas"
+    title = "All Arrival Forms — TDAC, MDAC, SGAC & More | Arrival Atlas"
     desc = "Every digital arrival form in one list: Thailand TDAC, Malaysia MDAC, Singapore SGAC, India e-Arrival, NZTD and 15 more — status, window, official cost."
     body = f"""{header("/forms/")}
 <main>
 <section class="wrap page-head">
   <h1>All digital arrival forms</h1>
   <p class="lede">Twenty countries have moved the arrival card online. Here is each form — whether it is required, when its filing window opens, and what it officially costs. Open any form for the full guide: who files, who is exempt, what you need, and the one official address.</p>
+  <div class="search-box"><label class="search-label" for="site-search">Search a country or form</label><input id="site-search" class="search-input" type="search" placeholder="Try Malaysia, MDAC or Thailand" autocomplete="off"><div id="search-results" class="search-results" role="listbox" aria-label="Search results"></div></div>
 </section>
 {AD_TOP}
 <section class="wrap">
@@ -900,7 +909,7 @@ def page_forms_index():
 </main>
 {footer()}
 """
-    return head(title, desc, "/forms/", web_schema(title, desc, "/forms/") + crumbs_schema([("Home", "/"), ("All Forms", "/forms/")])) + body
+    return head(title, desc, "/forms/", web_schema(title, desc, "/forms/") + crumbs_schema([("Home", "/"), ("All Forms", "/forms/")]) + '<script src="/assets/js/search.js" defer></script>\n') + body
 
 def page_form(f):
     steps = "".join(f"<li>{x}</li>" for x in f["steps"])
@@ -913,10 +922,17 @@ def page_form(f):
     base = f["full"]
     suffix = f'({f["name"]})'
     if base.endswith(suffix): base = base[: -len(suffix)].strip()
-    title = f'{base} — {f["country"]}: Filing Window, Cost & Official Site | Arrival Atlas'
-    if len(title) > 78: title = f'{f["country"]} {f["name"]} — Filing Window, Cost & Official Site | Arrival Atlas'
-    desc = f'{f["full"]} for {f["country"]}: {f["status_line"]} Window: {f["window_text"]}. Cost: {f["cost"]}. File only on the official site — checked {CHECKED}.'
-    if len(desc) > 160: desc = desc[:157] + "..."
+    title_name = f["name"] if f["name"].lower().startswith(f["country"].lower()) else f'{f["country"]} {f["name"]}'
+    title = f'{title_name} — Window, Cost & Official Site'
+    if len(title) > 62: title = f'{title_name} — Window & Official Site'
+    if f["country"].lower() in f["full"].lower():
+        desc = f'{f["full"]}: {f["status_line"]} Window: {f["window_text"]}. Cost: {f["cost"]}. File only on the official site.'
+    else:
+        desc = f'{f["full"]} ({f["country"]}): {f["status_line"]} Window: {f["window_text"]}. Cost: {f["cost"]}. File only on the official site.'
+    others_heading = f'More forms in {f["region"]}' if any(o["region"] == f["region"] and o["slug"] != f["slug"] for o in FORMS) else "More arrival forms"
+    official_box = (f'<p><strong>File only here:</strong> <a href="{f["official"]}" target="_blank" rel="noopener">{f["official_label"]}</a> — run by {f["operator"]}. The Digital Agency\'s official information page is at services.digital.go.jp/en/visit-japan-web/.</p>'
+                    if f["slug"] == "japan-visit-japan-web" else
+                    f'<p><strong>File only here:</strong> <a href="{f["official"]}" target="_blank" rel="noopener">{f["official_label"]}</a> — run by {f["operator"]}. Every other address is a commercial copy.</p>')
     body = f"""{header("/forms/")}
 <main>
 <section class="wrap page-head">
@@ -924,7 +940,7 @@ def page_form(f):
   <h1>{f["full"]} — {f["country"]}</h1>
   <p class="lede">{f["status_line"]}</p>
   <div class="official-box">
-    <p><strong>File only here:</strong> <a href="{f["official"]}" target="_blank" rel="noopener">{f["official_label"]}</a> — run by {f["operator"]}. Every other address is a commercial copy.</p>
+    {official_box}
   </div>
 </section>
 {AD_TOP}
@@ -949,8 +965,8 @@ def page_form(f):
   <ul class="notes">{notes}</ul>
   <h2>Questions about the {f["name"]}</h2>
   {faq_html(f["faq"])}
-  <p class="src">Source: {f["source"]}. Checked on {CHECKED}.</p>
-  <h2>More forms in {f["region"]}</h2>
+  <p class="src">Source: {f["source"]}. Checked on {f.get("checked", CHECKED)}.</p>
+  <h2>{others_heading}</h2>
   <div class="sys-grid">{others}</div>
 </section>
 {AD_BOT}
@@ -988,13 +1004,13 @@ def page_compare():
                  f'<td>{f["country"]}</td><td>{REQ_LABEL[f["req"]]}</td><td>{f["window_text"]}</td>'
                  f'<td>{f["cost"]}</td>'
                  f'<td><a href="{f["official"]}" target="_blank" rel="noopener">{f["official_label"]}</a></td></tr>')
-    title = "All Arrival Forms Compared — Windows, Costs & Official Sites | Arrival Atlas"
+    title = "Arrival Forms Compared — Windows & Costs | Arrival Atlas"
     desc = "Every digital arrival form side by side: TDAC, MDAC, SG Arrival Card, All Indonesia, eTravel, India e-Arrival, NZTD — windows, costs, official sites."
     body = f"""{header("/compare/")}
 <main>
 <section class="wrap page-head">
   <h1>All arrival forms, compared</h1>
-  <p class="lede">Twenty forms, twenty different clocks. This table is the whole family in one place — who must file, when the window opens, what it officially costs (free, with one stated exception), and the one official address.</p>
+  <p class="lede">Twenty forms, five different filing-window regimes. This table is the whole family in one place — who must file, when the window opens, what it officially costs (free, with one stated exception), and the one official address.</p>
 </section>
 {AD_TOP}
 <section class="wrap">
@@ -1023,7 +1039,7 @@ def page_changes():
     for date, title_, body_, src in CHANGES:
         items += (f'<article class="change-item"><p class="change-date">{date}</p>'
                   f'<h3>{title_}</h3><p>{body_}</p><p class="src">Source: {src}</p></article>')
-    title = "What Changed — Arrival Form Launches, Windows & Scam Warnings | Arrival Atlas"
+    title = "What Changed — Arrival Forms | Arrival Atlas"
     desc = "A dated log of every arrival-form change: India's paper abolition, China's online card, Vietnam's pilot, the TDAC scam warning — each with its source."
     body = f"""{header("/changes/")}
 <main>
@@ -1047,7 +1063,7 @@ def page_official_links():
         rows += (f'<tr><td><a href="/forms/{f["slug"]}/"><strong>{f["name"]}</strong></a></td>'
                  f'<td>{f["country"]}</td><td><a href="{f["official"]}" target="_blank" rel="noopener">{f["official_label"]}</a></td>'
                  f'<td>{f["cost"]}</td></tr>')
-    title = "Official Arrival Form Sites Only — Avoid TDAC & Arrival Card Scams | Arrival Atlas"
+    title = "Official Arrival Form Sites | Arrival Atlas"
     desc = "The one official address for every digital arrival form — TDAC, MDAC, SG Arrival Card, eTravel, IMUGA, NZTD — and how to spot copycat sites."
     body = f"""{header("/official-links/")}
 <main>
@@ -1083,7 +1099,7 @@ def page_trips_index():
         f'<span class="sys-name">{t["name"]}</span>'
         f'<span class="sys-status">{len(t["stops"])} forms, in filing order</span>'
         f'<span class="sys-go">Plan the forms →</span></a>' for t in TRIPS)
-    title = "Multi-Country Trip Plans — Every Arrival Form for Your Route | Arrival Atlas"
+    title = "Multi-Country Trip Plans | Arrival Atlas"
     desc = "Backpacking Southeast Asia? Island-hopping the Caribbean? Each trip plan lists every arrival form on the route, in filing order, with the windows."
     body = f"""{header("/trips/")}
 <main>
@@ -1110,10 +1126,9 @@ def page_trip(t):
                       f'<td><a href="/forms/{f["slug"]}/">{f["name"]}</a></td>'
                       f'<td>{REQ_LABEL[f["req"]]}</td><td>{f["window_text"]}</td><td>{f["cost"]}</td></tr>')
     tips = "".join(f"<li>{x}</li>" for x in t["tips"])
-    title = f'{t["name"]} — Arrival Forms for {t["route"]} | Arrival Atlas'
-    if len(title) > 70: title = f'{t["name"].split(":")[0]} Trip — Every Arrival Form in Order | Arrival Atlas'
+    title = f'{t["name"]} — Arrival Forms | Arrival Atlas'
+    if len(title) > 62: title = f'{t["name"].split(":")[0]} Trip — Arrival Forms | Arrival Atlas'
     desc = f'{t["lede"]}'
-    if len(desc) > 160: desc = desc[:157] + "..."
     body = f"""{header("/trips/")}
 <main>
 <section class="wrap page-head">
@@ -1164,7 +1179,7 @@ def forms_data_js():
          for f in FORMS]) + ";</script>\n")
 
 def page_tools():
-    title = "Free Arrival Form Tools — Scam-Site Checker & Trip Checklist | Arrival Atlas"
+    title = "Free Arrival Form Tools | Arrival Atlas"
     desc = "Two free tools: test any arrival-form website against the official addresses, and build a printable multi-country filing checklist with every window."
     body = f"""{header("/tools/")}
 <main>
@@ -1187,7 +1202,7 @@ def page_tools():
     return head(title, desc, "/tools/", web_schema(title, desc, "/tools/") + crumbs_schema([("Home", "/"), ("Tools", "/tools/")])) + body
 
 def page_scam_checker():
-    title = "Is This Arrival Form Site a Scam? — Free URL & Price Checker | Arrival Atlas"
+    title = "Is This Arrival Form Site a Scam? | Arrival Atlas"
     desc = "Paste any TDAC, MDAC or arrival-form website address: instant verdict against the 20 official government addresses, plus a price check. Free, in-browser."
     opts = "".join(f'<option value="{f["slug"]}">{f["country"]} — {f["name"]} (official: {f["cost"]})</option>' for f in FORMS)
     body = f"""{header("/tools/")}
@@ -1197,7 +1212,6 @@ def page_scam_checker():
   <h1>Is this arrival-form site a scam?</h1>
   <p class="lede">In March 2026 Thai Immigration said at least 10% of foreign arrivals had registered through fraudulent TDAC websites — sites that copy the free form and add a charge (one large commercial service charges US$69.99 for the TDAC alone). Paste the address of the site in front of you: we compare it with the 20 official government addresses and tell you plainly.</p>
 </section>
-{AD_TOP}
 <section class="wrap tool-panel">
   <h2>1 · Test the website address</h2>
   <label class="tool-label">Website address (URL)
@@ -1215,11 +1229,12 @@ def page_scam_checker():
   <div id="pc-result" aria-live="polite"></div>
   <p class="muted">Both checks run entirely in your browser — the address and price you enter are never stored or sent anywhere. The official addresses and costs are the ones published on our <a href="/official-links/">official links</a> page, checked on {CHECKED}.</p>
 </section>
-{AD_RES}
+{AD_TOP}
 <section class="wrap">
   <h2>Questions about arrival-form scams</h2>
   {faq_html(TOOL_FAQ_SCAM)}
 </section>
+{AD_RES}
 {AD_BOT}
 </main>
 {footer()}
@@ -1228,7 +1243,7 @@ def page_scam_checker():
     return head(title, desc, "/tools/scam-checker/", extra) + body
 
 def page_checklist():
-    title = "Trip Checklist Builder — Every Arrival Form for Multi-Country Trips | Arrival Atlas"
+    title = "Trip Checklist Builder | Arrival Atlas"
     desc = "Add up to 6 stops with arrival dates: one printable filing schedule with every arrival form's exact window, in the order the windows open. Free."
     body = f"""{header("/tools/")}
 <main>
@@ -1237,7 +1252,6 @@ def page_checklist():
   <h1>Trip checklist builder</h1>
   <p class="lede">One country, one form. Several countries — a filing schedule. Add each stop on your trip with its arrival date and we work out every form's window, sort them into the order the windows open, and lay it out ready to print and tick off.</p>
 </section>
-{AD_TOP}
 <section class="wrap tool-panel no-print">
   <div id="cl-legs"></div>
   <p><button class="btn" id="cl-add" type="button">+ Add another stop</button>
@@ -1247,12 +1261,13 @@ def page_checklist():
 <section class="wrap">
   <div id="cl-result" aria-live="polite"></div>
 </section>
-{AD_RES}
+{AD_TOP}
 <section class="wrap">
   <h2>Questions about multi-country trips</h2>
   {faq_html(TOOL_FAQ_LIST)}
   <p class="src">Windows and costs checked on {CHECKED} against official sources — see each form's page for its named source.</p>
 </section>
+{AD_RES}
 {AD_BOT}
 </main>
 {footer()}
@@ -1261,7 +1276,7 @@ def page_checklist():
     return head(title, desc, "/tools/checklist/", extra) + body
 
 def page_pack():
-    title = "Your Trip Pack — Printable Arrival-Form Checklist | Arrival Atlas"
+    title = "Your Trip Pack — Printable Checklist | Arrival Atlas"
     desc = "One printable pack per saved trip: destination, arrival date, filing-window dates and the tick-off checklist, from the same verified facts as My trips."
     body = f"""{header("/#my-trips")}
 <main>
@@ -1276,15 +1291,15 @@ def page_pack():
   <p class="muted" id="pack-empty">No saved trips on this device yet — <a href="/#checker">run the trip checker</a> and tap “Save this trip to My trips”, then come back here for the printable pack.</p>
 </section>
 </main>
-{footer()}
+{footer(smartlink="", ads=False)}
 """
     extra = web_schema(title, desc, "/pack/") + crumbs_schema([("Home", "/"), ("Trip Pack", "/pack/")]) + forms_data_js() + \
         '<script src="/assets/js/mytrips.js" defer></script>\n' \
         '<script src="/assets/js/trippack.js" defer></script>\n'
-    return head(title, desc, "/pack/", extra) + body
+    return head(title, desc, "/pack/", extra, robots="noindex, follow") + body
 
 def page_faq():
-    title = "Arrival Form FAQ — TDAC, MDAC & Arrival Card Questions Answered | Arrival Atlas"
+    title = "Arrival Form FAQ | Arrival Atlas"
     desc = "Answers to the questions travellers ask most: Are arrival cards free? When does the TDAC window open? How do I spot a fake site? Checked 4 December 2026."
     body = f"""{header("/faq/")}
 <main>
@@ -1351,7 +1366,7 @@ def page_privacy():
   <h2>Saved trips, trip packs and offline use</h2>
   <p>If you save a trip in My trips, the destination, arrival date and your ticked steps are stored only in this browser's local storage, on this device — never sent to us or anyone else, and deleting your browser data deletes them. The printable trip pack is assembled from that stored trip on this device. To make the pack open with no connection, the site stores its own pages and scripts in your browser's cache (a service worker); that cache holds only the site's own files, never your trip details, which stay in local storage as above. Calendar (.ics) files are generated in your browser and downloaded by you — nothing about them is sent anywhere.</p>
   <h2>Advertising</h2>
-  <p>The site is supported by advertising. Ad slots are labelled "Advertisement" and are served by our advertising partner; that partner may use cookies to measure and personalise ads, as described in its own privacy policy. We never sell — or even hold — personal data.</p>
+  <p>The site is supported by advertising. Ad slots are labelled "Advertisement" and are served by Adsterra, our advertising partner; Adsterra may use cookies to measure and personalise ads, as described in its own privacy policy. We also use Google Analytics (GA4) for anonymous, aggregated visit statistics — pages visited, approximate country, and device type — so we can see which guides are used; Google Analytics uses cookies for this. We never sell — or even hold — personal data.</p>
   <h2>Links to official sites</h2>
   <p>When you follow a link to a government site, that site's own privacy policy applies — and the form there will ask for your travel details, as official forms do. Always check the address bar: you should be on the official domain listed on our <a href="/official-links/">official links</a> page.</p>
 </section>
@@ -1370,9 +1385,9 @@ def page_404():
   <p class="lede">The page you asked for does not exist. Start again from the <a href="/">checker</a>, browse <a href="/forms/">all twenty forms</a>, or plan a route in <a href="/trips/">trip plans</a>.</p>
 </section>
 </main>
-{footer()}
+{footer(smartlink="", ads=False)}
 """
-    return head(title, desc, "/404.html") + body
+    return head(title, desc, "/404.html", robots="noindex, nofollow", canonical=False) + body
 
 # ---------------------------------------------------------------- main
 def write(path, html):
@@ -1404,7 +1419,7 @@ def main():
     emit("about/index.html", page_about(), "/about/")
     emit("privacy/index.html", page_privacy(), "/privacy/")
     write("404.html", page_404())
-    items = "".join(f'  <url><loc>{BASE}{u}</loc><lastmod>2026-12-04</lastmod></url>\n' for u in urls)
+    items = "".join(f'  <url><loc>{BASE}{u}</loc><lastmod>{BUILD_DATE}</lastmod></url>\n' for u in urls if u != "/pack/")
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + items + "</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
     write(INDEXNOW_KEY + ".txt", INDEXNOW_KEY)
