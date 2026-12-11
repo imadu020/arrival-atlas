@@ -591,6 +591,7 @@ def header(current):
     links = "".join(
         f'<a href="{u}"{" aria-current=\"page\"" if u == current else ""}>{t}</a>' for u, t in NAV)
     return f"""<body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header">
   <div class="wrap header-in">
     <a class="logo" href="/"><span class="logo-mark">{LOGO}</span>Arrival Atlas</a>
@@ -717,8 +718,8 @@ AD_BOT = '<div class="ad-slot wrap" data-slot="page-bottom"></div>\n'
 # 300x250 unit (see ads.js). No popunder, no social bar — ever.
 AD_RES = '<div class="ad-slot wrap" data-slot="results"></div>\n'
 
-def faq_html(items):
-    return "".join(f'<div class="faq-item"><h3>{q}</h3><p>{a}</p></div>' for q, a in items)
+def faq_html(items, level=3):
+    return "".join(f'<div class="faq-item"><h{level}>{q}</h{level}><p>{a}</p></div>' for q, a in items)
 
 def faq_schema(items):
     data = {"@context": "https://schema.org", "@type": "FAQPage",
@@ -831,7 +832,7 @@ def page_home():
     title = "Digital Arrival Cards: TDAC, MDAC, SGAC — Free Checker"
     desc = "Which digital arrival card do you need? TDAC, MDAC, SG Arrival Card and 17 more — your exact filing window and the one official free site. No account."
     body = f"""{header("/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="hero">
   <div class="wrap">
     <p class="eyebrow eyebrow-light">Digital arrival forms</p>
@@ -955,7 +956,7 @@ def page_forms_index():
     title = "Digital Arrival Cards by Country — Free Official List"
     desc = "Every digital arrival form in one list: Thailand TDAC, Malaysia MDAC, Singapore SGAC, India e-Arrival, NZTD and 15 more — status, window, official cost."
     body = f"""{header("/forms/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>All digital arrival forms</h1>
   <p class="lede">Twenty countries have moved the arrival card online. Here is each form — whether it is required, when its filing window opens, and what it officially costs. Open any form for the full guide: who files, who is exempt, what you need, and the one official address.</p>
@@ -1005,7 +1006,7 @@ def page_form(f):
                     if f["slug"] == "japan-visit-japan-web" else
                     f'<p><strong>File only here:</strong> <a href="{f["official"]}" target="_blank" rel="noopener">{f["official_label"]}</a> — run by {f["operator"]}. Every other address is a commercial copy.</p>')
     body = f"""{header("/forms/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <p class="crumb"><a href="/forms/">All forms</a> / {f["name"]}</p>
   <h1>{f["full"]} — {f["country"]}</h1>
@@ -1080,7 +1081,7 @@ def page_compare():
     title = "Arrival Cards Compared: Windows, Costs, Official Sites"
     desc = "Every digital arrival form side by side: TDAC, MDAC, SG Arrival Card, All Indonesia, eTravel, India e-Arrival, NZTD — windows, costs, official sites."
     body = f"""{header("/compare/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>All arrival forms, compared</h1>
   <p class="lede">Twenty forms, five different filing-window regimes. This table is the whole family in one place — who must file, when the window opens, what it officially costs (free, with one stated exception), and the one official address.</p>
@@ -1115,7 +1116,7 @@ def page_changes():
     title = "What Changed — Arrival Forms | Arrival Atlas"
     desc = "A dated log of every arrival-form change: India's paper abolition, China's online card, Vietnam's pilot, the TDAC scam warning — each with its source."
     body = f"""{header("/changes/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>What changed</h1>
   <p class="lede">Arrival forms are the fastest-moving paperwork in travel — new systems launch, paper cards are abolished, windows shift. This is the dated, sourced log we keep so the rest of the site never goes quietly stale.</p>
@@ -1139,7 +1140,7 @@ def page_official_links():
     title = "Official Arrival Card Sites — Free Government Links"
     desc = "The one official address for every digital arrival form — TDAC, MDAC, SG Arrival Card, eTravel, IMUGA, NZTD — and how to spot copycat sites."
     body = f"""{header("/official-links/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>Official links — and how to spot a fake</h1>
   <p class="lede">For every arrival form there is exactly one official place to file. Everything else is a business copying the form and adding a charge — Thai Immigration measured at least 10% of arrivals registering through fraudulent TDAC sites in March 2026. Bookmark this page and file only from here.</p>
@@ -1175,7 +1176,7 @@ def page_trips_index():
     title = "Multi-Country Arrival Forms — Trip Plans & Windows"
     desc = "Backpacking Southeast Asia? Island-hopping the Caribbean? Each trip plan lists every arrival form on the route, in filing order, with the windows."
     body = f"""{header("/trips/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>Trip plans — every form on your route</h1>
   <p class="lede">A single-country trip has one form at most. A multi-country trip has a filing schedule: each form's window is tied to that country's arrival date, so the forms open one by one as you travel. These plans lay out the popular routes in filing order.</p>
@@ -1203,7 +1204,7 @@ def page_trip(t):
     if len(title) > 62: title = f'{t["name"].split(":")[0]} Trip — Arrival Forms | Arrival Atlas'
     desc = f'{t["name"]}: every arrival form on this route in filing order — windows, official costs and official sites, plus a free date checker.'
     body = f"""{header("/trips/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <p class="crumb"><a href="/trips/">Trip plans</a> / {t["name"]}</p>
   <h1>{t["name"]}</h1>
@@ -1255,7 +1256,7 @@ def page_tools():
     title = "Free Arrival Card Tools — Scam & Window Checker"
     desc = "Free arrival-card tools: when-to-file calculator, scam-site checker against the official addresses, and a printable multi-country filing checklist."
     body = f"""{header("/tools/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>Free tools for arrival forms</h1>
   <p class="lede">Three tools, all free, all running entirely in your browser — nothing you enter is stored or sent anywhere, and none of them asks for passport details.</p>
@@ -1279,7 +1280,7 @@ def page_scam_checker():
     desc = "Paste any TDAC, MDAC or arrival-form website address: instant verdict against the 20 official government addresses, plus a price check. Free, in-browser."
     opts = "".join(f'<option value="{f["slug"]}">{f["country"]} — {f["name"]} (official: {f["cost"]})</option>' for f in FORMS)
     body = f"""{header("/tools/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <p class="crumb"><a href="/tools/">Tools</a> / Scam-site checker</p>
   <h1>Is this arrival-form site a scam?</h1>
@@ -1319,7 +1320,7 @@ def page_checklist():
     title = "Arrival Form Checklist Builder — Multi-Country, Free"
     desc = "Add up to 6 stops with arrival dates: one printable filing schedule with every arrival form's exact window, in the order the windows open. Free."
     body = f"""{header("/tools/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <p class="crumb"><a href="/tools/">Tools</a> / Trip checklist</p>
   <h1>Trip checklist builder</h1>
@@ -1370,7 +1371,7 @@ def page_when_to_file():
     title = "When to File Your Arrival Card — Free Date Calculator"
     desc = "How many days before arrival can you submit the TDAC, MDAC, SG Arrival Card or any arrival card? Pick your form and landing date for your exact window."
     body = f"""{header("/tools/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <p class="crumb"><a href="/tools/">Tools</a> / When to file</p>
   <h1>When can I file my arrival card?</h1>
@@ -1426,7 +1427,7 @@ def page_vs_visa():
     title = "Arrival Card vs Visa vs ETA — What Is the Difference?"
     desc = "Is the TDAC a visa? No. Arrival card, visa and ETA explained: what each document does, when you apply, what it costs, and which order to sort them in."
     body = f"""{header("")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <p class="crumb"><a href="/">Home</a> / Arrival card vs visa</p>
   <h1>Arrival card vs visa vs ETA</h1>
@@ -1467,7 +1468,7 @@ def page_pack():
     title = "Your Trip Pack — Printable Checklist | Arrival Atlas"
     desc = "One printable pack per saved trip: destination, arrival date, filing-window dates and the tick-off checklist, from the same verified facts as My trips."
     body = f"""{header("/#my-trips")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>Your trip pack</h1>
   <p class="lede">One printable page for each trip you saved in <a href="/#my-trips">My trips</a>: the destination, your arrival date, the exact filing-window dates, and the same tick-off checklist — assembled on this device, only from your saved trip and the verified facts on that destination's guide page.</p>
@@ -1490,14 +1491,14 @@ def page_faq():
     title = "Arrival Cards FAQ: Free? When to File? | Arrival Atlas"
     desc = "Answers to the questions travellers ask most: Are arrival cards free? When does the TDAC window open? How do I spot a fake site? Checked 4 December 2026."
     body = f"""{header("/faq/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>Frequently asked questions</h1>
   <p class="lede">The questions travellers ask most about the new digital arrival forms — answered in plain words, at official prices.</p>
 </section>
 {AD_TOP}
 <section class="wrap">
-  {faq_html(FAQ_PAGE)}
+  {faq_html(FAQ_PAGE, level=2)}
 </section>
 {AD_BOT}
 </main>
@@ -1509,7 +1510,7 @@ def page_about():
     title = "About Arrival Atlas — What This Site Is (and Is Not)"
     desc = "Arrival Atlas is an independent, free guide to digital arrival forms. We never file forms or charge fees — we show your window and the official site."
     body = f"""{header("/about/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>About Arrival Atlas</h1>
 </section>
@@ -1539,7 +1540,7 @@ def page_privacy():
     title = "Privacy — Arrival Atlas"
     desc = "Arrival Atlas collects no personal data: the checker runs in your browser, there are no accounts and no filing forms. Advertising slots are labelled."
     body = f"""{header("/privacy/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>Privacy</h1>
 </section>
@@ -1567,7 +1568,7 @@ def page_404():
     title = "Page not found — Arrival Atlas"
     desc = "That page does not exist. Check which arrival form you need from the Arrival Atlas home page."
     body = f"""{header("")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>That page landed somewhere else</h1>
   <p class="lede">The page you asked for does not exist. Start again from the <a href="/">checker</a>, browse <a href="/forms/">all twenty forms</a>, or plan a route in <a href="/trips/">trip plans</a>.</p>
