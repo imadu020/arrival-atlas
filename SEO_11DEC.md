@@ -102,7 +102,7 @@ query volumes invented.
 4. Per-form og:images (one shared honest og-image now); multilingual guides.
 
 ## Commit / live / IndexNow
-- Commit: (recorded after push below)
+- Commit: 7f2762c99734be3af7f62caa7a9f0ab1eacc1b22 (main, pushed, ls-remote verified; this record updated in a follow-up docs commit)
 - Live URLs: https://arrival-atlas.pages.dev/tools/when-to-file/ ·
   https://arrival-atlas.pages.dev/arrival-card-vs-visa/ · all 20 guides.
-- IndexNow: (result recorded after submission below)
+- IndexNow: 38 sitemap URLs submitted 11 Dec — api.indexnow.org HTTP 200, bing.com/indexnow HTTP 200 (first attempt dropped, retry succeeded). Live-verified 200 with new content: /, /tools/when-to-file/, /arrival-card-vs-visa/, TDAC + MDAC guides, /tools/, sitemap (38 URLs), when.js.
