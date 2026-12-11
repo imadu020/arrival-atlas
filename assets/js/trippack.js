@@ -151,10 +151,28 @@
     var dateIn = box.querySelector(".fp-ics-date");
     var btn = box.querySelector(".fp-ics-btn");
     var msg = box.querySelector(".fp-ics-msg");
+    var preview = box.querySelector(".fp-ics-preview");
     if (!f || !dateIn || !btn) return;
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var def = new Date(today.getTime()); def.setDate(def.getDate() + 14);
     if (T) dateIn.value = T.iso(def);
+    /* Live preview (11 Dec): the exact window the .ics will carry, shown
+       before download — same ArrivalTrips.windowOpenFor maths, so the
+       preview and the downloaded calendar can never disagree. */
+    function showPreview() {
+      if (!preview || !T) return;
+      var arrival = T.parseDate(dateIn.value);
+      if (!arrival) { preview.textContent = "Pick your arrival date to see your exact filing window."; return; }
+      var open = T.windowOpenFor(f, arrival);
+      if (!open) { preview.textContent = "No fixed window — file before you travel. You arrive " + T.fmt(arrival) + "."; return; }
+      var days = Math.round((open - today) / 86400000);
+      var when = days > 0 ? " Opens in " + days + (days === 1 ? " day." : " days.")
+        : (arrival >= today ? " Your window is open now." : " That arrival date has passed.");
+      preview.textContent = "Your filing window: " + T.fmt(open) + " \u2192 " + T.fmt(arrival) + "." + when;
+    }
+    dateIn.addEventListener("change", showPreview);
+    dateIn.addEventListener("input", showPreview);
+    showPreview();
     btn.addEventListener("click", function () {
       if (!T || !T.parseDate(dateIn.value)) {
         if (msg) msg.textContent = "Pick your arrival date first.";

@@ -566,10 +566,12 @@ def head(title, desc, path, extra="", robots="index, follow", canonical=True):
 <meta property="og:image" content="{BASE}/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Arrival Atlas — digital arrival forms, filing windows and official links">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{BASE}/og-image.png">
+<meta name="twitter:image:alt" content="Arrival Atlas — digital arrival forms, filing windows and official links">
 <meta name="theme-color" content="{ACCENT}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -697,7 +699,7 @@ def footer(smartlink=' · <a href="https://araplhn.org/4/a8f63fe529d7d2ade74c86e
 <footer class="site-footer">
   <div class="wrap foot-in">
     <p><strong>Arrival Atlas</strong> — every arrival form, one trip check. An independent guide, not a government website. We never file forms and never charge for anything: we show you the form you need, your filing window, and the official address.</p>
-    <p class="foot-links"><a href="/forms/">All forms</a> · <a href="/compare/">Compare</a> · <a href="/trips/">Trip plans</a> · <a href="/tools/">Tools</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a>{smartlink}</p>
+    <p class="foot-links"><a href="/forms/">All forms</a> · <a href="/compare/">Compare</a> · <a href="/trips/">Trip plans</a> · <a href="/tools/">Tools</a> · <a href="/tools/when-to-file/">When to file</a> · <a href="/arrival-card-vs-visa/">Arrival card vs visa</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a>{smartlink}</p>
     <p class="foot-note">Facts checked on {CHECKED}. Filing windows and rules change often — always confirm on the official site before you travel.</p>
   </div>
 </footer>
@@ -739,6 +741,65 @@ def crumbs_schema(items):
 REQ_CLASS = {"required": "chip-need", "optional": "chip-border", "pilot": "chip-future"}
 REQ_LABEL = {"required": "Required", "optional": "Optional — faster", "pilot": "Pilot — rolling out"}
 
+
+def itemlist_schema(name, items):
+    data = {"@context": "https://schema.org", "@type": "ItemList", "name": name,
+            "numberOfItems": len(items),
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "url": BASE + u}
+                                for i, (n, u) in enumerate(items)]}
+    return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
+
+def howto_schema(f):
+    import re as _re
+    steps = [_re.sub(r"<[^>]+>", "", x) for x in f["steps"]]
+    data = {"@context": "https://schema.org", "@type": "HowTo",
+            "name": f'How to fill the {f["name"]} ({f["country"]})',
+            "description": f'File the {f["full"]} on the official site. Rule: {f["window_text"]}. Official cost: {f["cost"]}.',
+            "step": [{"@type": "HowToStep", "position": i + 1, "text": t} for i, t in enumerate(steps)]}
+    return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
+
+def webapp_schema(name, desc, path):
+    data = {"@context": "https://schema.org", "@type": "WebApplication", "name": name,
+            "description": desc, "url": BASE + path, "applicationCategory": "TravelApplication",
+            "operatingSystem": "Any (web browser)",
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
+    return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
+
+def cost_short(f):
+    return "Free" if f["cost"] == "Free" else "Form free + US$20 sustainability fee"
+
+def quick_answer(f):
+    return f"""  <div class="quick-answer" aria-label="Quick answer">
+    <p class="qa-title">Quick answer — {f["name"]}</p>
+    <div class="qa-grid">
+      <div><span>Is it free?</span><strong>{cost_short(f)}</strong></div>
+      <div><span>When do I file?</span><strong>{f["window_text"]}</strong></div>
+      <div><span>Who files?</span><strong>{REQ_LABEL[f["req"]]}</strong></div>
+      <div><span>Where?</span><strong><a href="{f["official"]}" target="_blank" rel="noopener">{f["official_label"]}</a></strong></div>
+    </div>
+    <p class="qa-foot">Not a visa. <a href="/tools/when-to-file/?form={f["slug"]}">Work out your exact filing dates →</a> · <a href="/arrival-card-vs-visa/">Arrival card vs visa</a> · General information only — confirm on the official site before you travel.</p>
+  </div>
+"""
+
+def weekday_table(f):
+    wd = f.get("open_days", f["window_days"])
+    if wd is None:
+        return f"""  <h2>When should you file the {f["name"]}?</h2>
+  <p>There is no fixed filing window to count back from: {f["window_text"].lower()}. File once your flights are confirmed, and do not leave it to the airport queue. The <a href="/tools/when-to-file/?form={f["slug"]}">filing-window calculator</a> gives you the same answer for your own arrival date.</p>
+"""
+    days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    rows = "".join(
+        f'<tr><td>{d}</td><td>{days[(i - wd) % 7]}</td><td>{d} (arrival day)</td></tr>'
+        for i, d in enumerate(days))
+    return f"""  <h2>If you land on a Monday, when do you file the {f["name"]}?</h2>
+  <p>Count back from the day you <strong>land in {f["country"]}</strong> — not the day you leave home. On an overnight flight those are different days, and counting from departure is how travellers file too early and get rejected.</p>
+  <div class="table-scroll"><table class="data-table">
+    <thead><tr><th>You land on</th><th>Earliest you can file</th><th>Latest</th></tr></thead>
+    <tbody>{rows}</tbody>
+  </table></div>
+  <p class="muted">Calendar-day guide from the rule above ({f["window_text"]}). Where the official rule is set in hours, your arrival time matters too — confirm on the official site. For your exact dates, use the <a href="/tools/when-to-file/?form={f["slug"]}">filing-window calculator</a>.</p>
+"""
+
 def form_card(f):
     return (f'<a class="sys-card" href="/forms/{f["slug"]}/">'
             f'<span class="sys-dest">{f["country"]} · {f["region"]}</span>'
@@ -767,8 +828,8 @@ def page_home():
           "citizen": f["citizen"], "window_text": f["window_text"],
           "official": f["official"], "official_label": f["official_label"]}
          for f in FORMS]) + ";</script>\n")
-    title = "Arrival Atlas — Arrival Forms, Windows & Official Links"
-    desc = "Pick your destination and arrival date: the exact digital arrival form you need — TDAC, MDAC, SG Arrival Card, India's e-Arrival — your filing window, and the one official site. Free."
+    title = "Digital Arrival Cards: TDAC, MDAC, SGAC — Free Checker"
+    desc = "Which digital arrival card do you need? TDAC, MDAC, SG Arrival Card and 17 more — your exact filing window and the one official free site. No account."
     body = f"""{header("/")}
 <main>
 <section class="hero">
@@ -851,8 +912,11 @@ def page_home():
   <p class="eyebrow">07 · Free tools</p>
   <h2>Free traveller tools</h2>
   <div class="tool-grid">
+    <a class="tool-card" href="/tools/when-to-file/"><span class="tool-tag">Filing-window calculator</span><h3>When can I file?</h3><p>Pick a form and your landing date for the exact window-open day, open-now status, a copyable summary and a calendar (.ics) reminder.</p><span class="sys-go">Work out my dates →</span></a>
     <a class="tool-card" href="/tools/scam-checker/"><span class="tool-tag">Scam shield</span><h3>Is this site a scam?</h3><p>Paste any arrival-form website address and get a verdict against the 20 official government addresses — plus a price check: tell us what a site quoted you and we compare it with the official cost (free).</p><span class="sys-go">Test a website →</span></a>
     <a class="tool-card" href="/tools/checklist/"><span class="tool-tag">Multi-leg trips</span><h3>Trip checklist builder</h3><p>Going to more than one country? Add up to 6 stops with their arrival dates and get one filing schedule — every form, its exact window, in the order the windows open — ready to print.</p><span class="sys-go">Build my checklist →</span></a>
+    <a class="tool-card" href="/tools/when-to-file/"><span class="tool-tag">Filing-window calculator</span><h3>When can I file?</h3><p>Pick a form and your landing date: the exact day your window opens, whether it is open now, a copyable summary and a calendar file for that morning.</p><span class="sys-go">Work out my dates →</span></a>
+    <a class="tool-card" href="/arrival-card-vs-visa/"><span class="tool-tag">Not a visa</span><h3>Arrival card vs visa vs ETA</h3><p>Three different documents, three different clocks. Which ones your trip needs, in which order — and why an arrival card never replaces a visa.</p><span class="sys-go">Tell them apart →</span></a>
     <a class="tool-card" href="/compare/"><span class="tool-tag">All 20 forms</span><h3>Compare every form</h3><p>Windows, costs and official addresses for all twenty arrival forms side by side — the fastest way to see which clock your trip runs on.</p><span class="sys-go">See the table →</span></a>
     <a class="tool-card" href="/#my-trips"><span class="tool-tag">Saved on this device</span><h3>My trips</h3><p>Save a destination and arrival date and get a personal filing checklist for that trip — form, official address, and the day your window opens. Stored only in your browser.</p><span class="sys-go">See my trips →</span></a>
   </div>
@@ -888,7 +952,7 @@ def page_forms_index():
         rows += (f'<tr><td><a href="/forms/{f["slug"]}/"><strong>{f["name"]}</strong></a></td>'
                  f'<td>{f["country"]}</td><td>{REQ_LABEL[f["req"]]}</td>'
                  f'<td>{f["window_text"]}</td><td>{f["cost"]}</td></tr>')
-    title = "All Arrival Forms — TDAC, MDAC, SGAC & More | Arrival Atlas"
+    title = "Digital Arrival Cards by Country — Free Official List"
     desc = "Every digital arrival form in one list: Thailand TDAC, Malaysia MDAC, Singapore SGAC, India e-Arrival, NZTD and 15 more — status, window, official cost."
     body = f"""{header("/forms/")}
 <main>
@@ -909,7 +973,7 @@ def page_forms_index():
 </main>
 {footer()}
 """
-    return head(title, desc, "/forms/", web_schema(title, desc, "/forms/") + crumbs_schema([("Home", "/"), ("All Forms", "/forms/")]) + '<script src="/assets/js/search.js" defer></script>\n') + body
+    return head(title, desc, "/forms/", itemlist_schema("Digital arrival cards by country", [(f['country'] + ' — ' + f['name'], '/forms/' + f['slug'] + '/') for f in FORMS]) + web_schema(title, desc, "/forms/") + crumbs_schema([("Home", "/"), ("All Forms", "/forms/")]) + '<script src="/assets/js/search.js" defer></script>\n') + body
 
 def page_form(f):
     steps = "".join(f"<li>{x}</li>" for x in f["steps"])
@@ -923,12 +987,19 @@ def page_form(f):
     suffix = f'({f["name"]})'
     if base.endswith(suffix): base = base[: -len(suffix)].strip()
     title_name = f["name"] if f["name"].lower().startswith(f["country"].lower()) else f'{f["country"]} {f["name"]}'
-    title = f'{title_name} — Window, Cost & Official Site'
-    if len(title) > 62: title = f'{title_name} — Window & Official Site'
-    if f["country"].lower() in f["full"].lower():
-        desc = f'{f["full"]}: {f["status_line"]} Window: {f["window_text"]}. Cost: {f["cost"]}. File only on the official site.'
-    else:
-        desc = f'{f["full"]} ({f["country"]}): {f["status_line"]} Window: {f["window_text"]}. Cost: {f["cost"]}. File only on the official site.'
+    SHORT = {"barbados-travel-form": "Barbados Travel Form", "dominican-republic-eticket": "Dominican Republic e-Ticket",
+             "indonesia-all-indonesia": "Indonesia All Indonesia Card", "south-korea-e-arrival": "South Korea e-Arrival Card"}
+    title_name = SHORT.get(f["slug"], title_name)
+    free_word = " Free" if f["cost"] == "Free" else ""
+    title = f'{title_name}: How to Fill{free_word}, When & Official Site'
+    if len(title) > 62: title = f'{title_name}: When, Cost & Official Site'
+    if len(title) > 62: title = f'{title_name} — Official Site & Window'
+    window_short = f["window_text"].split(",")[0].split(" — ")[0].lower()
+    desc = (f'How to fill the {title_name}{free_word.lower()}: who must file, when to file '
+            f'({window_short}), official cost and the one official site.')
+    if len(desc) > 165:
+        desc = (f'{title_name}: who must file, when the window opens, official cost ({cost_short(f).lower()}) '
+                f'and the one official site — {f["official_label"]}.')
     others_heading = f'More forms in {f["region"]}' if any(o["region"] == f["region"] and o["slug"] != f["slug"] for o in FORMS) else "More arrival forms"
     official_box = (f'<p><strong>File only here:</strong> <a href="{f["official"]}" target="_blank" rel="noopener">{f["official_label"]}</a> — run by {f["operator"]}. The Digital Agency\'s official information page is at services.digital.go.jp/en/visit-japan-web/.</p>'
                     if f["slug"] == "japan-visit-japan-web" else
@@ -942,7 +1013,7 @@ def page_form(f):
   <div class="official-box">
     {official_box}
   </div>
-</section>
+{quick_answer(f)}</section>
 {AD_TOP}
 <section class="wrap">
   <div class="table-scroll"><table class="data-table facts">
@@ -954,18 +1025,19 @@ def page_form(f):
       <tr><th>Run by</th><td>{f["operator"]}</td></tr>
     </tbody>
   </table></div>
-{ics_block(f)}  <h2>Who has to file the {f["name"]}?</h2>
+{weekday_table(f)}{ics_block(f)}  <h2>Who has to file the {f["name"]}?</h2>
   <p>{f["who"]}</p>
   <p>Not sure about your dates? <a href="/#checker">Run the trip checker</a> — it works out your exact filing window from your arrival date.</p>
-  <h2>What you need</h2>
+  <h2>What you need to fill the {f["name"]}</h2>
   <p>{f["need"]}</p>
-  <h2>How to file</h2>
+  <h2>How to fill the {f["name"]} — step by step</h2>
   <ol class="apply-steps">{steps}</ol>
   <h2>Good to know</h2>
   <ul class="notes">{notes}</ul>
   <h2>Questions about the {f["name"]}</h2>
   {faq_html(f["faq"])}
-  <p class="src">Source: {f["source"]}. Checked on {f.get("checked", CHECKED)}.</p>
+  <p class="src">Source: {f["source"]}. Checked on {f.get("checked", CHECKED)}. General information only, not immigration advice — always confirm on the official site before you travel.</p>
+  <p>Next steps: <a href="/tools/when-to-file/?form={f["slug"]}">your exact filing dates</a> · <a href="/tools/scam-checker/">test a site that wants to charge you</a> · <a href="/tools/checklist/">multi-country checklist</a> · <a href="/arrival-card-vs-visa/">arrival card vs visa</a></p>
   <h2>{others_heading}</h2>
   <div class="sys-grid">{others}</div>
 </section>
@@ -973,7 +1045,7 @@ def page_form(f):
 </main>
 {footer()}
 """
-    extra = faq_schema(f["faq"]) + web_schema(title, desc, f'/forms/{f["slug"]}/') + crumbs_schema([("Home", "/"), ("All Forms", "/forms/"), (f["name"], f'/forms/{f["slug"]}/')])
+    extra = howto_schema(f) + faq_schema(f["faq"]) + web_schema(title, desc, f'/forms/{f["slug"]}/') + crumbs_schema([("Home", "/"), ("All Forms", "/forms/"), (f["name"], f'/forms/{f["slug"]}/')])
     if f.get("open_days", f["window_days"]) is not None:
         extra += forms_data_js() + '<script src="/assets/js/mytrips.js" defer></script>\n' \
             '<script src="/assets/js/trippack.js" defer></script>\n'
@@ -994,6 +1066,7 @@ def ics_block(f):
     <p><label>Your arrival date <input type="date" class="fp-ics-date"></label>
     <button type="button" class="btn fp-ics-btn">Download filing-window calendar (.ics)</button>
     <span class="muted fp-ics-msg" aria-live="polite"></span></p>
+    <p class="fp-ics-preview ck-window" aria-live="polite"></p>
   </div>
 """
 
@@ -1004,7 +1077,7 @@ def page_compare():
                  f'<td>{f["country"]}</td><td>{REQ_LABEL[f["req"]]}</td><td>{f["window_text"]}</td>'
                  f'<td>{f["cost"]}</td>'
                  f'<td><a href="{f["official"]}" target="_blank" rel="noopener">{f["official_label"]}</a></td></tr>')
-    title = "Arrival Forms Compared — Windows & Costs | Arrival Atlas"
+    title = "Arrival Cards Compared: Windows, Costs, Official Sites"
     desc = "Every digital arrival form side by side: TDAC, MDAC, SG Arrival Card, All Indonesia, eTravel, India e-Arrival, NZTD — windows, costs, official sites."
     body = f"""{header("/compare/")}
 <main>
@@ -1032,7 +1105,7 @@ def page_compare():
 </main>
 {footer()}
 """
-    return head(title, desc, "/compare/", web_schema(title, desc, "/compare/") + crumbs_schema([("Home", "/"), ("Compare", "/compare/")])) + body
+    return head(title, desc, "/compare/", itemlist_schema("Arrival cards compared", [(f['country'] + ' — ' + f['name'], '/forms/' + f['slug'] + '/') for f in FORMS]) + web_schema(title, desc, "/compare/") + crumbs_schema([("Home", "/"), ("Compare", "/compare/")])) + body
 
 def page_changes():
     items = ""
@@ -1063,7 +1136,7 @@ def page_official_links():
         rows += (f'<tr><td><a href="/forms/{f["slug"]}/"><strong>{f["name"]}</strong></a></td>'
                  f'<td>{f["country"]}</td><td><a href="{f["official"]}" target="_blank" rel="noopener">{f["official_label"]}</a></td>'
                  f'<td>{f["cost"]}</td></tr>')
-    title = "Official Arrival Form Sites | Arrival Atlas"
+    title = "Official Arrival Card Sites — Free Government Links"
     desc = "The one official address for every digital arrival form — TDAC, MDAC, SG Arrival Card, eTravel, IMUGA, NZTD — and how to spot copycat sites."
     body = f"""{header("/official-links/")}
 <main>
@@ -1099,7 +1172,7 @@ def page_trips_index():
         f'<span class="sys-name">{t["name"]}</span>'
         f'<span class="sys-status">{len(t["stops"])} forms, in filing order</span>'
         f'<span class="sys-go">Plan the forms →</span></a>' for t in TRIPS)
-    title = "Multi-Country Trip Plans | Arrival Atlas"
+    title = "Multi-Country Arrival Forms — Trip Plans & Windows"
     desc = "Backpacking Southeast Asia? Island-hopping the Caribbean? Each trip plan lists every arrival form on the route, in filing order, with the windows."
     body = f"""{header("/trips/")}
 <main>
@@ -1128,7 +1201,7 @@ def page_trip(t):
     tips = "".join(f"<li>{x}</li>" for x in t["tips"])
     title = f'{t["name"]} — Arrival Forms | Arrival Atlas'
     if len(title) > 62: title = f'{t["name"].split(":")[0]} Trip — Arrival Forms | Arrival Atlas'
-    desc = f'{t["lede"]}'
+    desc = f'{t["name"]}: every arrival form on this route in filing order — windows, official costs and official sites, plus a free date checker.'
     body = f"""{header("/trips/")}
 <main>
 <section class="wrap page-head">
@@ -1179,13 +1252,13 @@ def forms_data_js():
          for f in FORMS]) + ";</script>\n")
 
 def page_tools():
-    title = "Free Arrival Form Tools | Arrival Atlas"
-    desc = "Two free tools: test any arrival-form website against the official addresses, and build a printable multi-country filing checklist with every window."
+    title = "Free Arrival Card Tools — Scam & Window Checker"
+    desc = "Free arrival-card tools: when-to-file calculator, scam-site checker against the official addresses, and a printable multi-country filing checklist."
     body = f"""{header("/tools/")}
 <main>
 <section class="wrap page-head">
   <h1>Free tools for arrival forms</h1>
-  <p class="lede">Two tools, both free, both running entirely in your browser — nothing you enter is stored or sent anywhere.</p>
+  <p class="lede">Three tools, all free, all running entirely in your browser — nothing you enter is stored or sent anywhere, and none of them asks for passport details.</p>
 </section>
 {AD_TOP}
 <section class="wrap">
@@ -1239,11 +1312,11 @@ def page_scam_checker():
 </main>
 {footer()}
 """
-    extra = faq_schema(TOOL_FAQ_SCAM) + web_schema(title, desc, "/tools/scam-checker/") + crumbs_schema([("Home", "/"), ("Tools", "/tools/"), ("Scam Checker", "/tools/scam-checker/")]) + forms_data_js() + '<script src="/assets/js/tools.js" defer></script>\n'
+    extra = webapp_schema("Arrival Form Scam-Site Checker", desc, "/tools/scam-checker/") + faq_schema(TOOL_FAQ_SCAM) + web_schema(title, desc, "/tools/scam-checker/") + crumbs_schema([("Home", "/"), ("Tools", "/tools/"), ("Scam Checker", "/tools/scam-checker/")]) + forms_data_js() + '<script src="/assets/js/tools.js" defer></script>\n'
     return head(title, desc, "/tools/scam-checker/", extra) + body
 
 def page_checklist():
-    title = "Trip Checklist Builder | Arrival Atlas"
+    title = "Arrival Form Checklist Builder — Multi-Country, Free"
     desc = "Add up to 6 stops with arrival dates: one printable filing schedule with every arrival form's exact window, in the order the windows open. Free."
     body = f"""{header("/tools/")}
 <main>
@@ -1272,8 +1345,123 @@ def page_checklist():
 </main>
 {footer()}
 """
-    extra = faq_schema(TOOL_FAQ_LIST) + web_schema(title, desc, "/tools/checklist/") + crumbs_schema([("Home", "/"), ("Tools", "/tools/"), ("Trip Checklist", "/tools/checklist/")]) + forms_data_js() + '<script src="/assets/js/tools.js" defer></script>\n'
+    extra = webapp_schema("Arrival Form Trip Checklist Builder", desc, "/tools/checklist/") + faq_schema(TOOL_FAQ_LIST) + web_schema(title, desc, "/tools/checklist/") + crumbs_schema([("Home", "/"), ("Tools", "/tools/"), ("Trip Checklist", "/tools/checklist/")]) + forms_data_js() + '<script src="/assets/js/tools.js" defer></script>\n'
     return head(title, desc, "/tools/checklist/", extra) + body
+
+
+WHEN_FAQ = [
+ ("How many days before arrival can I submit an arrival card?",
+  "It depends on the country, and the window is short: most of the 20 forms on this site open 1 to 7 days before you land, and three (Japan, China, Dominican Republic) have no fixed window. Filing earlier than the window is not possible — the official form will not accept your arrival date yet. Pick your form and landing date above and the calculator gives your exact first filing day."),
+ ("Do I count back from the day I leave home or the day I land?",
+  "The day you land in the destination. On an overnight flight you land the day after you leave, and counting from departure makes you file a day too early. Every date this calculator gives is counted back from your arrival date in the destination."),
+ ("What if my window is already open?",
+  "File now, on the official site linked in your result. Most windows stay open until arrival day, but leaving it to the airport means queues, kiosks and copycat sites found in a panic search. The official form is free (Aruba's US$20 sustainability fee is the one stated exception)."),
+ ("Can I file weeks ahead to be safe?",
+  "For most arrival cards, no — and anyone selling 'file weeks ahead, guaranteed' cannot do what they promise, because the official system itself will not take the submission yet. What you can do weeks ahead is set the reminder: download the calendar file above for the morning your window opens."),
+]
+
+def page_when_to_file():
+    rows = ""
+    for f in FORMS:
+        wd = f.get("open_days", f["window_days"])
+        opens = f'{wd} day{"s" if wd != 1 else ""} before landing' if wd is not None else "No fixed window"
+        rows += (f'<tr><td><a href="/forms/{f["slug"]}/"><strong>{f["country"]} — {f["name"]}</strong></a></td>'
+                 f'<td>{opens}</td><td>{f["window_text"]}</td><td>{cost_short(f)}</td></tr>')
+    title = "When to File Your Arrival Card — Free Date Calculator"
+    desc = "How many days before arrival can you submit the TDAC, MDAC, SG Arrival Card or any arrival card? Pick your form and landing date for your exact window."
+    body = f"""{header("/tools/")}
+<main>
+<section class="wrap page-head">
+  <p class="crumb"><a href="/tools/">Tools</a> / When to file</p>
+  <h1>When can I file my arrival card?</h1>
+  <p class="lede">Arrival cards cannot be filed weeks ahead — each country opens a short window, usually 1 to 7 days before you land, and the official form rejects earlier submissions. Pick your form and the day you <strong>land</strong> (not the day you leave home): we give the exact day your window opens, whether it is open now, and a calendar file for that morning.</p>
+</section>
+<section class="wrap tool-panel">
+  <h2>Work out your filing dates</h2>
+  <div class="checker-grid">
+    <label class="tool-label">Which arrival form?
+      <select id="wf-form"></select></label>
+    <label class="tool-label">Day you land in the destination
+      <input type="date" id="wf-date"></label>
+  </div>
+  <label class="ck-check"><input type="checkbox" id="wf-citizen"> <span id="wf-citizen-label">I am a citizen of the destination country</span></label>
+  <div id="wf-result" aria-live="polite"></div>
+  <p class="mt-save-row no-print"><button type="button" class="btn" id="wf-ics">Download calendar reminder (.ics)</button>
+  <button type="button" class="btn btn-alt" id="wf-copy">Copy my filing summary</button>
+  <span id="wf-msg" class="muted" aria-live="polite"></span></p>
+  <p class="muted">Runs entirely in your browser — nothing is stored or sent anywhere, and it never asks for passport details. Dates are counted from the same verified window rules as each form guide, checked on {CHECKED}. General information only: confirm on the official site before you travel.</p>
+</section>
+{AD_RES}
+<section class="wrap">
+  <h2>Every arrival card, and how early it opens</h2>
+  <p>One table for the question travellers ask most. “Opens” is counted back from your landing day; where a government states its window in hours (72, 96 or 24), your arrival time matters as well as the date.</p>
+  <div class="table-scroll"><table class="data-table">
+    <thead><tr><th>Form</th><th>Window opens</th><th>Official rule</th><th>Official cost</th></tr></thead>
+    <tbody>{rows}</tbody>
+  </table></div>
+  <h2>Questions about filing windows</h2>
+  {faq_html(WHEN_FAQ)}
+  <p>Going to more than one country? The <a href="/tools/checklist/">trip checklist builder</a> schedules every stop in the order the windows open. Worried a site wants to charge you? <a href="/tools/scam-checker/">Test it against the official addresses</a>.</p>
+  <p class="src">Window rules checked on {CHECKED} against official sources — each form guide names its source.</p>
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    extra = webapp_schema("Arrival Card Filing-Window Calculator", desc, "/tools/when-to-file/") + faq_schema(WHEN_FAQ) + web_schema(title, desc, "/tools/when-to-file/") + crumbs_schema([("Home", "/"), ("Tools", "/tools/"), ("When to File", "/tools/when-to-file/")]) + forms_data_js() + '<script src="/assets/js/mytrips.js" defer></script>\n' + '<script src="/assets/js/trippack.js" defer></script>\n' + '<script src="/assets/js/when.js" defer></script>\n'
+    return head(title, desc, "/tools/when-to-file/", extra) + body
+
+VS_FAQ = [
+ ("Is the TDAC (or MDAC, or SG Arrival Card) a visa?",
+  "No. An arrival card is a short declaration filed days before you land — who you are, where you are staying, how you arrive. It does not grant permission to enter and does not decide how long you may stay. If your passport needs a visa for the destination, you still need that visa, applied for separately and usually much earlier."),
+ ("What is the difference between an arrival card and an ETA?",
+  "An electronic travel authorisation (ETA, ESTA, ETIAS and their cousins) is a pre-travel permission linked to your passport, usually applied for weeks or months ahead and valid for repeated trips. An arrival card is filed for one arrival, inside a window of a few days. Some trips need both, one of them, or neither — they are checked by different systems."),
+ ("Which do I sort out first: visa, ETA or arrival card?",
+  "In clock order. Visa first (it can take weeks), then any travel authorisation, and the arrival card last — most windows only open 1 to 7 days before landing, so it cannot be done early even if you want to. Set a reminder for the day its window opens instead."),
+ ("If my arrival card is approved, can I definitely enter?",
+  "An arrival-card confirmation is not an entry guarantee. The border officer still decides admission, and your passport, visa or authorisation must be in order on its own. What the filed card does is satisfy the declaration the country requires before you arrive — skipping it means queues and delays at the border."),
+]
+
+def page_vs_visa():
+    title = "Arrival Card vs Visa vs ETA — What Is the Difference?"
+    desc = "Is the TDAC a visa? No. Arrival card, visa and ETA explained: what each document does, when you apply, what it costs, and which order to sort them in."
+    body = f"""{header("")}
+<main>
+<section class="wrap page-head">
+  <p class="crumb"><a href="/">Home</a> / Arrival card vs visa</p>
+  <h1>Arrival card vs visa vs ETA</h1>
+  <p class="lede">Three documents, three different jobs, three different clocks — and copycat sites profit from blurring them. An <strong>arrival card</strong> is a free declaration filed days before you land. A <strong>visa</strong> is permission to travel to the border. An <strong>ETA</strong> is a lighter pre-travel authorisation for visa-exempt passports. None of them replaces another.</p>
+</section>
+{AD_TOP}
+<section class="wrap">
+  <h2>The three documents side by side</h2>
+  <div class="table-scroll"><table class="data-table">
+    <thead><tr><th></th><th>Arrival card</th><th>Visa</th><th>ETA / travel authorisation</th></tr></thead>
+    <tbody>
+      <tr><th>What it does</th><td>Declares your arrival: identity, flight, address in the country</td><td>Grants permission to travel to the border and ask to enter</td><td>Pre-screens visa-exempt travellers before they board</td></tr>
+      <tr><th>When you apply</th><td>Inside a short window — usually 1 to 7 days before landing</td><td>Weeks or months ahead; processing time varies</td><td>Days to weeks ahead; often valid for repeated trips</td></tr>
+      <tr><th>Official cost</th><td>Free for 19 of the 20 forms here (Aruba adds a US$20 sustainability fee)</td><td>Set by each government; usually a real fee</td><td>Usually a small official fee</td></tr>
+      <tr><th>One per…</th><td>Arrival — file again for every entry</td><td>Validity period on the visa</td><td>Passport, while it stays valid</td></tr>
+      <tr><th>Examples</th><td><a href="/forms/thailand-tdac/">Thailand TDAC</a>, <a href="/forms/malaysia-mdac/">Malaysia MDAC</a>, <a href="/forms/singapore-sgac/">SG Arrival Card</a>, <a href="/forms/india-e-arrival/">India e-Arrival</a></td><td>Embassy or official e-visa systems</td><td>ESTA, UK ETA, ETIAS — covered by <a href="https://eta-atlas.pages.dev" target="_blank" rel="noopener">ETA Atlas</a></td></tr>
+    </tbody>
+  </table></div>
+  <h2>Which ones does your trip need?</h2>
+  <ol class="apply-steps">
+    <li><strong>Check the visa question first.</strong> It depends on your passport and destination, and it has the longest clock. An arrival card never substitutes for a visa you need.</li>
+    <li><strong>Then check for a travel authorisation.</strong> The United States, the United Kingdom and the Schengen area run authorisations and border records rather than traveller-filed arrival cards — see <a href="https://eta-atlas.pages.dev" target="_blank" rel="noopener">ETA Atlas</a> for those systems.</li>
+    <li><strong>File the arrival card last, inside its window.</strong> Pick your destination in the <a href="/#checker">trip checker</a>, or get your exact first filing day from the <a href="/tools/when-to-file/">when-to-file calculator</a> — most forms cannot be submitted earlier, however organised you are.</li>
+    <li><strong>Pay nobody for the arrival card.</strong> If a website charges for a TDAC, MDAC or SG Arrival Card, it is not the government. <a href="/tools/scam-checker/">Test the address</a> before you trust it.</li>
+  </ol>
+  <h2>Questions travellers ask</h2>
+  {faq_html(VS_FAQ)}
+  <p class="src">General information only, not immigration advice. Arrival-form facts checked on {CHECKED} against official sources; visa and authorisation rules depend on your passport — confirm on the destination's official site before you travel.</p>
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    extra = faq_schema(VS_FAQ) + web_schema(title, desc, "/arrival-card-vs-visa/") + crumbs_schema([("Home", "/"), ("Arrival Card vs Visa", "/arrival-card-vs-visa/")])
+    return head(title, desc, "/arrival-card-vs-visa/", extra) + body
 
 def page_pack():
     title = "Your Trip Pack — Printable Checklist | Arrival Atlas"
@@ -1299,7 +1487,7 @@ def page_pack():
     return head(title, desc, "/pack/", extra, robots="noindex, follow") + body
 
 def page_faq():
-    title = "Arrival Form FAQ | Arrival Atlas"
+    title = "Arrival Cards FAQ: Free? When to File? | Arrival Atlas"
     desc = "Answers to the questions travellers ask most: Are arrival cards free? When does the TDAC window open? How do I spot a fake site? Checked 4 December 2026."
     body = f"""{header("/faq/")}
 <main>
@@ -1415,6 +1603,8 @@ def main():
     emit("tools/index.html", page_tools(), "/tools/")
     emit("tools/scam-checker/index.html", page_scam_checker(), "/tools/scam-checker/")
     emit("tools/checklist/index.html", page_checklist(), "/tools/checklist/")
+    emit("tools/when-to-file/index.html", page_when_to_file(), "/tools/when-to-file/")
+    emit("arrival-card-vs-visa/index.html", page_vs_visa(), "/arrival-card-vs-visa/")
     emit("faq/index.html", page_faq(), "/faq/")
     emit("about/index.html", page_about(), "/about/")
     emit("privacy/index.html", page_privacy(), "/privacy/")

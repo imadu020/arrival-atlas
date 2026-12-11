@@ -298,3 +298,17 @@ html.js .reveal.in{opacity:1;transform:none}
    (overflow-x:auto); this stops any stray fixed-width element (e.g. an ad
    iframe) from ever scrolling the page itself at 360/390/412px. */
 html{overflow-x:clip}
+
+/* ===== 11 Dec 2026: quick answer (form guides) + when-to-file ===== */
+.quick-answer{background:#fff;color:var(--ink);border-radius:var(--r-m);box-shadow:var(--sh-2);padding:20px 22px;margin:var(--s3) 0 var(--s2);max-width:920px;border-left:8px solid var(--brand)}
+.qa-title{font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.78rem;color:var(--brand-ink);margin:0 0 12px}
+.qa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px 22px}
+.qa-grid span{display:block;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.qa-grid strong{display:block;font-size:1.02rem;line-height:1.4;margin-top:2px;overflow-wrap:anywhere}
+.qa-grid a{color:var(--brand-ink)}
+.qa-foot{margin:14px 0 0;font-size:.94rem;color:var(--muted)}
+.qa-foot a{color:var(--brand-ink);font-weight:700}
+.fp-ics-preview{font-size:1.05rem;color:var(--brand-ink)}
+#wf-result{margin-top:var(--s2);max-width:760px}
+#wf-result .ck-window{font-size:1.15rem}
+@media (max-width:640px){.quick-answer{padding:16px}.qa-grid{grid-template-columns:1fr 1fr}}
