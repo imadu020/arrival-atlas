@@ -318,3 +318,6 @@ html{overflow-x:clip}
 .skip-link:focus{left:0}
 
 .faq-item h2{font-size:1.2rem;margin:.3em 0 .2em;letter-spacing:0;line-height:1.3}
+
+/* Mobile overflow guard (11 Dec): third-party ad content (native widget) can inject wider than the viewport (416px at 390) — contain it inside the slot with inner scroll; ad code/keys untouched, desktop unchanged. */
+@media (max-width:760px){.ad-slot{max-width:100%;overflow-x:auto;overflow-y:hidden}.ad-slot iframe,.ad-slot img{max-width:100%}}
