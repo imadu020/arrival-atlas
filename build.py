@@ -700,7 +700,7 @@ def footer(smartlink=' · <a href="https://araplhn.org/4/a8f63fe529d7d2ade74c86e
 <footer class="site-footer">
   <div class="wrap foot-in">
     <p><strong>Arrival Atlas</strong> — every arrival form, one trip check. An independent guide, not a government website. We never file forms and never charge for anything: we show you the form you need, your filing window, and the official address.</p>
-    <p class="foot-links"><a href="/forms/">All forms</a> · <a href="/compare/">Compare</a> · <a href="/trips/">Trip plans</a> · <a href="/tools/">Tools</a> · <a href="/tools/when-to-file/">When to file</a> · <a href="/arrival-card-vs-visa/">Arrival card vs visa</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a>{smartlink}</p>
+    <p class="foot-links"><a href="/forms/">All forms</a> · <a href="/compare/">Compare</a> · <a href="/trips/">Trip plans</a> · <a href="/tools/">Tools</a> · <a href="/tools/when-to-file/">When to file</a> · <a href="/arrival-card-vs-visa/">Arrival card vs visa</a> · <a href="/forgot-arrival-card/">Forgot your card?</a> · <a href="/which-countries-require-arrival-card/">Which countries?</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a>{smartlink}</p>
     <p class="foot-note">Facts checked on {CHECKED}. Filing windows and rules change often — always confirm on the official site before you travel.</p>
   </div>
 </footer>
@@ -915,6 +915,7 @@ def page_home():
   <div class="tool-grid">
     <a class="tool-card" href="/tools/when-to-file/"><span class="tool-tag">Filing-window calculator</span><h3>When can I file?</h3><p>Pick a form and your landing date for the exact window-open day, open-now status, a copyable summary and a calendar (.ics) reminder.</p><span class="sys-go">Work out my dates →</span></a>
     <a class="tool-card" href="/tools/scam-checker/"><span class="tool-tag">Scam shield</span><h3>Is this site a scam?</h3><p>Paste any arrival-form website address and get a verdict against the 20 official government addresses — plus a price check: tell us what a site quoted you and we compare it with the official cost (free).</p><span class="sys-go">Test a website →</span></a>
+    <a class="tool-card" href="/forgot-arrival-card/"><span class="tool-tag">Forgot it?</span><h3>Forgot your arrival card?</h3><p>What happens if you don't fill it in — paper and kiosk fallbacks by country, the transit rule, and the same-day fix on the official site.</p><span class="sys-go">Get my verdict →</span></a>
     <a class="tool-card" href="/tools/checklist/"><span class="tool-tag">Multi-leg trips</span><h3>Trip checklist builder</h3><p>Going to more than one country? Add up to 6 stops with their arrival dates and get one filing schedule — every form, its exact window, in the order the windows open — ready to print.</p><span class="sys-go">Build my checklist →</span></a>
     <a class="tool-card" href="/tools/when-to-file/"><span class="tool-tag">Filing-window calculator</span><h3>When can I file?</h3><p>Pick a form and your landing date: the exact day your window opens, whether it is open now, a copyable summary and a calendar file for that morning.</p><span class="sys-go">Work out my dates →</span></a>
     <a class="tool-card" href="/arrival-card-vs-visa/"><span class="tool-tag">Not a visa</span><h3>Arrival card vs visa vs ETA</h3><p>Three different documents, three different clocks. Which ones your trip needs, in which order — and why an arrival card never replaces a visa.</p><span class="sys-go">Tell them apart →</span></a>
@@ -1464,6 +1465,169 @@ def page_vs_visa():
     extra = faq_schema(VS_FAQ) + web_schema(title, desc, "/arrival-card-vs-visa/") + crumbs_schema([("Home", "/"), ("Arrival Card vs Visa", "/arrival-card-vs-visa/")])
     return head(title, desc, "/arrival-card-vs-visa/", extra) + body
 
+
+# ---------------------------------------------------------------- forgot / transit (slot 20, 15 Dec 2026)
+# Fallback tiers are taken ONLY from each form's own status/notes above — no invented
+# airport promises. "none-stated" = our verified guide records no paper/kiosk fallback.
+FORGOT_TIER = {
+ "south-korea-e-arrival": ("paper", "Paper card still accepted — lowest stakes on this site. Filing online ahead only speeds up the gate."),
+ "japan-visit-japan-web": ("paper", "Optional and recommended; paper cards still exist, so forgetting is an inconvenience, not a crisis."),
+ "china-arrival-card": ("paper", "Online filling is optional — paper cards and on-site devices remain at the port."),
+ "new-zealand-nztd": ("paper", "Digital or paper: the NZTD can still be completed on paper if you missed the 24-hour digital window."),
+ "thailand-tdac": ("airport", "Paper TM6 abolished, but airport kiosks are the official backup if you cannot file online — filing ahead is faster, and some airlines ask at check-in."),
+ "cambodia-e-arrival": ("airport", "Tablets are available at the airport if you could not file in advance — filing ahead is the fast lane."),
+ "barbados-travel-form": ("airport", "Kiosks on arrival are the stated backup — still, file inside the 72-hour window if you can."),
+ "taiwan-twac": ("airport", "Online-only since October 2025: arriving without it means completing it at the airport, slower. Official advice is to file before departure."),
+ "india-e-arrival": ("none-stated", "No paper fallback: paper disembarkation cards were permanently discontinued on 1 April 2026. File online inside the 72-hour window before you travel."),
+ "cuba-dviajeros": ("none-stated", "The QR code is checked before boarding by many airlines — file before you get to the airport."),
+ "curacao-di-card": ("none-stated", "Fill it in before the airport: airline staff may ask for the confirmation."),
+ "vietnam-pai": ("none-stated", "Pilot rolling out airport by airport — begun as an encouragement, not yet a nationwide mandate. Check your arrival airport's rule."),
+}
+FORGOT_DEFAULT = ("none-stated", "Our verified guide records no paper or kiosk fallback for this form — treat filing inside the window, before check-in, as required. Airlines may ask for the confirmation at check-in.")
+
+FORGOT_FAQ = [
+ ("What happens if I don't fill in the arrival card?",
+  "It depends on the country. Where paper or airport kiosks remain (South Korea, Japan, China, New Zealand, Thailand, Cambodia, Barbados) you complete it on arrival and lose time. Where paper was abolished with no stated fallback (India, Cuba and others) you may be stopped at check-in or held at immigration until it is filed. There is no advantage in skipping it — the official forms are free and take minutes inside the window."),
+ ("I forgot my arrival card and my flight is today. What do I do?",
+  "File it now on the official government site if your window is open — most windows include the arrival day itself, so same-day filing is normally still accepted. Use only the official address from our official links page; a site charging you is a look-alike. Save the confirmation or QR code on your phone before check-in."),
+ ("Do transit passengers need an arrival card?",
+  "Usually not if you stay in the international transit area and never pass immigration. The moment you clear immigration — to collect bags, change airports, self-transfer or sleep in a hotel — you are an arrival and the form applies. Exemptions are country-specific, so check your destination guide's transit note."),
+ ("I made a mistake on my arrival card. Can I fix it?",
+  "Check the official site for an update option first — Thailand's TDAC, for example, lets you update most details, and where a field cannot be changed you submit a fresh form so the latest valid submission is used. If the official site offers no update path, file a new correct form if it accepts one, and tell the immigration officer on arrival."),
+ ("Can I fill the arrival card earlier than 3 days before?",
+  "Usually no. Most forms only accept filings inside a short window (commonly 3 days including the arrival day; New Zealand only 24 hours; Taiwan and Cambodia 7 days). Filing early is rejected, not queued — use the when-to-file calculator for your exact first filing day."),
+]
+
+def page_forgot():
+    title = "Forgot Your Arrival Card? What Happens + Fix by Country"
+    desc = "Forgot the TDAC, MDAC or SG Arrival Card? What happens, paper and kiosk fallbacks by country, and the transit rule — free official links."
+    options = "".join(f'<option value="{f["slug"]}">{f["country"]} — {f["name"]}</option>' for f in FORMS)
+    data = {f["slug"]: {"country": f["country"], "name": f["name"], "window": f["window_text"],
+            "status": f["status"], "official": f["official"], "official_label": f["official_label"],
+            "tier": FORGOT_TIER.get(f["slug"], FORGOT_DEFAULT)[0],
+            "fallback": FORGOT_TIER.get(f["slug"], FORGOT_DEFAULT)[1]} for f in FORMS}
+    rows = "".join(
+        f'<tr><th><a href="/forms/{f["slug"]}/">{f["country"]}</a></th><td>{f["name"]}</td>'
+        f'<td>{f["status"]}</td><td>{FORGOT_TIER.get(f["slug"], FORGOT_DEFAULT)[1]}</td></tr>' for f in FORMS)
+    body = f"""{header("")}
+<main id="main" tabindex="-1">
+<section class="wrap page-head">
+  <p class="crumb"><a href="/">Home</a> / Forgot your arrival card?</p>
+  <h1>Forgot your arrival card? What happens — and the fix</h1>
+  <p class="lede"><strong>Answer in 10 seconds:</strong> file it now on the official site if your window is open — most windows include arrival day, so same-day filing normally still counts. If you have already landed, a few countries still have paper or airport kiosks (South Korea, Japan, China, New Zealand, Thailand, Cambodia, Barbados); where paper was abolished with no stated fallback, expect to be held at check-in or immigration until it is filed. Transit passengers who stay airside usually need nothing.</p>
+</section>
+{AD_TOP}
+<section class="wrap" aria-labelledby="picker-h">
+  <h2 id="picker-h">Your situation, your country — instant verdict</h2>
+  <div class="quick-answer">
+    <p class="qa-title">Free · No sign-up · Runs on your device · Official links only</p>
+    <label for="fg-country">Destination</label>
+    <select id="fg-country">{options}</select>
+    <label for="fg-situation">Your situation</label>
+    <select id="fg-situation">
+      <option value="before">I forgot — flight is today / I have not boarded yet</option>
+      <option value="landed">I have already landed without filing</option>
+      <option value="transit-airside">I am only transiting (staying airside, no immigration)</option>
+      <option value="transit-enter">My transit clears immigration (bags, hotel, self-transfer)</option>
+      <option value="mistake">I filed, but with a mistake</option>
+    </select>
+    <div id="fg-result" role="status" aria-live="polite"></div>
+    <p class="qa-foot"><button type="button" class="btn" id="fg-copy">Copy this verdict</button>
+    <span class="muted">Your pick is saved on this device only.</span></p>
+  </div>
+  <script>window.FORGOT={json.dumps(data)};</script>
+  <script>
+  (function(){{var c=document.getElementById('fg-country'),s=document.getElementById('fg-situation'),r=document.getElementById('fg-result');
+  try{{var saved=JSON.parse(localStorage.getItem('aa-forgot')||'null');if(saved){{c.value=saved.c;s.value=saved.s;}}}}catch(e){{}}
+  function verdict(){{var d=window.FORGOT[c.value];if(!d)return;var v='';
+    if(s.value==='transit-airside')v='Usually no card needed: staying in the international transit area without passing immigration is exempt in most systems, including Singapore and Thailand. If your booking forces you to collect bags or check in again, you are not airside transit — pick the next option.';
+    else if(s.value==='transit-enter')v='You are an arrival, so the '+d.name+' applies. File it inside its window ('+d.window.toLowerCase()+') on the official site before you travel.';
+    else if(s.value==='mistake')v='Check the official site for an update option first (Thailand TDAC allows updating most fields). Where a field cannot be changed, submit a fresh correct form so the latest valid submission is used, and tell the officer on arrival.';
+    else if(s.value==='before')v='File now on the official site — window: '+d.window+'. Most windows include arrival day, so same-day filing normally still counts. Save the confirmation before check-in; airlines may ask for it. '+d.fallback;
+    else v=d.fallback+' Go to the official site or the airport help/kiosk point before immigration, and expect delay.';
+    r.innerHTML='<p><strong>'+d.country+' — '+d.name+'.</strong> '+v+'</p><p>Official site (free): <a href="'+d.official+'" target="_blank" rel="noopener">'+d.official_label+'</a> · <a href="/forms/'+c.value+'/">Full '+d.country+' guide</a> · <a href="/tools/when-to-file/?form='+c.value+'">Your exact filing dates</a></p>';
+    try{{localStorage.setItem('aa-forgot',JSON.stringify({{c:c.value,s:s.value}}));}}catch(e){{}}}}
+  c.addEventListener('change',verdict);s.addEventListener('change',verdict);verdict();
+  document.getElementById('fg-copy').addEventListener('click',function(){{if(navigator.clipboard)navigator.clipboard.writeText(r.textContent.trim());this.textContent='Copied';}});}})();
+  </script>
+</section>
+<section class="wrap">
+  <h2>Honest comparison: how bad is forgetting, by country?</h2>
+  <p>Three real tiers, from each form's own verified status — we do not promise a kiosk where our guide records none.</p>
+  <div class="table-scroll"><table class="data-table">
+    <thead><tr><th>Country</th><th>Form</th><th>Status</th><th>If you forget</th></tr></thead>
+    <tbody>{rows}</tbody>
+  </table></div>
+  <h2>Questions travellers ask</h2>
+  {faq_html(FORGOT_FAQ)}
+  <p>Still planning, not panicking? <a href="/which-countries-require-arrival-card/">Which countries require an arrival card</a> · <a href="/tools/when-to-file/">when-to-file calculator</a> · <a href="/tools/scam-checker/">test a site that wants to charge you</a> · <a href="/arrival-card-vs-visa/">arrival card vs visa</a>.</p>
+  <p class="src">General information only, not immigration advice. Fallback tiers come from each destination guide's verified status and notes, checked {CHECKED}; confirm on the official site before you travel.</p>
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    extra = faq_schema(FORGOT_FAQ) + web_schema(title, desc, "/forgot-arrival-card/") + crumbs_schema([("Home", "/"), ("Forgot Your Arrival Card", "/forgot-arrival-card/")])
+    return head(title, desc, "/forgot-arrival-card/", extra) + body
+
+WHICH_FAQ = [
+ ("Which countries require a digital arrival card in 2026?",
+  "Twenty in our verified set, including Thailand (TDAC), Malaysia (MDAC), Singapore (SGAC), Indonesia, Philippines, Cambodia, Taiwan, South Korea, Japan, China, India, Vietnam, Maldives, Laos, New Zealand, Cuba, Dominican Republic, Aruba, Curaçao and Barbados."),
+ ("Is the digital arrival card free?",
+  "Yes, official arrival cards are free (Aruba's form is free but its portal collects a US$20 sustainability fee). Sites charging a processing fee are look-alikes; use official government links."),
+ ("How early can I submit the TDAC or MDAC?",
+  "Within a short pre-arrival window, commonly 3 days before arrival including the arrival day. Each country guide states its exact window, and the when-to-file checker calculates yours."),
+ ("Do transit passengers need an arrival card?",
+  "Usually not if staying airside without passing immigration, but exemptions vary by country — check your destination guide's transit note, or the forgot/transit verdict picker."),
+ ("What happens if I don't fill the arrival card?",
+  "Delay at check-in or the border, possibly being sent to complete it at the airport or refused boarding where airlines check. It takes minutes inside the window — see the forgot-your-arrival-card page for the fallback by country."),
+]
+
+def page_which_countries():
+    # Regenerated in-generator 15 Dec 2026 (slot 20): this page was hand-built on
+    # 11 Dec and absent from main(), so any rebuild orphaned it from the sitemap
+    # and its pre-brand head (no og:site_name/og:image/favicon) never updated.
+    title = "Which Countries Require a Digital Arrival Card in 2026?"
+    desc = "The 20-country master list: Thailand TDAC, Malaysia MDAC, Singapore SGAC and more — free official forms, filing windows, transit and scam warnings."
+    rows = "".join(
+        f'<tr><th><a href="/forms/{f["slug"]}/">{f["country"]}</a></th><td>{f["name"]}</td>'
+        f'<td>{f["window_text"]}</td><td>{f["status"]}</td>'
+        f'<td><a href="/forms/{f["slug"]}/">Official form guide</a></td></tr>' for f in FORMS)
+    body = f"""{header("")}
+<main id="main" tabindex="-1">
+<section class="wrap page-head">
+  <p class="crumb"><a href="/">Home</a> / Which countries require an arrival card?</p>
+  <h1>Which countries require a digital arrival card in 2026?</h1>
+  <p class="lede"><strong>Answer in 10 seconds:</strong> twenty countries in our verified set require (or strongly expect) a digital arrival form before or on arrival — Thailand's TDAC, Malaysia's MDAC and Singapore's SGAC are the ones travellers meet most. The official forms are <strong>free</strong>; if a site asks you to pay for an arrival card, it is a look-alike, not the government. Most forms open only a few days before travel, so filing too early fails — each country guide below states its exact window.</p>
+</section>
+{AD_TOP}
+<section class="wrap">
+  <div class="table-scroll"><table class="data-table">
+    <thead><tr><th>Country</th><th>Form</th><th>Filing window</th><th>Status</th><th>Guide</th></tr></thead>
+    <tbody>{rows}</tbody>
+  </table></div>
+  <p>Rules change during the year; the <a href="/changes/">changes log</a> tracks what moved, and every guide links the official government site so you can confirm before you fly. This page is a map, not a substitute for the official rules for your nationality and route.</p>
+  <h2>Do I need to fill a digital arrival card before my flight?</h2>
+  <p>If your destination is in the table, yes — complete it inside its window before departure, because airlines may check it at check-in and border officers will ask for the confirmation. An arrival card is not a visa: it is the digital replacement for the paper landing card, and needing one says nothing about whether you also need a visa. <a href="/arrival-card-vs-visa/">Arrival card vs visa</a> untangles the two. Forgot yours? See <a href="/forgot-arrival-card/">what happens if you don't fill it in, by country</a>.</p>
+  <h2>How early can I submit the Thailand TDAC or Malaysia MDAC?</h2>
+  <p>Both work on a short pre-arrival window — within 3 days before arrival including the arrival day — and submitting earlier than the window simply will not go through. The <a href="/tools/when-to-file/">when-to-file checker</a> works out your earliest filing moment from your flight date.</p>
+  <h2>Is the arrival card free, or do I have to pay?</h2>
+  <p>The official arrival cards are free. Paid sites imitate the official names and charge a "processing fee" for a form you could file yourself in minutes. Use the <a href="/official-links/">official links list</a> and the <a href="/tools/scam-checker/">scam checker</a> before entering passport details anywhere.</p>
+  <h2>What happens if I don't fill the arrival card?</h2>
+  <p>Expect delay: being sent to complete it at the airport, missing a connection, or in the worst case being refused boarding by an airline that checks documents before departure. The <a href="/forgot-arrival-card/">forgot-your-arrival-card page</a> gives the paper/kiosk fallback for each country.</p>
+  <h2>Do transit passengers need an arrival card?</h2>
+  <p>Usually not if you stay airside and do not pass immigration — but exemptions are country-specific, and some forms still apply to transit travellers who change terminals or self-transfer. Check the transit note on your destination's guide before assuming.</p>
+  <p class="muted">Free official forms · No sign-up · Official links only — <a href="/compare/">compare all arrival forms</a> · <a href="/tools/checklist/">pre-flight checklist</a> · <a href="/faq/">arrival card FAQ</a></p>
+  <h2>Frequently asked questions</h2>
+  {faq_html(WHICH_FAQ)}
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    extra = faq_schema(WHICH_FAQ) + web_schema(title, desc, "/which-countries-require-arrival-card/") + crumbs_schema([("Home", "/"), ("Which Countries Require an Arrival Card", "/which-countries-require-arrival-card/")])
+    return head(title, desc, "/which-countries-require-arrival-card/", extra) + body
+
 def page_pack():
     title = "Your Trip Pack — Printable Checklist | Arrival Atlas"
     desc = "One printable pack per saved trip: destination, arrival date, filing-window dates and the tick-off checklist, from the same verified facts as My trips."
@@ -1606,6 +1770,8 @@ def main():
     emit("tools/checklist/index.html", page_checklist(), "/tools/checklist/")
     emit("tools/when-to-file/index.html", page_when_to_file(), "/tools/when-to-file/")
     emit("arrival-card-vs-visa/index.html", page_vs_visa(), "/arrival-card-vs-visa/")
+    emit("forgot-arrival-card/index.html", page_forgot(), "/forgot-arrival-card/")
+    emit("which-countries-require-arrival-card/index.html", page_which_countries(), "/which-countries-require-arrival-card/")
     emit("faq/index.html", page_faq(), "/faq/")
     emit("about/index.html", page_about(), "/about/")
     emit("privacy/index.html", page_privacy(), "/privacy/")
