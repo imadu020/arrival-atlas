@@ -328,3 +328,16 @@ html{overflow-x:clip}
 .ad-slot.filled .ad-label{display:block}
 .ad-slot[data-slot="page-bottom"]{min-height:278px}
 @media (max-width:760px){.ad-slot[data-slot="page-top"]{display:none}}
+
+/* DESIGN REBUILD 16DEC — Arrival Atlas: arrival-card form identity.
+   Flat royal blue, the checker is the paper form, filed before landing. */
+.site-header{border-bottom:3px solid var(--brand)}
+.hero{background:var(--brand-deep);padding:40px 0 0}
+.hero .eyebrow{display:none}
+.hero h1{font-size:clamp(2.3rem,4.6vw,3.4rem);line-height:1.14;max-width:16ch}
+.hero h1 .hl{background:#fff;color:var(--brand-deep);padding:.02em .16em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hero .lede{max-width:58ch;font-size:1.08rem}
+.hero .proof{margin-top:20px}
+.checker{border-top:3px dashed var(--brand);border-radius:6px;margin-top:28px}
+.checker .eyebrow{display:none}
+@media(max-width:640px){.hero{padding:30px 0 0}}

@@ -835,15 +835,13 @@ def page_home():
 <main id="main" tabindex="-1">
 <section class="hero">
   <div class="wrap">
-    <p class="eyebrow eyebrow-light">Digital arrival forms</p>
     <h1>Land with your arrival form <span class="hl">already filed — free.</span></h1>
-    <p class="lede">The paper arrival card is disappearing. Thailand, Malaysia, India, Indonesia and 16 more countries now want a free online form filed inside a short window before you arrive — and copycat sites charge US$10–90 for forms that cost nothing. Pick your destination and your arrival date: we show the form, work out your exact filing window, and link only to the official government address.</p>
+    <p class="lede">Thailand, Malaysia, India, Indonesia and 16 more countries want a free online form filed before you land. Copycat sites charge US$10–90 for it. Pick your destination and arrival date — we show the form, your exact filing window, and the official address.</p>
     <div class="proof" aria-label="Arrival Atlas in numbers"><div class="stat"><strong>20</strong><span>arrival forms covered</span></div><div class="stat"><strong>24 hours</strong><span>shortest filing window — New Zealand</span></div><div class="stat"><strong>US$0</strong><span>official cost of 19 of 20 forms — Aruba adds a US$20 fee</span></div></div>
   </div>
   <div class="wrap">
     <div class="checker" id="checker">
-      <p class="eyebrow">01 · Start here</p>
-  <h2>Check your trip</h2>
+      <h2>Check your trip</h2>
   <div class="checker-grid">
     <label>Where are you arriving?
       <select id="ck-form"></select></label>
@@ -1750,7 +1748,7 @@ def fix_ads_html(html, site):
     import re as _re
     # cache-bust loader + stylesheet so the fix reaches returning visitors
     html = _re.sub(r'ads\.js(\?v=[^"\']*)?', 'ads.js?v=adsfix16', html)
-    html = _re.sub(r'style\.css(\?v=[^"\']*)?', 'style.css?v=adsfix16', html)
+    html = _re.sub(r'style\.css(\?v=[^"\']*)?', 'style.css?v=design16', html)
     if 'ad-slot' not in html:
         return html
     NATIVE = '<div class="ad-slot native-slot" data-slot="native"></div>'
