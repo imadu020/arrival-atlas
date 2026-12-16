@@ -321,3 +321,10 @@ html{overflow-x:clip}
 
 /* Mobile overflow guard (11 Dec): third-party ad content (native widget) can inject wider than the viewport (416px at 390) — contain it inside the slot with inner scroll; ad code/keys untouched, desktop unchanged. */
 @media (max-width:760px){.ad-slot{max-width:100%;overflow-x:auto;overflow-y:hidden}.ad-slot iframe,.ad-slot img{max-width:100%}}
+
+/* Ads fix 16 Dec: label only on fill; leaderboard not loaded/shown on phones;
+   page-bottom is now the 300x250 only (Native split out), reserve shrinks */
+.ad-label{display:none}
+.ad-slot.filled .ad-label{display:block}
+.ad-slot[data-slot="page-bottom"]{min-height:278px}
+@media (max-width:760px){.ad-slot[data-slot="page-top"]{display:none}}
