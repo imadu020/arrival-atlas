@@ -358,8 +358,9 @@ FORMS = [
              "File a fresh form for every entry to Cuba."],
       notes=["D'Viajeros is not the visa or e-visa: Cuba's entry permission is a separate requirement handled through its own channels.",
              "The QR code is checked before boarding by many airlines — file before you get to the airport.",
+             "Timing sources differ: some sources say within 7 days, GOV.UK says within 72 hours. File within 72 hours before arrival to satisfy both.",
              "The form asks customs questions too, so answer the goods questions as carefully as the immigration ones."],
-      source="D'Viajeros official portal (dviajeros.mitrans.gob.cu), read 4 December 2026",
+      source="D'Viajeros official portal (dviajeros.mitrans.gob.cu); GOV.UK Cuba entry requirements updated 25 September 2026 — read 20 December 2026",
       faq=[("Is D'Viajeros a visa?", "No. It is the arrival form. Cuba's visa or e-visa requirement is separate."),
            ("When do I fill in D'Viajeros?", "Within the 72 hours before your arrival in Cuba."),
            ("What does D'Viajeros cost?", "Nothing — the official form is free.")]),
@@ -383,32 +384,34 @@ FORMS = [
       faq=[("Is the Dominican Republic e-Ticket free?", "Yes. Any charge comes from a third-party service, not the government."),
            ("Do I need the e-Ticket to leave as well?", "Yes — the form covers both entry and exit; complete it again before your departure flight."),
            ("When should I complete it?", "Before check-in. There is no early window to wait for — do it once your flights are confirmed.")]),
- dict(slug="aruba-ed-card", name="ED Card", full="Aruba Online Embarkation & Disembarkation Card", country="Aruba", region="Caribbean",
-      req="required", status="Required — with Aruba's $20 sustainability fee inside", since="Online ED Card long-standing; sustainability fee since 1 July 2024",
-      status_line="The form is free — but Aruba collects a real US$20 sustainability fee through the same official portal. This page keeps the two apart.",
+ dict(slug="aruba-ed-card", name="TRIP Aruba", full="TRIP Aruba Travel Authorization (replaced the ED Card)", country="Aruba", region="Caribbean",
+      req="required", status="Required — TRIP Aruba replaced the ED Card on 15 December 2026; $20 sustainability fee inside", since="TRIP Aruba launched 15 December 2026, replacing the ED Card; sustainability fee since 1 July 2024",
+      status_line="TRIP Aruba at trip.aw replaced the ED Card on 15 December 2026. The form is free — Aruba collects a real US$20 sustainability fee through the same official portal. Old edcardaruba.aw stays available 15–31 December 2026 and redirects to TRIP on 1 January 2027; valid ED Cards are accepted to 7 January 2027.",
       window_days=7, window_text="Within 7 days before arrival",
       cost="Form free + US$20 sustainability fee (air arrivals; repeat travellers re-entering within one year of their last visit are exempt)",
-      citizen="exempt", checked="8 December 2026",
-      official="https://www.edcardaruba.aw", official_label="edcardaruba.aw",
+      citizen="exempt", checked="20 December 2026",
+      official="https://trip.aw", official_label="trip.aw",
       operator="Government of Aruba (DIMAS / Immigration Aruba)",
-      who="Every visitor travelling to Aruba, including sea arrivals, of any age — each traveller, infants included, needs their own ED Card. Aruba residents are exempt from the sustainability fee, and the fee itself applies to air arrivals only.",
+      who="Every visitor travelling to Aruba, including sea arrivals, of any age — each traveller, infants included, needs their own TRIP Aruba authorization. Aruba residents are exempt from the sustainability fee, and the fee itself applies to air arrivals only.",
       need="Your passport, flight details and accommodation address — and a payment card for the sustainability fee if it applies to you.",
-      steps=["File within 7 days before arrival, only on edcardaruba.aw.",
-             "Complete the ED Card — the form itself is free.",
+      steps=["File within 7 days before arrival, only on trip.aw (the old edcardaruba.aw redirects there from 1 January 2027).",
+             "Complete TRIP Aruba — the form itself is free. A TRIP authorization is valid 1 year for multiple visits if the fee was paid.",
              "Pay the US$20 sustainability fee in the same portal if you are an air arrival aged 8 or over; repeat travellers re-entering within one year of their last visit are exempt, and the system recognises your passport on later visits.",
              "Keep the confirmation — your 'qualifier' status is checked by the airline."],
-      notes=["Children under 8 do not pay the sustainability fee (they still need an ED Card), and cruise passengers are exempt from the fee because it applies to air arrivals only — the ED Card itself also covers sea arrivals.",
+      notes=["Transition: edcardaruba.aw remains available 15–31 December 2026, redirects to TRIP on 1 January 2027, and valid ED Cards are accepted to 7 January 2027.",
+             "Children under 8 do not pay the sustainability fee (they still need TRIP Aruba), and cruise passengers are exempt from the fee because it applies to air arrivals only.",
              "The fee appears on statements as 'Aruba Wastewater' — that is the genuine processing account, not a scam.",
              "Middlemen charge $80–100 to 'process' this form. The only official total is $20, or nothing if you are exempt."],
-      source="Government of Aruba — ED Card portal and AWSS sustainability fee policy, read 8 December 2026",
-      faq=[("How much does the Aruba ED Card cost?", "The form is free. Most air visitors aged 8+ also pay a US$20 sustainability fee in the official portal; repeat travellers re-entering within one year of their last visit are exempt. Anything above $20 is a middleman."),
-           ("Do children pay the sustainability fee?", "Children under 8 are exempt from the fee but still need their own ED Card."),
+      source="Aruba.com official tourism — TRIP Aruba launch replacing ED Card, read 20 December 2026 (https://www.aruba.com/us/news/aruba-introduces-trip-aruba-new-travel-authorization-system-replaces-ed-card); AWSS sustainability fee policy",
+      faq=[("How much does TRIP Aruba cost?", "The form is free. Most air visitors aged 8+ also pay a US$20 sustainability fee in the official portal; repeat travellers re-entering within one year of their last visit are exempt. Anything above $20 is a middleman."),
+           ("Do children pay the sustainability fee?", "Children under 8 are exempt from the fee but still need their own TRIP Aruba authorization."),
+           ("I already have a valid ED Card. Is it still accepted?", "Yes — valid ED Cards are accepted to 7 January 2027. The old edcardaruba.aw site redirects to trip.aw on 1 January 2027."),
            ("I am visiting Aruba again. Do I pay the fee twice?", "Not if you re-enter within one year of your last visit — repeat travellers within that year are exempt, and the portal recognises your passport number.")]),
  dict(slug="curacao-di-card", name="DI Card", full="Curaçao Digital Immigration Card", country="Curaçao", region="Caribbean",
       req="required", status="Required for international visitors", since="2019 (online ED card); digital-first since 2023",
       status_line="Every international visitor completes the DI Card online before travelling to Curaçao.",
       window_days=7, window_text="Within 7 days before departure",
-      cost="Free", citizen="exempt", checked="8 December 2026",
+      cost="Free", citizen="exempt", checked="20 December 2026",
       official="https://dicardcuracao.com", official_label="dicardcuracao.com",
       operator="Curaçao immigration authorities / Curaçao Tourist Board portal",
       who="All international (non-resident) visitors to Curaçao, each traveller individually. Residents use their own documentation instead.",
@@ -419,8 +422,8 @@ FORMS = [
              "Complete one card per traveller, per trip."],
       notes=["The DI Card replaced the paper immigration card handed out on flights to Curaçao.",
              "It is an immigration form only — it does not change Curaçao's visa rules for the nationalities that need one.",
-             "Fill it in before the airport: the confirmation is part of a smooth arrival, and airline staff may ask for it."],
-      source="Curaçao Digital Immigration Card official portal (dicardcuracao.com), read 8 December 2026",
+             "You can register up to 1 hour before arrival per the DI Card FAQ — but fill it in before the airport: the confirmation is part of a smooth arrival, and airline staff may ask for it."],
+      source="Curaçao Digital Immigration Card official portal + FAQ (dicardcuracao.com) and curacao.com, read 20 December 2026",
       faq=[("Is the Curaçao DI Card free?", "Yes. The official card costs nothing."),
            ("When do I complete the DI Card?", "Within 7 days before departure. The 24-hour point applies only if you intend to use the eGates / Curaçao Express Pass — it is not a general deadline."),
            ("Who does not need a DI Card?", "Curaçao residents travelling on their resident documentation. Visitors all file it.")]),
@@ -450,6 +453,9 @@ FRM = {f["slug"]: f for f in FORMS}
 
 # ---------------------------------------------------------------- changes log
 CHANGES = [
+ ("15 December 2026", "Aruba replaces the ED Card with TRIP Aruba",
+  "TRIP Aruba at trip.aw launched 15 December 2026 replacing the ED Card. The old edcardaruba.aw stays available to 31 December, redirects to TRIP on 1 January 2027, and valid ED Cards are accepted to 7 January 2027. The US$20 sustainability fee for non-resident air arrivals (under-8 exempt) continues inside the portal.",
+  "Aruba.com official tourism"),
  ("15 July 2026", "Taiwan widens the TWAC filing window to 7 days",
   "Taiwan's National Immigration Agency widened the TWAC filing window from 3 days to 7 days: you can now file within the 7 days before arrival, including the arrival day.",
   "National Immigration Agency, Taiwan"),
@@ -583,7 +589,7 @@ def head(title, desc, path, extra="", robots="index, follow", canonical=True):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=rounded18">
+<link rel="stylesheet" href="/assets/css/style.css?v=trip20dec">
 {extra}</head>
 """
 
@@ -837,6 +843,7 @@ def page_home():
   <div class="wrap">
     <h1>Land with your arrival form <span class="hl">already filed — free.</span></h1>
     <p class="lede">Thailand, Malaysia, India, Indonesia and 16 more countries want a free online form filed before you land. Copycat sites charge US$10–90 for it. Pick your destination and arrival date — we show the form, your exact filing window, and the official address.</p>
+  <div class="search-box"><label class="search-label" for="site-search">Search a country or form</label><input id="site-search" class="search-input" type="search" placeholder="Try Malaysia, MDAC or Thailand" autocomplete="off"><div id="search-results" class="search-results" role="listbox" aria-label="Search results"></div></div>
     <div class="proof" aria-label="Arrival Atlas in numbers"><div class="stat"><strong>20</strong><span>arrival forms covered</span></div><div class="stat"><strong>24 hours</strong><span>shortest filing window — New Zealand</span></div><div class="stat"><strong>US$0</strong><span>official cost of 19 of 20 forms — Aruba adds a US$20 fee</span></div></div>
   </div>
   <div class="wrap">
@@ -852,7 +859,6 @@ def page_home():
   <div id="ck-result" class="ck-result" aria-live="polite"></div>
   <p class="mt-save-row"><button type="button" class="btn btn-alt" id="ck-save">Save this trip to My trips</button> <span id="ck-save-msg" class="muted" aria-live="polite"></span></p>
   <p class="muted">The checker runs entirely in your browser and never asks for passport details. Checking stores nothing — a trip is only saved, on this device, when you tap the save button.</p>
-  <div class="search-box"><label class="search-label" for="site-search">Search a country or form</label><input id="site-search" class="search-input" type="search" placeholder="Try Malaysia, MDAC or Thailand" autocomplete="off"><div id="search-results" class="search-results" role="listbox" aria-label="Search results"></div></div>
 </div>
     <div class="trip-panel" aria-label="Example trip checklist: Malaysia MDAC">
       <div class="tp-head"><p class="eyebrow">A real trip checklist</p><span class="chip chip-need">Required</span></div>
@@ -988,7 +994,7 @@ def page_form(f):
     if base.endswith(suffix): base = base[: -len(suffix)].strip()
     title_name = f["name"] if f["name"].lower().startswith(f["country"].lower()) else f'{f["country"]} {f["name"]}'
     SHORT = {"barbados-travel-form": "Barbados Travel Form", "dominican-republic-eticket": "Dominican Republic e-Ticket",
-             "indonesia-all-indonesia": "Indonesia All Indonesia Card", "south-korea-e-arrival": "South Korea e-Arrival Card"}
+             "aruba-ed-card": "Aruba TRIP (ED Card)", "indonesia-all-indonesia": "Indonesia All Indonesia Card", "south-korea-e-arrival": "South Korea e-Arrival Card"}
     title_name = SHORT.get(f["slug"], title_name)
     free_word = " Free" if f["cost"] == "Free" else ""
     title = f'{title_name}: How to Fill{free_word}, When & Official Site'
@@ -1003,7 +1009,7 @@ def page_form(f):
     others_heading = f'More forms in {f["region"]}' if any(o["region"] == f["region"] and o["slug"] != f["slug"] for o in FORMS) else "More arrival forms"
     official_box = (f'<p><strong>File only here:</strong> <a href="{f["official"]}" target="_blank" rel="noopener">{f["official_label"]}</a> — run by {f["operator"]}. The Digital Agency\'s official information page is at services.digital.go.jp/en/visit-japan-web/.</p>'
                     if f["slug"] == "japan-visit-japan-web" else
-                    f'<p><strong>File only here:</strong> <a href="{f["official"]}" target="_blank" rel="noopener">{f["official_label"]}</a> — run by {f["operator"]}. Every other address is a commercial copy.</p>')
+                    f'<p><strong>File only here:</strong> <a href="{f["official"]}" target="_blank" rel="noopener">{f["official_label"]}</a> — run by {f["operator"]}. Every other address is a commercial copy. We link you to the official portal — we are not the government and never ask for your passport or payment.</p>')
     body = f"""{header("/forms/")}
 <main id="main" tabindex="-1">
 <section class="wrap page-head">
@@ -1037,7 +1043,7 @@ def page_form(f):
   <h2>Questions about the {f["name"]}</h2>
   {faq_html(f["faq"])}
   <p class="src">Source: {f["source"]}. Checked on {f.get("checked", CHECKED)}. General information only, not immigration advice — always confirm on the official site before you travel.</p>
-  <p>Next steps: <a href="/tools/when-to-file/?form={f["slug"]}">your exact filing dates</a> · <a href="/tools/scam-checker/">test a site that wants to charge you</a> · <a href="/tools/checklist/">multi-country checklist</a> · <a href="/arrival-card-vs-visa/">arrival card vs visa</a></p>
+  <p>Next steps: <a href="/tools/when-to-file/?form={f["slug"]}">your exact filing dates</a> · <a href="/tools/scam-checker/">test a site that wants to charge you</a> · <a href="/tools/checklist/">multi-country checklist</a> · <a href="/arrival-card-vs-visa/">arrival card vs visa</a> · <a href="/official-links/">all official arrival card sites</a></p>
   <h2>{others_heading}</h2>
   <div class="sys-grid">{others}</div>
 </section>
@@ -1133,37 +1139,48 @@ def page_changes():
 def page_official_links():
     rows = ""
     for f in FORMS:
-        rows += (f'<tr><td><a href="/forms/{f["slug"]}/"><strong>{f["name"]}</strong></a></td>'
-                 f'<td>{f["country"]}</td><td><a href="{f["official"]}" target="_blank" rel="noopener">{f["official_label"]}</a></td>'
-                 f'<td>{f["cost"]}</td></tr>')
-    title = "Official Arrival Card Sites — Free Government Links"
-    desc = "The one official address for every digital arrival form — TDAC, MDAC, SG Arrival Card, eTravel, IMUGA, NZTD — and how to spot copycat sites."
+        rows += (f'<tr><td><a href="/forms/{f["slug"]}/"><strong>{f["country"]}</strong></a></td>'
+                 f'<td>{f["name"]}</td><td>{f["window_text"]}</td><td>{f["cost"]}</td>'
+                 f'<td><a class="btn" href="{f["official"]}" target="_blank" rel="noopener">Official site: {f["official_label"]}</a></td></tr>')
+    chips = "".join(f'<a class="jump-chip" href="/forms/{f["slug"]}/">{f["country"]}</a>' for f in FORMS)
+    title = "Arrival Card Official Sites by Country — Free, No Fee (2026)"
+    desc = "Official arrival card sites by country: TDAC, MDAC, Singapore, Cuba, Aruba, Curaçao + 14 more. Free government links and filing windows."
     body = f"""{header("/official-links/")}
 <main id="main" tabindex="-1">
 <section class="wrap page-head">
-  <h1>Official links — and how to spot a fake</h1>
-  <p class="lede">For every arrival form there is exactly one official place to file. Everything else is a business copying the form and adding a charge — Thai Immigration measured at least 10% of arrivals registering through fraudulent TDAC sites in March 2026. Bookmark this page and file only from here.</p>
+  <h1>Arrival card official sites, by country</h1>
+  <p class="lede">For every arrival card there is exactly one official place to file — free. We link you to the official portal; we are not the government and never ask for your passport or payment.</p>
+  <div class="search-box"><label class="search-label" for="site-search">Search your country or form</label><input id="site-search" class="search-input" type="search" placeholder="Try Cuba, Aruba, Curaçao or Brazil" autocomplete="off"><div id="search-results" class="search-results" role="listbox" aria-label="Search results"></div></div>
+  <nav class="jump-chips" aria-label="Jump to a country">{chips}</nav>
+  <div class="official-box"><p><strong>Travelling to Brazil?</strong> Brazil is not in our 20 arrival-card countries and we found no official Brazil digital arrival card portal (checked 20 December 2026). Don't pay a site selling a 'Brazil arrival card' — check <a href="https://www.gov.br/mre/pt-br/assuntos/portal-consular/vistos/qgrv-simples-ing-07oct26.pdf" target="_blank" rel="noopener">Brazil's official visa table (gov.br, updated 7 October 2026)</a>, and pick your destination above if you're travelling elsewhere.</p></div>
 </section>
 {AD_TOP}
 <section class="wrap">
   <div class="table-scroll"><table class="data-table">
-    <thead><tr><th>Form</th><th>Country</th><th>The only official address</th><th>Official cost</th></tr></thead>
+    <thead><tr><th>Country</th><th>Form</th><th>Filing window</th><th>Official cost</th><th>Official site</th></tr></thead>
     <tbody>{rows}</tbody>
   </table></div>
   <h2>Five signs you are on a copycat site</h2>
   <ul class="notes">
-    <li><strong>It asks you to pay for the form.</strong> Every arrival form is free on its official site. (Aruba's US$20 sustainability fee is charged inside the official ED Card portal only — and a copycat will charge that plus its own fee on top.)</li>
-    <li><strong>The address is almost right.</strong> Look-alike domains add words like "online", "apply" or "official" around the real name. Government addresses end in .go.th, .gov.sg, .gov.in, .gov.kh, .govt.nz, .gov.bb, .go.kr — or the country's own official portal domain listed above.</li>
-    <li><strong>It promises to file weeks early.</strong> Most windows open 1–7 days before arrival. Nobody can file a TDAC for next month's trip today — the official form itself will not accept it.</li>
-    <li><strong>It sells urgency.</strong> Countdown timers, 'express processing' and call-centre upsells do not exist on the real systems.</li>
-    <li><strong>It came from an ad.</strong> Search ads for arrival-form terms are dominated by intermediaries. Type the official address yourself, or start from this page.</li>
+    <li><strong>It asks you to pay for the form.</strong> Every arrival form is free on its official site. (Aruba's US$20 sustainability fee is charged inside the official TRIP Aruba portal only.)</li>
+    <li><strong>The address is almost right.</strong> Look-alike domains add words like "online", "apply" or "official" around the real name.</li>
+    <li><strong>It promises to file weeks early.</strong> Most windows open 1–7 days before arrival.</li>
+    <li><strong>It sells urgency.</strong> Countdown timers and 'express processing' do not exist on the real systems.</li>
+    <li><strong>It came from an ad.</strong> Type the official address yourself, or start from this page.</li>
   </ul>
+  <p>Guides: <a href="/forms/">all arrival card forms by country</a> · <a href="/which-countries-require-arrival-card/">which countries require an arrival card</a> · <a href="/forgot-arrival-card/">forgot your arrival card?</a></p>
 </section>
 {AD_BOT}
 </main>
 {footer()}
 """
-    return head(title, desc, "/official-links/", web_schema(title, desc, "/official-links/") + crumbs_schema([("Home", "/"), ("Official links", "/official-links/")])) + body
+    data_js = ("<script>window.FORMS=" + json.dumps(
+        [{"slug": f["slug"], "name": f["name"], "country": f["country"],
+          "wd": f.get("open_days", f["window_days"]), "req": f["req"], "cost": f["cost"],
+          "citizen": f["citizen"], "window_text": f["window_text"],
+          "official": f["official"], "official_label": f["official_label"]}
+         for f in FORMS]) + ";</script>\n")
+    return head(title, desc, "/official-links/", web_schema(title, desc, "/official-links/") + crumbs_schema([("Home", "/"), ("Official links", "/official-links/")]) + data_js + '<script src="/assets/js/search.js" defer></script>\n') + body
 
 def page_trips_index():
     cards = "".join(
@@ -1748,7 +1765,7 @@ def fix_ads_html(html, site):
     import re as _re
     # cache-bust loader + stylesheet so the fix reaches returning visitors
     html = _re.sub(r'ads\.js(\?v=[^"\']*)?', 'ads.js?v=adsfix16', html)
-    html = _re.sub(r'style\.css(\?v=[^"\']*)?', 'style.css?v=rounded18', html)
+    html = _re.sub(r'style\.css(\?v=[^"\']*)?', 'style.css?v=trip20dec', html)
     if 'ad-slot' not in html:
         return html
     NATIVE = '<div class="ad-slot native-slot" data-slot="native"></div>'

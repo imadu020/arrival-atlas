@@ -33,7 +33,7 @@
     "new-zealand-nztd": ["New Zealand Traveller Declaration", "New Zealand Traveler Declaration", "NZ Traveller Declaration"],
     "cuba-dviajeros": ["D'Viajeros Online Form", "DViajeros"],
     "dominican-republic-eticket": ["Dominican Republic e-Ticket", "Dominican Republic eTicket"],
-    "aruba-ed-card": ["Aruba Online Embarkation & Disembarkation Card", "Aruba Embarkation and Disembarkation Card"],
+    "aruba-ed-card": ["TRIP Aruba", "Aruba ED Card", "Aruba Online Embarkation & Disembarkation Card"],
     "curacao-di-card": ["Curaçao Digital Immigration Card", "Curacao Digital Immigration Card"],
     "barbados-travel-form": ["Barbados Online Immigration & Customs Form", "Barbados Immigration and Customs Form", "Barbados Travel Form"]
   };
@@ -126,7 +126,9 @@
     active = -1;
     input.removeAttribute("aria-activedescendant");
     if (!matches.length) {
-      box.innerHTML = '<p class="search-empty">No arrival form matches that — <a href="/forms/">see all 20 forms</a></p>';
+      box.innerHTML = normalize(q).indexOf("brazil") !== -1
+        ? '<p class="search-empty">Brazil has no official digital arrival card portal that we found (checked 20 December 2026) — do not pay a site selling a Brazil arrival card. <a href="/official-links/">See official sites by country</a></p>'
+        : '<p class="search-empty">No arrival form matches that — <a href="/forms/">see all 20 forms</a></p>';
       input.setAttribute("aria-expanded", "true");
       return;
     }

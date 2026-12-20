@@ -348,3 +348,5 @@ h1,h2,h3,h4,.logo,.brand,.site-title,.hero-title{font-family:"Nunito","Source Sa
 h1 .hl,h1 .accent,h1 span,h2 .hl,h2 .accent{color:inherit!important;background:none!important;-webkit-text-fill-color:currentColor}
 .eyebrow,.kicker,.overline{text-transform:none!important;letter-spacing:0!important;font-family:"Nunito","Source Sans 3",sans-serif;font-weight:700}
 .btn,button{font-family:"Nunito","Source Sans 3",sans-serif;font-weight:700}
+.jump-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.jump-chip{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;text-decoration:none;font-weight:600}
