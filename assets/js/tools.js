@@ -11,6 +11,20 @@
   function iso(d) { var m = String(d.getMonth() + 1).padStart(2, "0"), dd = String(d.getDate()).padStart(2, "0"); return d.getFullYear() + "-" + m + "-" + dd; }
   var today = new Date(); today.setHours(0, 0, 0, 0);
   var REQ_LABEL = { required: "Required", optional: "Optional — faster", pilot: "Pilot — rolling out" };
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  /* Figma verdict card shared by the scam + price checkers. `text` and
+     `extra` are trusted markup built below (data values escaped first). */
+  function verdictCard(modifier, badgeKind, badgeText, title, text, actions, extra) {
+    return '<div class="verdict verdict-' + modifier + '" role="status">' +
+      '<span class="badge badge-' + badgeKind + '">' + esc(badgeText) + "</span>" +
+      '<strong class="verdict-title break-all">' + esc(title) + "</strong>" +
+      '<p class="verdict-text">' + text + "</p>" + (extra || "") +
+      (actions ? '<div class="verdict-actions">' + actions + "</div>" : "") + "</div>";
+  }
+  function officialBtn(f) {
+    var free = f.slug !== "aruba-ed-card" && /free/i.test(f.cost || "");
+    return '<a class="btn btn-primary" href="' + esc(f.official) + '" target="_blank" rel="noopener">Go to Official Site' + (free ? " · FREE" : "") + "</a>";
+  }
 
   /* ---------------- scam-site checker ---------------- */
   var scUrl = document.getElementById("sc-url"), scGo = document.getElementById("sc-go"), scOut = document.getElementById("sc-result");
@@ -32,16 +46,16 @@
     });
     function scamCheck() {
       var raw = scUrl.value.trim();
-      if (!raw) { scOut.innerHTML = '<div class="ck-card"><h3>Paste an address first</h3><p>Copy the address from the site you are checking and paste it above.</p></div>'; return; }
+      if (!raw) { scOut.innerHTML = verdictCard("none", "neutral", "Paste an address", "Paste an address first", "Copy the address from the site you are checking and paste it above.", ""); return; }
       var u;
       try { u = new URL(/^https?:\/\//i.test(raw) ? raw : "https://" + raw); }
-      catch (e) { scOut.innerHTML = '<div class="ck-card verdict-bad"><h3>That is not a readable web address</h3><p>Copy the full address from your browser bar and try again.</p></div>'; return; }
+      catch (e) { scOut.innerHTML = verdictCard("none verdict-bad", "neutral", "Cannot confirm", "That is not a readable web address", "Copy the full address from your browser bar and try again.", ""); return; }
       var host = u.hostname.toLowerCase();
       /* D5b: URL() happily parses garbage like "!!!" into a "hostname".
          If what came back is not a plausible dotted domain, this is the
          couldn't-read-it case, not a "Not official" verdict. */
       if (!host || !/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(host) || !/^[a-z]{2,}$/.test(host.split(".").pop())) {
-        scOut.innerHTML = '<div class="ck-card verdict-bad"><h3>That is not a readable web address</h3><p>Copy the full address from your browser bar and try again.</p></div>'; return;
+        scOut.innerHTML = verdictCard("none verdict-bad", "neutral", "Cannot confirm", "That is not a readable web address", "Copy the full address from your browser bar and try again.", ""); return;
       }
       var exact = null, parent = null;
       OFFICIAL.forEach(function (o) {
@@ -49,8 +63,9 @@
         else if (host.endsWith("." + o.host)) parent = o;
       });
       if (exact) {
-        scOut.innerHTML = '<div class="ck-card verdict-good"><span class="chip chip-none">Official</span><h3>This is the official ' + exact.f.name + ' address</h3>' +
-          '<p><strong>' + host + '</strong> is the one official address for the ' + exact.f.country + ' ' + exact.f.name + ', run by the government operator listed on our <a href="/forms/' + exact.f.slug + '/">guide page</a>. The form there is free' + (exact.f.slug === "aruba-ed-card" ? " (Aruba's separate US$20 sustainability fee is collected inside it)" : "") + ' — if this page asks for a card payment for the form itself, leave and type the address again yourself.</p></div>';
+        scOut.innerHTML = verdictCard("open verdict-good", "official", "Official", host,
+          "Matches the official address. <strong>" + esc(host) + "</strong> is the one official address for the " + esc(exact.f.country) + " " + esc(exact.f.name) + ', run by the government operator listed on our <a href="/forms/' + esc(exact.f.slug) + '/">guide page</a>. The form there is free' + (exact.f.slug === "aruba-ed-card" ? " (Aruba's separate US$20 sustainability fee is collected inside it)" : "") + " — if this page asks for a card payment for the form itself, leave and type the address again yourself.",
+          officialBtn(exact.f));
         return;
       }
       /* D5a: the input is a genuine official PARENT domain of one of the
@@ -63,8 +78,9 @@
       var parentOfficial = null;
       OFFICIAL_PARENTS.forEach(function (o) { if (bareHost === o.parent || host === o.parent) parentOfficial = o; });
       if (parentOfficial) {
-        scOut.innerHTML = '<div class="ck-card"><span class="chip chip-border">Official domain — not the filing address</span><h3>This is the official organisation\'s domain, but not the exact filing address</h3>' +
-          '<p><strong>' + host + '</strong> is the parent domain of the government operator behind the ' + parentOfficial.f.country + ' ' + parentOfficial.f.name + ' — you are on the real organisation\'s domain. The form itself is not filed here, though: the one exact official filing address is <a href="' + parentOfficial.f.official + '" target="_blank" rel="noopener">' + parentOfficial.f.official + '</a>. File only there — see our <a href="/forms/' + parentOfficial.f.slug + '/">guide page</a>.</p></div>';
+        scOut.innerHTML = verdictCard("none", "neutral", "Official domain", host,
+          "This is the official organisation's domain, but not the exact filing address. <strong>" + esc(host) + "</strong> is the parent domain of the government operator behind the " + esc(parentOfficial.f.country) + " " + esc(parentOfficial.f.name) + ' — you are on the real organisation\'s domain. The form itself is not filed here, though: the one exact official filing address is <a href="' + esc(parentOfficial.f.official) + '" target="_blank" rel="noopener">' + esc(parentOfficial.f.official) + '</a>. File only there — see our <a href="/forms/' + esc(parentOfficial.f.slug) + '/">guide page</a>.',
+          officialBtn(parentOfficial.f));
         return;
       }
       var flags = [];
@@ -74,15 +90,32 @@
       var inHost = nameWords.filter(function (w) { return host.replace(/[^a-z]/g, "").indexOf(w) !== -1; });
       if (inHost.length && !parent) flags.push("The domain contains arrival-form words (" + inHost.slice(0, 3).join(", ") + ") — copycat sites build addresses out of the form's name; official forms live on government domains.");
       ["official", "apply", "online", "visa", "gov"].forEach(function (w) { if (host.indexOf(w) !== -1 && !parent) flags.push('The domain uses the word "' + w + '" — a classic copycat padding word. Real government addresses are the plain ones listed on our <a href="/official-links/">official links</a> page.'); });
+      /* Imitation flags (subdomain / form words / padding words) earn the
+         Figma "Look-alike" badge. The generic no-government-suffix flag
+         below fires for almost every unknown address, so on its own it is
+         "Cannot confirm" (the Figma Unknown example) — the flag itself is
+         still listed either way. */
+      var lookAlike = flags.length > 0;
       if (!/\.(gov|go)\.[a-z]{2}$/.test(host) && !/\.gov\.[a-z]{2}$/.test(host) && host !== "dicardcuracao.com" && host !== "www.edcardaruba.aw" && host !== "edcardaruba.aw") flags.push("It does not end in a government suffix (.gov / .go.xx / .gov.xx). Most official arrival forms do — the exceptions on our list are Aruba's edcardaruba.aw and Curaçao's dicardcuracao.com.");
       var list = flags.map(function (x) { return "<li>" + x + "</li>"; }).join("");
-      scOut.innerHTML = '<div class="ck-card verdict-bad"><span class="chip chip-visa">Not official</span><h3>Not one of the 20 official addresses</h3>' +
-        '<p><strong>' + host + '</strong> is not the official address for any arrival form on this site. It may be a paid agent or an outright copycat — either way, the form itself is free on the official address, and a copycat submission may never reach the immigration system.</p>' +
-        (list ? '<ul class="notes">' + list + "</ul>" : "") +
-        '<p><a class="btn" href="/official-links/">See the 20 official addresses →</a></p></div>';
+      scOut.innerHTML = verdictCard((lookAlike ? "scam" : "none") + " verdict-bad",
+        lookAlike ? "scam" : "neutral",
+        lookAlike ? "Look-alike" : "Cannot confirm", host,
+        (lookAlike ? "This address does not match the official link. Don’t enter details. " : "") +
+          "<strong>" + esc(host) + "</strong> is not one of the 20 official addresses — it is not the official address for any arrival form on this site. It may be a paid agent or an outright copycat — either way, the form itself is free on the official address, and a copycat submission may never reach the immigration system.",
+        '<a class="btn btn-primary" href="/official-links/">See official links</a>',
+        list ? '<ul class="notes verdict-flags">' + list + "</ul>" : "");
     }
     scGo.addEventListener("click", scamCheck);
     scUrl.addEventListener("keydown", function (e) { if (e.key === "Enter") scamCheck(); });
+    scUrl.addEventListener("input", function () { scOut.innerHTML = ""; });
+    Array.prototype.forEach.call(document.querySelectorAll(".sc-example[data-url]"), function (btn) {
+      btn.addEventListener("click", function () {
+        scUrl.value = btn.getAttribute("data-url") || "";
+        scOut.innerHTML = "";
+        scUrl.focus();
+      });
+    });
   }
 
   /* ---------------- price checker ----------------
@@ -93,14 +126,26 @@
   if (pcForm && pcPrice && pcGo && pcOut) {
     pcGo.addEventListener("click", function () {
       var f = bySlug(pcForm.value), price = parseFloat(pcPrice.value);
-      if (!f || isNaN(price)) { pcOut.innerHTML = '<div class="ck-card"><h3>Enter the quoted price</h3><p>Type the total the site quoted you, in US dollars.</p></div>'; return; }
+      if (!f || isNaN(price)) { pcOut.innerHTML = verdictCard("none", "neutral", "Enter a price", "Enter the quoted price", "Type the total the site quoted you, in US dollars.", ""); return; }
       if (f.slug === "aruba-ed-card") {
-        if (price <= 20) pcOut.innerHTML = '<div class="ck-card verdict-good"><span class="chip chip-none">Official price</span><h3>US$' + price.toFixed(2) + ' matches Aruba\'s official charge</h3><p>The ED Card form is free; the official portal collects a US$20 sustainability fee from most air arrivals, once per calendar year. US$20 or less is the genuine total — pay it only on <a href="' + f.official + '" target="_blank" rel="noopener">' + f.official_label + '</a>.</p></div>';
-        else pcOut.innerHTML = '<div class="ck-card verdict-bad"><span class="chip chip-visa">Over the official price</span><h3>US$' + price.toFixed(2) + ' is more than Aruba\'s official US$20</h3><p>The only official charge is the US$20 sustainability fee inside <a href="' + f.official + '" target="_blank" rel="noopener">' + f.official_label + '</a>. Middlemen charge $80–100 for this form — the extra US$' + (price - 20).toFixed(2) + ' buys you nothing.</p></div>';
+        if (price <= 20) pcOut.innerHTML = verdictCard("open verdict-good", "official", "Official price",
+          "US$" + price.toFixed(2) + " matches Aruba's official charge",
+          'The ED Card form is free; the official portal collects a US$20 sustainability fee from most air arrivals, once per calendar year. US$20 or less is the genuine total — pay it only on <a href="' + esc(f.official) + '" target="_blank" rel="noopener">' + esc(f.official_label) + "</a>.",
+          officialBtn(f));
+        else pcOut.innerHTML = verdictCard("scam verdict-bad", "scam", "Over the official price",
+          "US$" + price.toFixed(2) + " is more than Aruba's official US$20",
+          'The only official charge is the US$20 sustainability fee inside <a href="' + esc(f.official) + '" target="_blank" rel="noopener">' + esc(f.official_label) + "</a>. Middlemen charge $80–100 for this form — the extra US$" + (price - 20).toFixed(2) + " buys you nothing.",
+          officialBtn(f));
         return;
       }
-      if (price <= 0) pcOut.innerHTML = '<div class="ck-card verdict-good"><span class="chip chip-none">Official price</span><h3>Free is correct for the ' + f.name + '</h3><p>The official ' + f.country + ' ' + f.name + ' costs nothing on <a href="' + f.official + '" target="_blank" rel="noopener">' + f.official_label + '</a>. File it there.</p></div>';
-      else pcOut.innerHTML = '<div class="ck-card verdict-bad"><span class="chip chip-visa">Pure markup</span><h3>The ' + f.name + ' is free — US$' + price.toFixed(2) + ' is a third party\'s charge</h3><p>No government charges for the ' + f.country + ' ' + f.name + '. File it free on the official site: <a href="' + f.official + '" target="_blank" rel="noopener">' + f.official_label + '</a>. (For scale: one large commercial service charges US$69.99 for the free TDAC.)</p></div>';
+      if (price <= 0) pcOut.innerHTML = verdictCard("open verdict-good", "official", "Official price",
+        "Free is correct for the " + f.name,
+        "The official " + esc(f.country) + " " + esc(f.name) + ' costs nothing on <a href="' + esc(f.official) + '" target="_blank" rel="noopener">' + esc(f.official_label) + "</a>. File it there.",
+        officialBtn(f));
+      else pcOut.innerHTML = verdictCard("scam verdict-bad", "scam", "Pure markup",
+        "The " + f.name + " is free — US$" + price.toFixed(2) + " is a third party's charge",
+        "No government charges for the " + esc(f.country) + " " + esc(f.name) + '. File it free on the official site: <a href="' + esc(f.official) + '" target="_blank" rel="noopener">' + esc(f.official_label) + "</a>. (For scale: one large commercial service charges US$69.99 for the free TDAC.)",
+        officialBtn(f));
     });
   }
 
@@ -112,11 +157,11 @@
     function legRow() {
       var div = document.createElement("div");
       div.className = "cl-leg";
-      var opts = window.FORMS.map(function (f) { return '<option value="' + f.slug + '">' + f.country + " — " + f.name + "</option>"; }).join("");
-      div.innerHTML = '<label class="tool-label">Arriving in <select class="cl-form">' + opts + '</select></label>' +
-        '<label class="tool-label">Arrival date <input type="date" class="cl-date" value="' + iso(addDays(today, 14)) + '"></label>' +
-        '<label class="ck-check"><input type="checkbox" class="cl-citizen"> <span>Citizen of this country</span></label>' +
-        '<button type="button" class="cl-remove" aria-label="Remove this stop">✕ Remove</button>';
+      var opts = window.FORMS.map(function (f) { return '<option value="' + esc(f.slug) + '">' + esc(f.country) + " — " + esc(f.name) + "</option>"; }).join("");
+      div.innerHTML = '<label class="field tool-label">Country <select class="cl-form">' + opts + '</select></label>' +
+        '<label class="field tool-label">Landing date <input type="date" class="cl-date" value="' + iso(addDays(today, 14)) + '"></label>' +
+        '<label class="field tool-label ck-check"><input type="checkbox" class="cl-citizen"> <span>Citizen of this country</span></label>' +
+        '<button type="button" class="btn btn-secondary btn-small cl-remove" aria-label="Remove this stop">Remove</button>';
       div.querySelector(".cl-remove").addEventListener("click", function () { div.remove(); syncAdd(); });
       legsBox.appendChild(div);
     }
@@ -134,18 +179,25 @@
         if (citizen && f.citizen === "exempt") { rows.push({ f: f, arrival: arrival, exempt: true, open: arrival }); return; }
         rows.push({ f: f, arrival: arrival, exempt: false, open: (f.wd === null || f.wd === undefined) ? null : addDays(arrival, -f.wd) });
       });
-      if (missing || !rows.length) { clOut.innerHTML = '<div class="ck-card"><h3>Pick a date for every stop</h3><p>Each stop needs its arrival date so we can work out its window.</p></div>'; return; }
+      if (missing || !rows.length) { clOut.innerHTML = verdictCard("none", "neutral", "Pick a date", "Pick a date for every stop", "Each stop needs its landing date so we can work out its window.", ""); return; }
       rows.sort(function (a, b) { return (a.open || a.arrival) - (b.open || b.arrival); });
       var items = rows.map(function (r, i) {
-        if (r.exempt) return '<li class="cl-item"><span class="cl-box">✓</span><div><strong>Stop ' + (i + 1) + ": " + r.f.country + " — no form needed</strong><p>Citizens of " + r.f.country + " do not file the " + r.f.name + ". Arrive " + fmt(r.arrival) + ' on your passport as usual.</p></div></li>';
-        var win = r.open ? ("File between <strong>" + fmt(r.open) + "</strong> and <strong>" + fmt(r.arrival) + "</strong>") : ("No fixed window — file any time before you travel");
+        var flag = r.f.flag ? '<span class="cl-flag" aria-hidden="true">' + esc(r.f.flag) + "</span>" : "";
+        var title = '<h3 class="cl-item-title">' + esc(r.f.country) + " · " + esc(r.f.name) + "</h3>";
+        var landing = '<p class="cl-landing">Landing: ' + esc(fmt(r.arrival)) + "</p>";
+        if (r.exempt) return '<li class="cl-item timeline-card"><span class="cl-box">✓</span>' + flag +
+          '<div class="cl-item-body">' + title + landing +
+          '<p class="cl-window"><span class="badge badge-official">Nothing needed</span> Citizens of ' + esc(r.f.country) + " do not file the " + esc(r.f.name) + ". Arrive on your passport as usual.</p></div></li>";
+        var win = r.open ? ("File " + esc(fmt(r.open)) + " → " + esc(fmt(r.arrival)) + ".") : "No fixed window — file any time before you travel.";
         var state = "";
         if (r.open) { var d = Math.round((r.open - today) / 86400000); state = d > 0 ? ' <span class="ck-status-wait">Window opens in ' + d + (d === 1 ? " day" : " days") + ".</span>" : ' <span class="ck-status-open">Window open now.</span>'; }
-        return '<li class="cl-item"><span class="cl-box">☐</span><div><strong>Stop ' + (i + 1) + ": " + r.f.country + " — " + r.f.name + "</strong> <span class='chip'>" + REQ_LABEL[r.f.req] + "</span>" +
-          "<p>" + win + " for arrival " + fmt(r.arrival) + "." + state + "</p>" +
-          "<p>Official cost: <strong>" + r.f.cost + '</strong> · File only at <a href="' + r.f.official + '" target="_blank" rel="noopener">' + r.f.official_label + '</a> · <a href="/forms/' + r.f.slug + '/">Full guide</a></p></div></li>';
+        return '<li class="cl-item timeline-card"><span class="cl-box">☐</span>' + flag +
+          '<div class="cl-item-body">' + title + landing +
+          '<p class="cl-window">' + win + state + ' <span class="badge badge-neutral">' + esc(REQ_LABEL[r.f.req] || r.f.req) + "</span></p>" +
+          '<p class="cl-official"><a class="break-all" href="' + esc(r.f.official) + '" target="_blank" rel="noopener">' + esc(hostOf(r.f)) + "</a></p>" +
+          '<p class="cl-cost">Official cost: <strong>' + esc(r.f.cost) + '</strong> · <a href="/forms/' + esc(r.f.slug) + '/">Read guide</a></p></div></li>';
       }).join("");
-      clOut.innerHTML = '<div class="cl-sheet"><div class="cl-head"><h2>Your arrival-form checklist</h2><button class="btn no-print" id="cl-print" type="button">Print this checklist</button></div>' +
+      clOut.innerHTML = '<div class="cl-sheet"><div class="cl-head"><h2>Your arrival-form checklist</h2><button class="btn btn-primary no-print" id="cl-print" type="button">Print this checklist</button></div>' +
         '<p class="muted">In the order the filing windows open. Generated ' + fmt(today) + ' by Arrival Atlas — windows checked 4 December 2026 against official sources; confirm on the official site before you travel.</p>' +
         '<ul class="cl-list">' + items + "</ul>" +
         '<p class="muted">Every form above is filed on its official government site and is free — Aruba\'s US$20 sustainability fee, inside its official form, is the only official charge in this atlas.</p></div>';

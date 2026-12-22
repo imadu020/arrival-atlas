@@ -61,7 +61,7 @@ ok("calculator, copy summary and .ics agree for every form x 3 dates", () => {
 ok("weekday tables on built guides match open_days (TDAC Mon->Sat, Taiwan Mon->Tue)", () => {
   const tdac = fs.readFileSync(path.join(ROOT, "forms/thailand-tdac/index.html"), "utf8");
   assert(tdac.includes("<tr><td>Monday</td><td>Saturday</td>"), "TDAC weekday row");
-  assert(tdac.includes("Quick answer — TDAC") && tdac.includes("Is it free?"), "TDAC quick answer");
+  assert(tdac.includes("Quick answer — TDAC") && tdac.includes("Free?"), "TDAC quick answer");
   const tw = fs.readFileSync(path.join(ROOT, "forms/taiwan-twac/index.html"), "utf8");
   assert(tw.includes("<tr><td>Monday</td><td>Tuesday</td>"), "Taiwan weekday row");
   const jp = fs.readFileSync(path.join(ROOT, "forms/japan-visit-japan-web/index.html"), "utf8");

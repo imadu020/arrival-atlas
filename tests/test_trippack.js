@@ -121,7 +121,7 @@ ok("trip pack refuses unknown trips", () => {
 /* ---------- 3. Offline wallet: SW cache list + pack page wiring ---------- */
 ok("service worker precaches the pack route and every asset the pack needs", () => {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  for (const need of ["/pack/", "/", "/assets/css/style.css?v=trip20dec", "/assets/js/mytrips.js",
+  for (const need of ["/pack/", "/", "/assets/css/style.css?v=figma23dec", "/assets/js/mytrips.js",
                       "/assets/js/trippack.js", "/assets/js/checker.js", "/site.webmanifest"]) {
     assert(sw.includes('"' + need + '"'), "SW SHELL must include " + need);
   }
@@ -139,7 +139,7 @@ ok("built pack page exists, wires the pack scripts and prints one pack per trip"
 
 ok("form pages with a window carry the .ics block; no-window pages do not", () => {
   const mdac = fs.readFileSync(path.join(ROOT, "forms/malaysia-mdac/index.html"), "utf8");
-  assert(mdac.includes('class="fp-ics"') && mdac.includes('data-form-slug="malaysia-mdac"'));
+  assert(mdac.includes('fp-ics') && mdac.includes('data-form-slug="malaysia-mdac"'));
   assert(mdac.includes(bySlug("malaysia-mdac").window_text), "block quotes the verbatim rule");
   assert(mdac.includes("/assets/js/trippack.js"));
   assert(mdac.includes("/assets/js/mytrips.js"), "form page loads the shared window-maths module");

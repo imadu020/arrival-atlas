@@ -1,7 +1,7 @@
 /* Arrival Atlas — My trips UI smoke test (optional; needs jsdom).
    Run:  node tests/ui_smoke.js     (skips cleanly when jsdom is not installed)
    Loads the BUILT homepage in a real DOM, runs checker.js + mytrips.js,
-   then drives the genuine flow: pick Malaysia + 10 Dec 2026 arrival ->
+   then drives the genuine flow: pick Malaysia + 10 Dec 2027 arrival ->
    checker shows the corrected 8 Dec window-open day -> Save -> trip renders
    with its checklist -> tick a step (persists) -> remove (persists). */
 "use strict";
@@ -24,9 +24,10 @@ const sel = w.document.getElementById("ck-form");
 const date = w.document.getElementById("ck-date");
 assert.strictEqual(sel.options.length, 20, "checker populated with 20 forms");
 sel.value = "malaysia-mdac"; sel.dispatchEvent(new w.Event("change"));
-date.value = "2026-12-10"; date.dispatchEvent(new w.Event("change"));
+date.value = "2027-12-10"; date.dispatchEvent(new w.Event("change"));
+w.document.getElementById("ck-form-el").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
 const res = w.document.getElementById("ck-result").textContent;
-assert(res.includes("8 Dec 2026"), "checker shows corrected MDAC open day (8 Dec)");
+assert(res.includes("8 Dec 2027"), "checker shows corrected MDAC open day (8 Dec)");
 w.document.getElementById("ck-save").click();
 const KEY = "arrival-atlas-my-trips-v1";
 const stored = JSON.parse(w.localStorage.getItem(KEY));
@@ -34,7 +35,7 @@ assert.strictEqual(stored.length, 1); assert.strictEqual(stored[0].slug, "malays
 const list = w.document.getElementById("mt-list");
 assert(list.textContent.includes("Malaysia — MDAC"), "trip rendered");
 assert(list.textContent.includes("imigresen-online.imi.gov.my"), "official address in checklist");
-assert(list.textContent.includes("8 Dec 2026"), "window open day in checklist");
+assert(list.textContent.includes("8 Dec 2027"), "window open day in checklist");
 assert.strictEqual(w.document.getElementById("mt-empty").style.display, "none", "empty note hidden");
 const box = list.querySelector(".mt-tick input");
 box.checked = true; box.dispatchEvent(new w.Event("change"));

@@ -77,8 +77,12 @@
   var out = document.getElementById("wf-result");
   var msg = document.getElementById("wf-msg");
   if (!sel || !dateIn || !out || !root.FORMS) return;
-  var REQ_LABEL = { required: "Required", optional: "Optional — faster", pilot: "Pilot — rolling out" };
-  var REQ_CLASS = { required: "chip-need", optional: "chip-border", pilot: "chip-future" };
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  /* Drop one trailing full stop so composed sentences never double it. */
+  function sentence(s) { return String(s == null ? "" : s).replace(/\.\s*$/, ""); }
   root.FORMS.forEach(function (f) {
     var o = document.createElement("option");
     o.value = f.slug; o.textContent = f.country + " — " + f.name;
@@ -86,57 +90,82 @@
   });
   var want = /[?&]form=([a-z0-9-]+)/.exec(location.search || "");
   if (want && root.FORMS.some(function (f) { return f.slug === want[1]; })) sel.value = want[1];
+  else if (root.FORMS.some(function (f) { return f.slug === "thailand-tdac"; })) sel.value = "thailand-tdac";
   var today = new Date(); today.setHours(0, 0, 0, 0);
-  dateIn.value = iso(addDays(today, 14));
+  /* Default landing date: tomorrow (Figma), same as the homepage checker. */
+  dateIn.value = iso(addDays(today, 1));
 
   function current() {
     var f = null;
     root.FORMS.forEach(function (x) { if (x.slug === sel.value) f = x; });
     return compute(f, dateIn.value, cit && cit.checked, iso(today));
   }
+  /* Figma verdict card — same markup/text as the homepage checker.
+     Buttons are guide + official here; the calendar reminder is the
+     page's own #wf-ics button below, so it is not duplicated in-card. */
+  function guideBtn(f) {
+    return '<a class="btn btn-secondary" href="/forms/' + esc(f.slug) + '/">Read guide</a>';
+  }
+  function officialBtn(f) {
+    var free = f.slug !== "aruba-ed-card" && /free/i.test(f.cost || "");
+    return '<a class="btn btn-primary" href="' + esc(f.official) +
+      '" target="_blank" rel="noopener">Go to Official Site' + (free ? " · FREE" : "") + "</a>";
+  }
+  function verdict(modifier, badgeKind, badgeText, title, text, actions) {
+    return '<div class="verdict verdict-' + modifier + '" role="status">' +
+      '<span class="badge badge-' + badgeKind + '">' + esc(badgeText) + "</span>" +
+      '<strong class="verdict-title">' + esc(title) + "</strong>" +
+      '<p class="verdict-text">' + esc(text) + "</p>" +
+      (actions ? '<div class="verdict-actions">' + actions + "</div>" : "") +
+      "</div>";
+  }
   function render() {
     var r = current(), f = r.form;
     if (!f) { out.innerHTML = ""; return; }
     if (citLabel) citLabel.textContent = "I am a citizen of " + f.country;
-    var guide = '<p><a class="btn" href="/forms/' + f.slug + '/">Full ' + f.name + ' guide →</a> ' +
-      '<a href="' + f.official + '" target="_blank" rel="noopener">Official form: ' + f.official_label + "</a></p>";
-    var head = '<span class="chip ' + REQ_CLASS[f.req] + '">' + REQ_LABEL[f.req] + "</span>" +
-      "<h3>" + f.country + " — " + f.name + "</h3>" +
-      (r.citizenFiles ? "<p><strong>Citizens file this one too.</strong></p>" : "");
+    var citizenFiles = r.citizenFiles
+      ? " Citizens of " + f.country + " file this too." : "";
     if (r.state === "no-date") {
-      out.innerHTML = '<div class="ck-card">' + head + "<p>Pick the day you land in " + f.country + ".</p></div>";
+      out.innerHTML = verdict("none", "neutral", "Pick a date",
+        "Pick your landing date",
+        "Pick the day you land in " + f.country + ".",
+        guideBtn(f));
       return;
     }
     if (r.state === "citizen-exempt") {
-      out.innerHTML = '<div class="ck-card"><span class="chip chip-none">Nothing needed</span>' +
-        "<h3>No " + f.name + " for " + f.country + " citizens</h3>" +
-        "<p>This form is for foreign arrivals — travel on your passport as usual.</p>" + guide + "</div>";
+      out.innerHTML = verdict("none", "official", "Nothing needed",
+        "No " + f.name + " for " + f.country + " citizens",
+        "This form is for foreign arrivals. Citizens of " + f.country + " do not file it.",
+        guideBtn(f));
       return;
     }
     if (r.state === "no-window") {
-      out.innerHTML = '<div class="ck-card">' + head +
-        '<p class="ck-window">No fixed filing window — file before you travel.</p>' +
-        "<p>Rule: " + f.window_text + ". You land <strong>" + r.arrivalText +
-        "</strong>; filing once your flights are confirmed is the safe move. Official cost: <strong>" +
-        f.cost + "</strong>.</p>" + guide + "</div>";
+      out.innerHTML = verdict("none", "neutral", "No fixed window",
+        sentence(f.window_text).replace(/^No fixed window\s*[—-]\s*/i, "").replace(/^./, function (c) { return c.toUpperCase(); }),
+        "File once your flights are confirmed. Official cost: " + sentence(f.cost) + "." + citizenFiles,
+        officialBtn(f) + guideBtn(f));
       return;
     }
-    var status;
     if (r.state === "past") {
-      status = '<span class="ck-status-wait">That landing date has passed.</span> Pick your next arrival to see its window.';
-    } else if (r.state === "too-early") {
-      status = '<span class="ck-status-wait">Too early to file.</span> Your window opens on <strong>' + r.openText +
-        "</strong> — " + r.daysToOpen + (r.daysToOpen === 1 ? " day" : " days") +
-        " from today. Download the calendar reminder below for that morning.";
-    } else {
-      status = '<span class="ck-status-open">Your window is open now.</span> File on the official site before you land on <strong>' +
-        r.arrivalText + "</strong>.";
+      out.innerHTML = verdict("past", "neutral", "Past",
+        "Landed " + r.arrivalText,
+        "Check the official site for your next step." + citizenFiles,
+        officialBtn(f));
+      return;
     }
-    out.innerHTML = '<div class="ck-card">' + head +
-      '<p class="ck-window">Your filing window: ' + r.openText + " → " + r.arrivalText + "</p>" +
-      "<p>" + status + "</p>" +
-      "<p>Rule: " + f.window_text + ". Official cost: <strong>" + f.cost + "</strong>. Not a visa.</p>" +
-      guide + "</div>";
+    if (r.state === "too-early") {
+      out.innerHTML = verdict("early", "early", "Too early",
+        "Opens " + r.openText,
+        "File by " + r.arrivalText + ". Window: " + r.openText + " → " + r.arrivalText +
+          ". Rule: " + sentence(f.window_text) + ". Official cost: " + sentence(f.cost) + "." + citizenFiles,
+        officialBtn(f) + guideBtn(f));
+      return;
+    }
+    out.innerHTML = verdict("open", "official", "Open now",
+      "File by " + r.arrivalText,
+      "Window opened " + r.openText + ". Rule: " + sentence(f.window_text) +
+        ". Official cost: " + sentence(f.cost) + "." + citizenFiles,
+      officialBtn(f) + guideBtn(f));
   }
   sel.addEventListener("change", render);
   dateIn.addEventListener("change", render);

@@ -135,6 +135,7 @@
     var html = matches.slice(0, MAX_HITS).map(function (f, i) {
       return '<a class="search-hit" role="option" aria-selected="false" id="search-hit-' + i +
         '" href="/forms/' + esc(f.slug) + '/">' +
+        (f.flag ? '<span class="search-hit-flag" aria-hidden="true">' + esc(f.flag) + "</span> " : "") +
         '<span class="search-hit-country">' + esc(f.country) + "</span> " +
         '<span class="search-hit-name">' + esc(f.name) + "</span> " +
         '<span class="chip search-hit-chip">' + esc(chipText(f)) + "</span></a>";

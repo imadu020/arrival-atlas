@@ -8,17 +8,19 @@
    with the cache as the offline fallback; static assets are cache-first
    and runtime-cached on first successful fetch (so a form guide visited
    once is also readable offline). Bump VERSION to invalidate. */
-var VERSION = "arrival-atlas-v4-trip20dec";
+var VERSION = "arrival-atlas-v5-figma23dec";
 var SHELL = [
   "/",
   "/pack/",
-  "/assets/css/style.css?v=trip20dec",
+  "/assets/css/style.css?v=figma23dec",
   "/assets/js/checker.js",
   "/assets/js/mytrips.js",
   "/assets/js/trippack.js",
   "/assets/js/ads.js",
   "/assets/js/tools.js",
   "/assets/js/when.js",
+  "/assets/js/menu.js",
+  "/assets/js/search.js",
   "/site.webmanifest",
   "/favicon.svg",
   "/favicon-32.png",
