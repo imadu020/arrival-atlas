@@ -432,3 +432,27 @@ textarea.field{height:auto;min-height:120px;padding-block:12px}
 .sticky-official{bottom:12px;scroll-margin-bottom:96px}
 .sticky-spacer{height:88px}
 .section{scroll-margin-top:92px}
+
+/* ---------- feature pass 23 Dec: card types + tighten ---------- */
+.country-sub{display:block}
+.country-type{font-weight:700;color:var(--deep)}
+.type-a{font-size:17px}
+@media(min-width:640px){.type-a{font-size:19px}}
+.type-card{gap:10px;padding:18px}
+@media(min-width:640px){.type-card{padding:24px}}
+.type-grid{grid-template-columns:1fr}
+@media(min-width:640px){.type-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.type-grid{grid-template-columns:repeat(3,1fr)}}
+.need-box{gap:8px;padding:16px 20px}
+@media(min-width:640px){.need-box{padding:20px 24px}}
+.need-box p{font-size:16px;color:var(--ink)}
+.need-box .muted{font-size:14px}
+.guide-checker{padding:16px}
+@media(min-width:640px){.guide-checker{padding:20px 24px}}
+.guide-checker .checker-form{gap:10px}
+.guide-checker .fp-ics-preview{margin-top:10px}
+.guide-checker .verdict-actions{padding-top:2px}
+.checker-form-2{grid-template-columns:1fr}
+@media(min-width:640px){.checker-form-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}}
+.page-h1{overflow-wrap:anywhere}
+@media(min-width:1024px){.fam-form{grid-template-columns:minmax(0,1.4fr) 130px 170px auto}}

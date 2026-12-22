@@ -24,8 +24,8 @@ window.ADS_CONFIG = {
      with its script.
    - The "Advertisement" label is in the HTML from the start, dashed
      Figma-style border, reserved height per format.
-   - A slot with nothing arrived collapses at ~6s; if an iframe/container
-     child arrived, it gets until 20s so slow fills are never deleted.
+   - A slot with no visible ad content collapses at 9s; a blank iframe
+     counts as empty. Exactly one Advertisement label per slot.
    - A slot hidden by CSS at this width (728px leaderboard on phones)
      is not loaded at all - no invisible impressions. */
 (function () {
@@ -34,16 +34,36 @@ window.ADS_CONFIG = {
   function run() {
     var queue = Array.prototype.slice.call(document.querySelectorAll(".ad-slot"));
     function filled(el) {
+      /* Visible content only: a blank iframe (no src, about:blank, or a
+         collapsed/tiny frame) is an empty slot, not a fill. */
       var ok = false;
       el.querySelectorAll("iframe").forEach(function (f) {
-        if (f.offsetHeight > 0) ok = true;
+        var src = (f.getAttribute("src") || "").trim();
+        if (src && src !== "about:blank" && f.offsetWidth >= 50 && f.offsetHeight >= 50) ok = true;
       });
       if (!ok) {
+        el.querySelectorAll("img, ins, video").forEach(function (m) {
+          if (m.offsetWidth >= 50 && m.offsetHeight >= 50) ok = true;
+        });
+      }
+      if (!ok) {
         el.querySelectorAll("[id^='container-']").forEach(function (c) {
-          if (c.childElementCount > 0 && c.offsetHeight > 0) ok = true;
+          if (c.childElementCount > 0 && c.offsetHeight >= 50) ok = true;
         });
       }
       return ok;
+    }
+    function oneLabel(el) {
+      /* Exactly one Advertisement label per slot, even if a stale cached
+         loader or the ad network added another. */
+      var labels = el.querySelectorAll(".ad-label");
+      for (var i = 1; i < labels.length; i++) labels[i].remove();
+      if (!labels.length) {
+        var label = document.createElement("div");
+        label.className = "ad-label";
+        label.textContent = "Advertisement";
+        el.insertBefore(label, el.firstChild);
+      }
     }
     function removeSlot(el) {
       var row = el.closest ? el.closest(".ad-row") : null;
@@ -57,19 +77,14 @@ window.ADS_CONFIG = {
       var t = setInterval(function () {
         tries++;
         if (filled(el)) {
+          oneLabel(el);
           el.classList.add("filled");
           clearInterval(t);
-        } else if (tries >= 12) {
-          /* ~6s: collapse only if nothing arrived at all. If an iframe or
-             container child exists, an ad may still be filling — give it
-             until 20s so slow fills are never deleted. */
-          var arrived = el.querySelector("iframe") ||
-            Array.prototype.some.call(el.querySelectorAll("[id^='container-']"),
-              function (c) { return c.childElementCount > 0; });
-          if (!arrived || tries >= 40) {
-            clearInterval(t);
-            removeSlot(el);
-          }
+        } else if (tries >= 18) {
+          /* 9s with no visible ad content (blank iframe counts empty):
+             collapse the slot so no empty dashed box is left behind. */
+          clearInterval(t);
+          removeSlot(el);
         }
       }, 500);
     }
@@ -82,12 +97,7 @@ window.ADS_CONFIG = {
         loadNext();
         return;
       }
-      if (!el.querySelector(".ad-label")) {
-        var label = document.createElement("div");
-        label.className = "ad-label";
-        label.textContent = "Advertisement";
-        el.appendChild(label);
-      }
+      oneLabel(el);
       var body = document.createElement("div");
       body.className = "ad-body";
       body.innerHTML = code;

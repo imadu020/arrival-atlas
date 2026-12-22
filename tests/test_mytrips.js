@@ -21,7 +21,7 @@ const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const m = html.match(/window\.FORMS=(\[.*?\]);<\/script>/s);
 assert(m, "window.FORMS data not found in built index.html — run python3 build.py first");
 const FORMS = JSON.parse(m[1]);
-assert.strictEqual(FORMS.length, 20, "expected 20 forms in site data");
+assert.strictEqual(FORMS.length, 22, "expected 22 forms in site data");
 const bySlug = (s) => FORMS.find((f) => f.slug === s);
 
 /* Load mytrips.js in a sandbox with a fake localStorage, no document. */

@@ -92,8 +92,15 @@
   if (want && root.FORMS.some(function (f) { return f.slug === want[1]; })) sel.value = want[1];
   else if (root.FORMS.some(function (f) { return f.slug === "thailand-tdac"; })) sel.value = "thailand-tdac";
   var today = new Date(); today.setHours(0, 0, 0, 0);
-  /* Default landing date: tomorrow (Figma), same as the homepage checker. */
-  dateIn.value = iso(addDays(today, 1));
+  /* Default landing date: tomorrow (Figma), unless ?date= says otherwise;
+     reset on pageshow so restored form state never resurrects an old date. */
+  function defaultDate() {
+    var param = null;
+    try { param = new URLSearchParams(window.location.search).get("date"); } catch (e) {}
+    dateIn.value = (param && parseDate(param)) ? param : iso(addDays(today, 1));
+  }
+  defaultDate();
+  window.addEventListener("pageshow", function () { defaultDate(); render(); });
 
   function current() {
     var f = null;

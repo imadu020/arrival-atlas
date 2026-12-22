@@ -198,8 +198,9 @@
           '<p class="cl-cost">Official cost: <strong>' + esc(r.f.cost) + '</strong> · <a href="/forms/' + esc(r.f.slug) + '/">Read guide</a></p></div></li>';
       }).join("");
       clOut.innerHTML = '<div class="cl-sheet"><div class="cl-head"><h2>Your arrival-form checklist</h2><button class="btn btn-primary no-print" id="cl-print" type="button">Print this checklist</button></div>' +
-        '<p class="muted">In the order the filing windows open. Generated ' + fmt(today) + ' by Arrival Atlas — windows checked 4 December 2026 against official sources; confirm on the official site before you travel.</p>' +
+        '<p class="muted">In the order the filing windows open. Generated ' + fmt(today) + ' by Arrival Atlas — windows checked against official sources; confirm on the official site before you travel.</p>' +
         '<ul class="cl-list">' + items + "</ul>" +
+        '<p class="muted">Also check, for each stop: passport validity, onward or return ticket, and proof of funds if asked. General reminder only — requirements differ by country and passport; confirm on the official site.</p>' +
         '<p class="muted">Every form above is filed on its official government site and is free — Aruba\'s US$20 sustainability fee, inside its official form, is the only official charge in this atlas.</p></div>';
       document.getElementById("cl-print").addEventListener("click", function () { window.print(); });
       clOut.scrollIntoView({ behavior: "smooth", block: "start" });

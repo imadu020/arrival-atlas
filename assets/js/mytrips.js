@@ -85,6 +85,10 @@
       body: "Our guide at /forms/" + f.slug + "/ lists who must file, what you need and the steps, from the same verified facts as this checklist."
     });
     items.push({
+      title: "Check passport validity, onward ticket and proof of funds",
+      body: "General reminder, not a rule for " + f.country + ": check your passport validity, onward or return ticket, and proof of funds if asked — requirements differ by country and passport. Confirm on the official site before you travel."
+    });
+    items.push({
       title: "Confirm on the official site before you travel",
       body: "Filing windows and rules change often — check the official site (" + f.official_label + ") again before you travel."
     });

@@ -57,8 +57,16 @@
   /* Preselect Thailand (Figma default), else the first form. */
   sel.value = window.FORMS.some(function (f) { return f.slug === "thailand-tdac"; })
     ? "thailand-tdac" : window.FORMS[0].slug;
-  /* Default landing date: tomorrow (Figma). */
-  dateIn.value = iso(addDays(today, 1));
+  /* Default landing date: tomorrow (Figma), unless ?date= says otherwise.
+     Reset on pageshow too: Chrome form-state/bfcache restore and saved
+     trips must never resurrect an old date (06 Jan 2027 defect). */
+  function defaultDate() {
+    var param = null;
+    try { param = new URLSearchParams(window.location.search).get("date"); } catch (e) {}
+    dateIn.value = (param && parseDate(param)) ? param : iso(addDays(today, 1));
+  }
+  defaultDate();
+  window.addEventListener("pageshow", defaultDate);
   if (!out.hasAttribute("tabindex")) out.setAttribute("tabindex", "-1");
 
   function current() {
@@ -122,7 +130,8 @@
     var list = matches(search.value);
     sugg.hidden = false;
     if (!list.length) {
-      sugg.innerHTML = '<p class="ck-suggestion-empty">No matching country or form.</p>';
+      sugg.innerHTML = '<p class="ck-suggestion-empty">' + esc(search.value.trim()) +
+        ' is not in our checked list. That does not prove no form is needed — check the official immigration site for that country before you travel. <a href="/which-countries-require-arrival-card/">See checked countries</a></p>';
       return;
     }
     sugg.innerHTML = list.map(function (f) {

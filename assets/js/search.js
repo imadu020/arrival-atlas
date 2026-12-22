@@ -35,7 +35,9 @@
     "dominican-republic-eticket": ["Dominican Republic e-Ticket", "Dominican Republic eTicket"],
     "aruba-ed-card": ["TRIP Aruba", "Aruba ED Card", "Aruba Online Embarkation & Disembarkation Card"],
     "curacao-di-card": ["Curaçao Digital Immigration Card", "Curacao Digital Immigration Card"],
-    "barbados-travel-form": ["Barbados Online Immigration & Customs Form", "Barbados Immigration and Customs Form", "Barbados Travel Form"]
+    "barbados-travel-form": ["Barbados Online Immigration & Customs Form", "Barbados Immigration and Customs Form", "Barbados Travel Form"],
+    "jamaica-c5": ["Jamaica Online Immigration/Customs C5 Form", "Jamaica C5", "C5 Form", "Electronic C5"],
+    "papua-new-guinea-pngdac": ["Papua New Guinea Digital Arrival Card (PNGDAC)", "PNGDAC", "PNG Digital Arrival Card"]
   };
 
   /* Lowercase + strip accents, so "curacao" matches "Curaçao". */
@@ -128,7 +130,7 @@
     if (!matches.length) {
       box.innerHTML = normalize(q).indexOf("brazil") !== -1
         ? '<p class="search-empty">Brazil has no official digital arrival card portal that we found (checked 20 December 2026) — do not pay a site selling a Brazil arrival card. <a href="/official-links/">See official sites by country</a></p>'
-        : '<p class="search-empty">No arrival form matches that — <a href="/forms/">see all 20 forms</a></p>';
+        : '<p class="search-empty">' + esc(q.trim()) + ' is not in our checked list. That does not prove no form is needed — check the official immigration site for that country before you travel. <a href="/which-countries-require-arrival-card/">See checked countries</a> · <a href="/forms/">All ' + root.FORMS.length + ' forms</a></p>';
       input.setAttribute("aria-expanded", "true");
       return;
     }

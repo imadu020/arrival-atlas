@@ -4,23 +4,23 @@
    after ONE online visit a traveller can open their saved trip pack and
    checklist with no connection — the trips themselves live in localStorage
    on the same origin and are read locally by the pack page.
-   Strategy: navigations are network-first (facts stay fresh when online)
-   with the cache as the offline fallback; static assets are cache-first
-   and runtime-cached on first successful fetch (so a form guide visited
-   once is also readable offline). Bump VERSION to invalidate. */
-var VERSION = "arrival-atlas-v6-figma23dec-fix1";
+   Strategy: navigations and JS/CSS are network-first (a deploy shows on
+   the next load; cache is only the offline fallback, matched exactly so
+   ?v= cache-busting works). Images are cache-first. install calls
+   skipWaiting and activate calls clients.claim. Bump VERSION per deploy. */
+var VERSION = "arrival-atlas-v7-figma23dec-feat1";
 var SHELL = [
   "/",
   "/pack/",
-  "/assets/css/style.css?v=figma23dec-fix1",
-  "/assets/js/checker.js",
-  "/assets/js/mytrips.js",
-  "/assets/js/trippack.js",
-  "/assets/js/ads.js",
-  "/assets/js/tools.js",
-  "/assets/js/when.js",
-  "/assets/js/menu.js",
-  "/assets/js/search.js",
+  "/assets/css/style.css?v=figma23dec-feat1",
+  "/assets/js/checker.js?v=figma23dec-feat1",
+  "/assets/js/mytrips.js?v=figma23dec-feat1",
+  "/assets/js/trippack.js?v=figma23dec-feat1",
+  "/assets/js/ads.js?v=figma23dec-feat1",
+  "/assets/js/tools.js?v=figma23dec-feat1",
+  "/assets/js/when.js?v=figma23dec-feat1",
+  "/assets/js/menu.js?v=figma23dec-feat1",
+  "/assets/js/search.js?v=figma23dec-feat1",
   "/site.webmanifest",
   "/favicon.svg",
   "/favicon-32.png",
@@ -51,22 +51,34 @@ self.addEventListener("fetch", function (ev) {
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // ads/fonts/analytics: untouched
-  if (req.mode === "navigate") {
+  var isCode = /\.(?:js|css)$/.test(url.pathname);
+  if (req.mode === "navigate" || isCode) {
+    /* Network-first for HTML and code: a deploy is visible on the next
+       load, never masked by a stale cache (old-home defect). Cache is
+       only the offline fallback, matched exactly (query included). */
     ev.respondWith(
       fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(VERSION).then(function (cache) { cache.put(req, copy); });
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(VERSION).then(function (cache) { cache.put(req, copy); });
+        }
         return res;
       }).catch(function () {
-        return caches.match(req, { ignoreSearch: true }).then(function (hit) {
-          return hit || caches.match("/pack/") || caches.match("/");
+        return caches.match(req).then(function (hit) {
+          if (hit) return hit;
+          if (req.mode === "navigate") {
+            return caches.match(req, { ignoreSearch: true }).then(function (h2) {
+              return h2 || caches.match("/pack/") || caches.match("/");
+            });
+          }
+          return caches.match(url.pathname);
         });
       })
     );
     return;
   }
   ev.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(function (hit) {
+    caches.match(req).then(function (hit) {
       if (hit) return hit;
       return fetch(req).then(function (res) {
         if (res && res.ok) {

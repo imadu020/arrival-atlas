@@ -137,7 +137,9 @@
   /* ---------- offline trip wallet: register the service worker ---------- */
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/sw.js").catch(function () { /* offline is a bonus, never an error */ });
+      navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" })
+        .then(function (reg) { if (reg && reg.update) reg.update(); })
+        .catch(function () { /* offline is a bonus, never an error */ });
     });
   }
 
@@ -153,11 +155,17 @@
     var msg = box.querySelector(".fp-ics-msg");
     var preview = box.querySelector(".fp-ics-preview");
     if (!f || !dateIn || !btn) return;
-    var today = new Date(); today.setHours(0, 0, 0, 0);
-    var def = new Date(today.getTime()); def.setDate(def.getDate() + 1);
-    var param = null;
-    try { param = new URLSearchParams(window.location.search).get("date"); } catch (e) {}
-    if (T) dateIn.value = (param && T.parseDate(param)) ? param : T.iso(def);
+    /* Tomorrow always, unless ?date= — never a saved trip, localStorage,
+       or Chrome-restored form value (06 Jan 2027 defect). Reset again on
+       pageshow for bfcache/form-state restores. */
+    function defaultDate() {
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var def = new Date(today.getTime()); def.setDate(def.getDate() + 1);
+      var param = null;
+      try { param = new URLSearchParams(window.location.search).get("date"); } catch (e) {}
+      if (T) dateIn.value = (param && T.parseDate(param)) ? param : T.iso(def);
+    }
+    defaultDate();
     /* Live preview (11 Dec): the exact window the .ics will carry, shown
        before download — same ArrivalTrips.windowOpenFor maths, so the
        preview and the downloaded calendar can never disagree. */
@@ -174,6 +182,7 @@
     }
     dateIn.addEventListener("change", showPreview);
     dateIn.addEventListener("input", showPreview);
+    window.addEventListener("pageshow", function () { defaultDate(); showPreview(); });
     showPreview();
     btn.addEventListener("click", function () {
       if (!T || !T.parseDate(dateIn.value)) {
