@@ -1500,6 +1500,17 @@ FORGOT_TIER = {
 }
 FORGOT_DEFAULT = ("none-stated", "Our verified guide records no paper or kiosk fallback for this form — treat filing inside the window, before check-in, as required. Airlines may ask for the confirmation at check-in.")
 
+# Countries covered on this page before their full guide exists (22 Dec 2026: Jamaica,
+# added ahead of the first Quora answer linking here — facts from the prepared answer:
+# official enterjamaica.gov.jm, free, 30-day window, paper replaced Sep 2023).
+FORGOT_EXTRA = [
+ dict(slug="jamaica-c5", country="Jamaica", name="C5 — online immigration + customs declaration",
+      window="Up to 30 days before arrival", status="Required — paper card replaced September 2023",
+      official="https://enterjamaica.gov.jm", official_label="enterjamaica.gov.jm",
+      tier="none-stated",
+      fallback="File free only at enterjamaica.gov.jm, up to 30 days before arrival. If you forgot, file immediately before check-in and save the confirmation on your phone; a site charging you to file it is not the government."),
+]
+
 FORGOT_FAQ = [
  ("What happens if I don't fill in the arrival card?",
   "It depends on the country. Where paper or airport kiosks remain (South Korea, Japan, China, New Zealand, Thailand, Cambodia, Barbados) you complete it on arrival and lose time. Where paper was abolished with no stated fallback (India, Cuba and others) you may be stopped at check-in or held at immigration until it is filed. There is no advantage in skipping it — the official forms are free and take minutes inside the window."),
@@ -1517,13 +1528,21 @@ def page_forgot():
     title = "Forgot Your Arrival Card? What Happens + Fix by Country"
     desc = "Forgot the TDAC, MDAC or SG Arrival Card? What happens, paper and kiosk fallbacks by country, and the transit rule — free official links."
     options = "".join(f'<option value="{f["slug"]}">{f["country"]} — {f["name"]}</option>' for f in FORMS)
+    options += "".join(f'<option value="{f["slug"]}">{f["country"]} — {f["name"]}</option>' for f in FORGOT_EXTRA)
     data = {f["slug"]: {"country": f["country"], "name": f["name"], "window": f["window_text"],
             "status": f["status"], "official": f["official"], "official_label": f["official_label"],
-            "tier": FORGOT_TIER.get(f["slug"], FORGOT_DEFAULT)[0],
+            "tier": FORGOT_TIER.get(f["slug"], FORGOT_DEFAULT)[0], "guide": True,
             "fallback": FORGOT_TIER.get(f["slug"], FORGOT_DEFAULT)[1]} for f in FORMS}
+    for f in FORGOT_EXTRA:
+        data[f["slug"]] = {"country": f["country"], "name": f["name"], "window": f["window"],
+            "status": f["status"], "official": f["official"], "official_label": f["official_label"],
+            "tier": f["tier"], "guide": False, "fallback": f["fallback"]}
     rows = "".join(
         f'<tr><th><a href="/forms/{f["slug"]}/">{f["country"]}</a></th><td>{f["name"]}</td>'
         f'<td>{f["status"]}</td><td>{FORGOT_TIER.get(f["slug"], FORGOT_DEFAULT)[1]}</td></tr>' for f in FORMS)
+    rows += "".join(
+        f'<tr><th>{f["country"]}</th><td>{f["name"]}</td>'
+        f'<td>{f["status"]}</td><td>{f["fallback"]}</td></tr>' for f in FORGOT_EXTRA)
     body = f"""{header("")}
 <main id="main" tabindex="-1">
 <section class="wrap page-head">
@@ -1560,7 +1579,7 @@ def page_forgot():
     else if(s.value==='mistake')v='Check the official site for an update option first (Thailand TDAC allows updating most fields). Where a field cannot be changed, submit a fresh correct form so the latest valid submission is used, and tell the officer on arrival.';
     else if(s.value==='before')v='File now on the official site — window: '+d.window+'. Most windows include arrival day, so same-day filing normally still counts. Save the confirmation before check-in; airlines may ask for it. '+d.fallback;
     else v=d.fallback+' Go to the official site or the airport help/kiosk point before immigration, and expect delay.';
-    r.innerHTML='<p><strong>'+d.country+' — '+d.name+'.</strong> '+v+'</p><p>Official site (free): <a href="'+d.official+'" target="_blank" rel="noopener">'+d.official_label+'</a> · <a href="/forms/'+c.value+'/">Full '+d.country+' guide</a> · <a href="/tools/when-to-file/?form='+c.value+'">Your exact filing dates</a></p>';
+    r.innerHTML='<p><strong>'+d.country+' — '+d.name+'.</strong> '+v+'</p><p>Official site (free): <a href="'+d.official+'" target="_blank" rel="noopener">'+d.official_label+'</a>'+(d.guide?' · <a href="/forms/'+c.value+'/">Full '+d.country+' guide</a> · <a href="/tools/when-to-file/?form='+c.value+'">Your exact filing dates</a>':'')+'</p>';
     try{{localStorage.setItem('aa-forgot',JSON.stringify({{c:c.value,s:s.value}}));}}catch(e){{}}}}
   c.addEventListener('change',verdict);s.addEventListener('change',verdict);verdict();
   document.getElementById('fg-copy').addEventListener('click',function(){{if(navigator.clipboard)navigator.clipboard.writeText(r.textContent.trim());this.textContent='Copied';}});}})();
