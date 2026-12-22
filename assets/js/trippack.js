@@ -154,8 +154,10 @@
     var preview = box.querySelector(".fp-ics-preview");
     if (!f || !dateIn || !btn) return;
     var today = new Date(); today.setHours(0, 0, 0, 0);
-    var def = new Date(today.getTime()); def.setDate(def.getDate() + 14);
-    if (T) dateIn.value = T.iso(def);
+    var def = new Date(today.getTime()); def.setDate(def.getDate() + 1);
+    var param = null;
+    try { param = new URLSearchParams(window.location.search).get("date"); } catch (e) {}
+    if (T) dateIn.value = (param && T.parseDate(param)) ? param : T.iso(def);
     /* Live preview (11 Dec): the exact window the .ics will carry, shown
        before download — same ArrivalTrips.windowOpenFor maths, so the
        preview and the downloaded calendar can never disagree. */

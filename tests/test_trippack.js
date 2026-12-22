@@ -121,7 +121,7 @@ ok("trip pack refuses unknown trips", () => {
 /* ---------- 3. Offline wallet: SW cache list + pack page wiring ---------- */
 ok("service worker precaches the pack route and every asset the pack needs", () => {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  for (const need of ["/pack/", "/", "/assets/css/style.css?v=figma23dec", "/assets/js/mytrips.js",
+  for (const need of ["/pack/", "/", "/assets/css/style.css?v=figma23dec-fix1", "/assets/js/mytrips.js",
                       "/assets/js/trippack.js", "/assets/js/checker.js", "/site.webmanifest"]) {
     assert(sw.includes('"' + need + '"'), "SW SHELL must include " + need);
   }

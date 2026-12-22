@@ -92,8 +92,9 @@
     if (citLabel) citLabel.textContent = "I am a citizen of " + f.country;
     syncChips();
   }
-  function hideVerdict() { out.innerHTML = ""; }
-  function closeSuggestions() { if (sugg) sugg.innerHTML = ""; }
+  var saveRow = document.getElementById("ck-save-row");
+  function hideVerdict() { out.innerHTML = ""; if (saveRow) saveRow.hidden = true; }
+  function closeSuggestions() { if (sugg) { sugg.innerHTML = ""; sugg.hidden = true; } }
 
   function choose(f) {
     if (!f) return;
@@ -119,6 +120,7 @@
   function renderSuggestions() {
     if (!sugg || !search) return;
     var list = matches(search.value);
+    sugg.hidden = false;
     if (!list.length) {
       sugg.innerHTML = '<p class="ck-suggestion-empty">No matching country or form.</p>';
       return;
@@ -270,6 +272,7 @@
       e.preventDefault();
       closeSuggestions();
       render();
+      if (saveRow) saveRow.hidden = false;
       out.focus({ preventScroll: true });
     });
   }

@@ -4,7 +4,7 @@
    native = Native banner near result/tool, before FAQ.
    results = 300x250 at the results screen.
    page-bottom = 300x250 at page end.
-   One Native per page, every slot labelled on fill, no popunder,
+   One Native per page, every slot labelled from the start, no popunder,
    no social bar, no sticky. Empty slots render nothing. */
 window.ADS_CONFIG = {
   slots: {
@@ -22,10 +22,10 @@ window.ADS_CONFIG = {
      overwrite the others before their scripts ran, so at most one
      banner format could show. Sequential loading keeps each config
      with its script.
-   - The "Advertisement" label appears only when an ad actually fills
-     (.filled class; CSS hides the label until then).
-   - A slot whose ad never fills removes itself after 20s (the old
-     loader left labelled empty boxes, or deleted slow ads at 4.5s).
+   - The "Advertisement" label is in the HTML from the start, dashed
+     Figma-style border, reserved height per format.
+   - A slot with nothing arrived collapses at ~6s; if an iframe/container
+     child arrived, it gets until 20s so slow fills are never deleted.
    - A slot hidden by CSS at this width (728px leaderboard on phones)
      is not loaded at all - no invisible impressions. */
 (function () {
@@ -45,6 +45,13 @@ window.ADS_CONFIG = {
       }
       return ok;
     }
+    function removeSlot(el) {
+      var row = el.closest ? el.closest(".ad-row") : null;
+      var end = el.closest ? el.closest(".ad-end") : null;
+      el.remove();
+      if (row) row.remove();
+      if (end && !end.querySelector(".ad-slot")) end.remove();
+    }
     function watch(el) {
       var tries = 0;
       var t = setInterval(function () {
@@ -52,9 +59,17 @@ window.ADS_CONFIG = {
         if (filled(el)) {
           el.classList.add("filled");
           clearInterval(t);
-        } else if (tries >= 40) { /* 20s */
-          clearInterval(t);
-          el.remove();
+        } else if (tries >= 12) {
+          /* ~6s: collapse only if nothing arrived at all. If an iframe or
+             container child exists, an ad may still be filling — give it
+             until 20s so slow fills are never deleted. */
+          var arrived = el.querySelector("iframe") ||
+            Array.prototype.some.call(el.querySelectorAll("[id^='container-']"),
+              function (c) { return c.childElementCount > 0; });
+          if (!arrived || tries >= 40) {
+            clearInterval(t);
+            removeSlot(el);
+          }
         }
       }, 500);
     }
@@ -63,17 +78,19 @@ window.ADS_CONFIG = {
       if (!el) return;
       var code = cfg.slots[el.getAttribute("data-slot")];
       if (!code || getComputedStyle(el).display === "none") {
-        if (!code) el.remove();
+        if (!code) removeSlot(el);
         loadNext();
         return;
       }
-      var label = document.createElement("div");
-      label.className = "ad-label";
-      label.textContent = "Advertisement";
+      if (!el.querySelector(".ad-label")) {
+        var label = document.createElement("div");
+        label.className = "ad-label";
+        label.textContent = "Advertisement";
+        el.appendChild(label);
+      }
       var body = document.createElement("div");
       body.className = "ad-body";
       body.innerHTML = code;
-      el.appendChild(label);
       el.appendChild(body);
       watch(el);
       // Re-run scripts in order; wait for each external script to execute

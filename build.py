@@ -671,17 +671,17 @@ FIGMA_QUESTIONS = [
     ("Is every arrival card free?", "19 of the 20 cards here are free. Aruba is a US$20 exception."),
 ]
 REQ_LABEL = {"required": "Required", "optional": "Optional — faster", "pilot": "Pilot — rolling out"}
-ASSET_V = "figma23dec"
+ASSET_V = "figma23dec-fix1"
 
 def head(title, desc, path, extra="", robots="index, follow", canonical=True):
     canonical_tag = f'<link rel="canonical" href="{BASE}{path}">' if canonical else ""
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>document.documentElement.classList.add('js');</script>
-<script src="/assets/js/motion.js" defer></script>
+<script src="/assets/js/motion.js?v={ASSET_V}" defer></script>
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <meta name="robots" content="{robots}">
@@ -765,7 +765,7 @@ def footer(ads=True, show=True):
     return f"""<footer class="site-footer">
   <div class="shell foot-in">
     <div class="foot-brand">{brand()}<p class="foot-note">Free checker. No account. No passport data.</p></div>
-    <nav aria-label="Footer" class="foot-nav">{links}<a href="https://araplhn.org/4/a8f63fe529d7d2ade74c86ec7f2a3442" target="_blank" rel="sponsored noopener">Sponsored</a></nav>
+    <nav aria-label="Footer" class="foot-nav">{links}</nav>
   </div>
 </footer>
 <script src="/assets/js/menu.js?v={ASSET_V}" defer></script>
@@ -777,17 +777,17 @@ def footer(ads=True, show=True):
 # Ads: real Adsterra slots in Figma placeholder positions. Codes untouched
 # in assets/js/ads.js; loader labels on fill, reserved height in CSS.
 def ad_native():
-    return '<aside class="ad-slot" data-slot="native" aria-label="Advertisement"></aside>\n'
+    return '<aside class="ad-slot" data-slot="native" aria-label="Advertisement"><span class="ad-label">Advertisement</span></aside>\n'
 def ad_300(slot="results"):
-    return f'<aside class="ad-slot" data-slot="{slot}" aria-label="Advertisement"></aside>\n'
+    return f'<aside class="ad-slot" data-slot="{slot}" aria-label="Advertisement"><span class="ad-label">Advertisement</span></aside>\n'
 def ad_728():
-    return '<aside class="ad-slot" data-slot="page-top" aria-label="Advertisement"></aside>\n'
+    return '<aside class="ad-slot" data-slot="page-top" aria-label="Advertisement"><span class="ad-label">Advertisement</span></aside>\n'
 def ad_end():
     return '<div class="ad-end">' + ad_728() + ad_300("page-bottom") + '</div>\n'
 
 def faq_rows(items):
     rows = "".join(
-        f'<details class="faq-item"><summary>{esc(q)}<span class="faq-chev">{icon("chevron", 18)}</span></summary><p>{a}</p></details>'
+        f'<details class="faq-item"><summary><span class="faq-q">{esc(q)}</span><span class="faq-chev">{icon("chevron", 18)}</span></summary><p>{a}</p></details>'
         for q, a in items)
     return f'<div class="card faq-card">{rows}</div>'
 
@@ -933,15 +933,13 @@ def checker_html(compact=True):
     <div id="ck-suggestions" class="suggestions" hidden></div>
     <select id="ck-form" class="visually-hidden" aria-hidden="true" tabindex="-1"></select>
   </div>
-  <label class="field-label">Landing date<input id="ck-date" type="date" required class="field"></label>
+  <label class="field-label">Landing date<input id="ck-date" type="date" lang="en-GB" required class="field"></label>
   <button class="btn btn-primary check-btn" type="submit">Check dates {icon("arrow", 19)}</button>
 </form>
 <div class="chips" id="ck-chips">{chips}</div>
-<div class="citizen-row">
-  <label class="ck-check"><input type="checkbox" id="ck-citizen"> <span id="ck-citizen-label">I am a citizen of Thailand</span></label>
-  <span class="save-row"><button type="button" class="btn btn-secondary" id="ck-save">Save trip</button><span id="ck-save-msg" class="muted" aria-live="polite"></span></span>
-</div>
+<label class="citizen-line"><input type="checkbox" id="ck-citizen"> <span id="ck-citizen-label">I am a citizen of Thailand</span></label>
 <div id="ck-result" tabindex="-1" aria-live="polite"></div>
+<div class="save-row" id="ck-save-row" hidden><button type="button" class="btn btn-secondary" id="ck-save">Save trip</button><span id="ck-save-msg" class="muted" aria-live="polite"></span></div>
 </div>"""
 
 def atlas_art():
@@ -988,7 +986,6 @@ def page_home():
         f'<li><span class="step-num">{i + 1}</span>{s}'
         + ('<span class="step-arrow" aria-hidden="true">→</span>' if i != 2 else "") + "</li>"
         for i, s in enumerate(["Pick country", "Pick landing date", "Get exact date"]))
-    seo_faq = [HOME_FAQ[0], HOME_FAQ[2], HOME_FAQ[4]]
     body = f"""{header("/")}
 <main id="main" tabindex="-1">
 <section class="hero">
@@ -1012,13 +1009,12 @@ def page_home():
 {ad_300("results")}
 {section("Travel tools", tool_cards())}
 {section("Frequently asked questions", faq_rows(FIGMA_QUESTIONS[:3]))}
+{ad_end()}
 <section class="section" id="my-trips" hidden>
   <h2 class="section-title">My trips</h2>
   <p class="muted" id="mt-empty">No saved trips yet.</p>
   <div id="mt-list" class="timeline-list"></div>
 </section>
-{section("More answers", faq_rows(seo_faq))}
-{ad_end()}
 </div>
 </main>
 {footer()}
@@ -1026,10 +1022,10 @@ def page_home():
     extra = (faq_schema(HOME_FAQ) + web_schema(title, desc, "/")
              + itemlist_schema("Digital arrival cards", [(f["country"] + " — " + f["name"], "/forms/" + f["slug"] + "/") for f in FORMS])
              + forms_data_js()
-             + '<script src="/assets/js/search.js" defer></script>\n'
-             + '<script src="/assets/js/checker.js" defer></script>\n'
-             + '<script src="/assets/js/mytrips.js" defer></script>\n'
-             + '<script src="/assets/js/trippack.js" defer></script>\n')
+             + '<script src="/assets/js/search.js?v={ASSET_V}" defer></script>\n'
+             + '<script src="/assets/js/checker.js?v={ASSET_V}" defer></script>\n'
+             + '<script src="/assets/js/mytrips.js?v={ASSET_V}" defer></script>\n'
+             + '<script src="/assets/js/trippack.js?v={ASSET_V}" defer></script>\n')
     return head(title, desc, "/", extra) + body
 
 def search_block(placeholder="Search country or form"):
@@ -1072,7 +1068,7 @@ apply();}});}});}})();
     body = header("/forms/") + panel("All forms", "Form directory", "Search 20 verified arrival forms.", inner) + footer()
     extra = (itemlist_schema("Digital arrival cards by country", [(f["country"] + " — " + f["name"], "/forms/" + f["slug"] + "/") for f in FORMS])
              + web_schema(title, desc, "/forms/") + crumbs_schema([("Home", "/"), ("All Forms", "/forms/")])
-             + forms_data_js() + '<script src="/assets/js/search.js" defer></script>\n')
+             + forms_data_js() + '<script src="/assets/js/search.js?v={ASSET_V}" defer></script>\n')
     return head(title, desc, "/forms/", extra) + body
 
 def directory_table(forms, native_after=9):
@@ -1162,7 +1158,7 @@ document.querySelectorAll('#official-grid .official-box').forEach(function(b){{b
         "Official links", "Form directory", "Use the government domain shown for each form.", inner) + footer()
     extra = (web_schema(title, desc, "/official-links/")
              + crumbs_schema([("Home", "/"), ("Official links", "/official-links/")])
-             + forms_data_js() + '<script src="/assets/js/search.js" defer></script>\n')
+             + forms_data_js() + '<script src="/assets/js/search.js?v={ASSET_V}" defer></script>\n')
     return head(title, desc, "/official-links/", extra) + body
 
 def quick_answer(f):
@@ -1198,19 +1194,15 @@ def weekday_table(f):
 def ics_block(f):
     if f.get("open_days", f["window_days"]) is None:
         return f"""<div class="card checker-card">
-<div class="checker-head"><h2 class="checker-title">Check your exact dates</h2>
-<span class="free-note">{icon("shield", 17)} Free · No account</span></div>
 <p class="muted">No fixed filing window. {esc(f["window_text"])}. File once your flights are confirmed.</p>
 <div class="verdict-actions">{official_button(f)}
 <button type="button" class="btn btn-secondary fp-copy">Copy reminder</button></div>
 <p class="muted fp-copy-msg" aria-live="polite"></p>
 </div>"""
     return f"""<div class="card checker-card fp-ics" data-form-slug="{f["slug"]}">
-<div class="checker-head"><h2 class="checker-title">Check your exact dates</h2>
-<span class="free-note">{icon("shield", 17)} Free · No account</span></div>
 <form class="checker-form" onsubmit="return false">
   <label class="field-label">Form<input class="field" type="text" readonly value="{esc(f["country"])} · {esc(f["name"])}"></label>
-  <label class="field-label">Landing date<input type="date" class="field fp-ics-date" required></label>
+  <label class="field-label">Landing date<input type="date" lang="en-GB" class="field fp-ics-date" required></label>
   <button type="button" class="btn btn-primary check-btn fp-ics-btn">{icon("calendar", 18)} Add calendar reminder</button>
 </form>
 <p class="fp-ics-preview verdict-text" aria-live="polite"></p>
@@ -1242,7 +1234,10 @@ def page_form(f):
     steps = "".join(
         f'<li class="step-row"><span class="step-badge">{i + 1}</span><span>{esc(x)}</span></li>'
         for i, x in enumerate(f["steps"]))
-    watch = [(f"Watch out {i + 1}", esc(x)) for i, x in enumerate(f["notes"])]
+    def watch_title(x):
+        t = x.split(". ")[0].split(" — ")[0].split(": ")[0].strip().rstrip(".")
+        return t if len(t) <= 72 else t[:69].rsplit(" ", 1)[0] + "…"
+    watch = [(watch_title(x), esc(x)) for x in f["notes"]]
     related = [o for o in FORMS if o["region"] == f["region"] and o["slug"] != f["slug"]][:3]
     if len(related) < 3:
         related += [o for o in FORMS if o["slug"] != f["slug"] and o not in related][:3 - len(related)]
@@ -1273,6 +1268,7 @@ def page_form(f):
 {section("Related forms", country_cards(related) + f'<div class="related-row"><a href="/official-links/" class="btn btn-secondary">Official Links</a><a href="/tools/scam-checker/" class="btn btn-secondary">Scam Checker</a></div>')}
 {ad_end()}
 <div class="sticky-official no-print"><strong class="sticky-label">{esc(f["name"])} · Official government portal</strong>{official_button(f)}</div>
+<div class="sticky-spacer" aria-hidden="true"></div>
 <script>
 (function(){{var b=document.querySelector('.fp-copy');if(!b)return;b.addEventListener('click',function(){{
 var p=document.querySelector('.verdict-text');var t='{esc(f["country"])} — {esc(f["name"])}: '+(p?p.textContent+' ':'')+'Rule: {esc(f["window_text"])}. Official site: {esc(f["official"])}';
@@ -1285,8 +1281,8 @@ if(navigator.clipboard)navigator.clipboard.writeText(t);var m=document.querySele
     extra = (howto_schema(f) + faq_schema(f["faq"]) + web_schema(title, desc, f'/forms/{f["slug"]}/')
              + crumbs_schema([("Home", "/"), ("All Forms", "/forms/"), (f["name"], f'/forms/{f["slug"]}/')]))
     if f.get("open_days", f["window_days"]) is not None:
-        extra += (forms_data_js() + '<script src="/assets/js/mytrips.js" defer></script>\n'
-                  + '<script src="/assets/js/trippack.js" defer></script>\n')
+        extra += (forms_data_js() + '<script src="/assets/js/mytrips.js?v={ASSET_V}" defer></script>\n'
+                  + '<script src="/assets/js/trippack.js?v={ASSET_V}" defer></script>\n')
     return head(title, desc, f'/forms/{f["slug"]}/', extra) + body
 TOOL_FAQ_SCAM = [
  ("How does the scam-site checker work?", "Paste the address of the site you are looking at. We compare its domain with the 20 official arrival-form addresses published on this site. An exact match (or a page on the official domain) passes. Anything else is flagged with the specific warning signs we found — form-name words in the domain, 'official' or 'apply' padding, or a non-government address. The check runs entirely in your browser; the address you paste is never sent anywhere."),
@@ -1434,7 +1430,7 @@ def page_scam_checker():
     extra = (webapp_schema("Arrival Form Scam Checker", desc, "/tools/scam-checker/")
              + faq_schema(TOOL_FAQ_SCAM) + web_schema(title, desc, "/tools/scam-checker/")
              + crumbs_schema([("Home", "/"), ("Tools", "/tools/"), ("Scam Checker", "/tools/scam-checker/")])
-             + forms_data_js() + '<script src="/assets/js/tools.js" defer></script>\n')
+             + forms_data_js() + '<script src="/assets/js/tools.js?v={ASSET_V}" defer></script>\n')
     return head(title, desc, "/tools/scam-checker/", extra) + body
 
 def page_checklist():
@@ -1456,7 +1452,7 @@ def page_checklist():
     extra = (webapp_schema("Arrival Form Checklist Builder", desc, "/tools/checklist/")
              + faq_schema(TOOL_FAQ_LIST) + web_schema(title, desc, "/tools/checklist/")
              + crumbs_schema([("Home", "/"), ("Tools", "/tools/"), ("Trip Checklist", "/tools/checklist/")])
-             + forms_data_js() + '<script src="/assets/js/tools.js" defer></script>\n')
+             + forms_data_js() + '<script src="/assets/js/tools.js?v={ASSET_V}" defer></script>\n')
     return head(title, desc, "/tools/checklist/", extra) + body
 
 def page_when_to_file():
@@ -1476,12 +1472,10 @@ def page_when_to_file():
 <span class="free-note">{icon("shield", 17)} Free · No account</span></div>
 <form class="checker-form" onsubmit="return false">
 <label class="field-label">Form<select id="wf-form" class="field"></select></label>
-<label class="field-label">Landing date<input type="date" id="wf-date" class="field"></label>
+<label class="field-label">Landing date<input type="date" lang="en-GB" id="wf-date" class="field"></label>
 <button class="btn btn-primary check-btn" type="button" id="wf-check">Check dates {icon("arrow", 19)}</button>
 </form>
-<div class="citizen-row">
-<label class="ck-check"><input type="checkbox" id="wf-citizen"> <span id="wf-citizen-label">I am a citizen of Thailand</span></label>
-</div>
+<label class="citizen-line"><input type="checkbox" id="wf-citizen"> <span id="wf-citizen-label">I am a citizen of Thailand</span></label>
 <div id="wf-result" aria-live="polite"></div>
 <div class="verdict-actions">
 <button type="button" class="btn btn-secondary" id="wf-ics">{icon("calendar", 18)} Add calendar reminder</button>
@@ -1502,9 +1496,9 @@ def page_when_to_file():
              + faq_schema(WHEN_FAQ) + web_schema(title, desc, "/tools/when-to-file/")
              + crumbs_schema([("Home", "/"), ("Tools", "/tools/"), ("When to File", "/tools/when-to-file/")])
              + forms_data_js()
-             + '<script src="/assets/js/mytrips.js" defer></script>\n'
-             + '<script src="/assets/js/trippack.js" defer></script>\n'
-             + '<script src="/assets/js/when.js" defer></script>\n')
+             + '<script src="/assets/js/mytrips.js?v={ASSET_V}" defer></script>\n'
+             + '<script src="/assets/js/trippack.js?v={ASSET_V}" defer></script>\n'
+             + '<script src="/assets/js/when.js?v={ASSET_V}" defer></script>\n')
     return head(title, desc, "/tools/when-to-file/", extra) + body
 
 def page_vs_visa():
@@ -1685,8 +1679,8 @@ def page_pack():
                                      "Your filing timeline, ready to print.", inner) + footer(ads=False, show=False)
     extra = (web_schema(title, desc, "/pack/") + crumbs_schema([("Home", "/"), ("Trip Pack", "/pack/")])
              + forms_data_js()
-             + '<script src="/assets/js/mytrips.js" defer></script>\n'
-             + '<script src="/assets/js/trippack.js" defer></script>\n')
+             + '<script src="/assets/js/mytrips.js?v={ASSET_V}" defer></script>\n'
+             + '<script src="/assets/js/trippack.js?v={ASSET_V}" defer></script>\n')
     return head(title, desc, "/pack/", extra, robots="noindex, follow") + body
 
 def page_faq():
@@ -1800,10 +1794,10 @@ def page_design_system():
 {section("Cards, ads & timeline", country_cards(FORMS[:3]) + tool_cards() + ad_native() + ad_end())}"""
     body = header("") + panel("Design system", "Arrival Atlas",
                               "Foundations and reusable components.", inner) + footer()
-    extra = (forms_data_js() + '<script src="/assets/js/search.js" defer></script>\n'
-             + '<script src="/assets/js/checker.js" defer></script>\n'
-             + '<script src="/assets/js/mytrips.js" defer></script>\n'
-             + '<script src="/assets/js/trippack.js" defer></script>\n')
+    extra = (forms_data_js() + '<script src="/assets/js/search.js?v={ASSET_V}" defer></script>\n'
+             + '<script src="/assets/js/checker.js?v={ASSET_V}" defer></script>\n'
+             + '<script src="/assets/js/mytrips.js?v={ASSET_V}" defer></script>\n'
+             + '<script src="/assets/js/trippack.js?v={ASSET_V}" defer></script>\n')
     return head(title, desc, "/design-system/", extra, robots="noindex, follow") + body
 
 # ---------------------------------------------------------------- main
