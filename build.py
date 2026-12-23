@@ -808,7 +808,7 @@ FIGMA_QUESTIONS = [
     ("Is every arrival card free?", f"{len(FORMS) - 1} of the {len(FORMS)} cards here are free. Aruba is a US$20 exception."),
 ]
 REQ_LABEL = {"required": "Required", "optional": "Optional — faster", "pilot": "Pilot — rolling out"}
-ASSET_V = "lock23dec-v1"
+ASSET_V = "logo23dec-v1"
 
 def head(title, desc, path, extra="", robots="index, follow", canonical=True):
     canonical_tag = f'<link rel="canonical" href="{BASE}{path}">' if canonical else ""
@@ -831,33 +831,34 @@ def head(title, desc, path, extra="", robots="index, follow", canonical=True):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{BASE}{path}">
-<meta property="og:image" content="{BASE}/og-image.png">
+<meta property="og:image" content="{BASE}/og-image.png?v={ASSET_V}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Arrival Atlas — digital arrival forms, filing windows and official links">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
-<meta name="twitter:image" content="{BASE}/og-image.png">
+<meta name="twitter:image" content="{BASE}/og-image.png?v={ASSET_V}">
 <meta name="twitter:image:alt" content="Arrival Atlas — digital arrival forms, filing windows and official links">
 <meta name="theme-color" content="{ACCENT}">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v={ASSET_V}">
+<link rel="icon" href="/favicon.ico?v={ASSET_V}" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v={ASSET_V}">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v={ASSET_V}">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v={ASSET_V}">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v={ASSET_V}">
+<link rel="manifest" href="/site.webmanifest?v={ASSET_V}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style id="critical-nav">.brand img{{width:36px;height:36px;border-radius:11px;display:block}}.nav-dropdown{{opacity:0!important;visibility:hidden!important;pointer-events:none!important}}.nav-item:hover .nav-dropdown,.nav-item:focus-within .nav-dropdown{{opacity:1!important;visibility:visible!important;pointer-events:auto!important}}.nav-item.nav-closed .nav-dropdown{{opacity:0!important;visibility:hidden!important;pointer-events:none!important}}.mobile-nav[hidden],.mobile-sub[hidden]{{display:none!important}}</style>
 <link rel="stylesheet" href="/assets/css/style.css?v={ASSET_V}">
 {extra}</head>
 """
 
 def brand():
     return (f'<a href="/" aria-label="Arrival Atlas home" class="brand">'
-            f'<span class="brand-mark">{icon("compass", 24)}</span>'
+            f'<img src="/logo.svg?v={ASSET_V}" alt="" width="36" height="36" class="brand-logo">'
             f'Arrival<span class="brand-atlas">Atlas</span></a>')
 
 def header(current):
@@ -1105,7 +1106,7 @@ def faq_schema(items):
 def web_schema(name, desc, path):
     data = {"@context": "https://schema.org", "@type": "WebPage", "name": name,
             "description": desc, "url": BASE + path, "dateModified": BUILD_DATE,
-            "isPartOf": {"@type": "WebSite", "name": "Arrival Atlas", "url": BASE + "/"}}
+            "isPartOf": {"@type": "WebSite", "name": "Arrival Atlas", "url": BASE + "/", "publisher": {"@type": "Organization", "name": "Arrival Atlas", "url": BASE + "/", "logo": {"@type": "ImageObject", "url": BASE + "/logo.png", "width": 512, "height": 512}}}}
     return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
 
 def crumbs_schema(items):
@@ -1133,7 +1134,7 @@ def howto_schema(f):
 def webapp_schema(name, desc, path):
     data = {"@context": "https://schema.org", "@type": "WebApplication", "name": name,
             "description": desc, "url": BASE + path, "applicationCategory": "TravelApplication",
-            "operatingSystem": "Any (web browser)",
+            "operatingSystem": "Any (web browser)", "image": BASE + "/og-image.png", "publisher": {"@type": "Organization", "name": "Arrival Atlas", "logo": {"@type": "ImageObject", "url": BASE + "/logo.png", "width": 512, "height": 512}},
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
     return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
 

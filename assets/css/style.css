@@ -515,3 +515,14 @@ textarea.field{height:auto;min-height:120px;padding-block:12px}
 .main-nav .nav-drop-item:hover{background:#eff6ff}
 .mobile-nav .mobile-sub-link{justify-content:flex-start;text-align:left}
 .mobile-nav .mobile-main-link{justify-content:flex-start}
+/* logo + nav containment (23 Dec logo pass) */
+.brand-logo{width:36px;height:36px;border-radius:11px;display:block;flex-shrink:0}
+.main-nav .nav-item:first-child .nav-dropdown{left:0;transform:translate(0,6px)}
+.main-nav .nav-item:first-child:hover .nav-dropdown,.main-nav .nav-item:first-child:focus-within .nav-dropdown{transform:translate(0,0)}
+.main-nav .nav-item:last-child .nav-dropdown{left:auto;right:0;transform:translate(0,6px)}
+.main-nav .nav-item:last-child:hover .nav-dropdown,.main-nav .nav-item:last-child:focus-within .nav-dropdown{transform:translate(0,0)}
+.nav-dropdown{max-width:min(340px,calc(100vw - 24px))}
+.nav-drop-item{white-space:normal;min-width:0}
+.nav-drop-item>span{min-width:0}
+.site-header.nav-hovering .nav-link.is-active{background:#fff;border-color:var(--line);color:var(--muted)}
+.site-header.nav-hovering .nav-item:hover .nav-link,.site-header.nav-hovering .nav-item:focus-within .nav-link{background:#eff6ff;border-color:#aecbfa;color:var(--deep)}

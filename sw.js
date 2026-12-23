@@ -8,22 +8,23 @@
    the next load; cache is only the offline fallback, matched exactly so
    ?v= cache-busting works). Images are cache-first. install calls
    skipWaiting and activate calls clients.claim. Bump VERSION per deploy. */
-var VERSION = "arrival-atlas-v8-lock23dec-v1";
+var VERSION = "arrival-atlas-v9-logo23dec-v1";
 var SHELL = [
   "/",
   "/pack/",
-  "/assets/css/style.css?v=lock23dec-v1",
-  "/assets/js/checker.js?v=lock23dec-v1",
-  "/assets/js/mytrips.js?v=lock23dec-v1",
-  "/assets/js/trippack.js?v=lock23dec-v1",
-  "/assets/js/ads.js?v=lock23dec-v1",
-  "/assets/js/tools.js?v=lock23dec-v1",
-  "/assets/js/when.js?v=lock23dec-v1",
-  "/assets/js/menu.js?v=lock23dec-v1",
-  "/assets/js/search.js?v=lock23dec-v1",
-  "/assets/js/lock-tools.js?v=lock23dec-v1",
+  "/assets/css/style.css?v=logo23dec-v1",
+  "/assets/js/checker.js?v=logo23dec-v1",
+  "/assets/js/mytrips.js?v=logo23dec-v1",
+  "/assets/js/trippack.js?v=logo23dec-v1",
+  "/assets/js/ads.js?v=logo23dec-v1",
+  "/assets/js/tools.js?v=logo23dec-v1",
+  "/assets/js/when.js?v=logo23dec-v1",
+  "/assets/js/menu.js?v=logo23dec-v1",
+  "/assets/js/search.js?v=logo23dec-v1",
+  "/assets/js/lock-tools.js?v=logo23dec-v1",
   "/site.webmanifest",
-  "/favicon.svg",
+  "/logo.svg?v=logo23dec-v1",
+  "/favicon.svg?v=logo23dec-v1",
   "/favicon-32.png",
   "/apple-touch-icon.png",
   "/icon-192.png",
@@ -58,7 +59,7 @@ self.addEventListener("fetch", function (ev) {
        load, never masked by a stale cache (old-home defect). Cache is
        only the offline fallback, matched exactly (query included). */
     ev.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: "no-store" }).then(function (res) {
         if (res && res.ok) {
           var copy = res.clone();
           caches.open(VERSION).then(function (cache) { cache.put(req, copy); });
@@ -68,11 +69,9 @@ self.addEventListener("fetch", function (ev) {
         return caches.match(req).then(function (hit) {
           if (hit) return hit;
           if (req.mode === "navigate") {
-            return caches.match(req, { ignoreSearch: true }).then(function (h2) {
-              return h2 || caches.match("/pack/") || caches.match("/");
-            });
+            return caches.match("/pack/").then(function (h2) { return h2 || caches.match("/"); });
           }
-          return caches.match(url.pathname);
+          return undefined;
         });
       })
     );

@@ -14,7 +14,9 @@
     exp.addEventListener('click', function () {
       var sub = exp.closest('.mobile-item').querySelector('.mobile-sub');
       var open = sub.hasAttribute('hidden');
-      if (open) { sub.removeAttribute('hidden'); } else { sub.setAttribute('hidden', ''); }
+      document.querySelectorAll('.mobile-sub').forEach(function (o) { o.setAttribute('hidden', ''); });
+      document.querySelectorAll('.mobile-expand').forEach(function (o) { o.setAttribute('aria-expanded', 'false'); });
+      if (open) { sub.removeAttribute('hidden'); }
       exp.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
   });
@@ -22,8 +24,14 @@
     var link = item.querySelector('[aria-haspopup="true"]');
     if (!link) return;
     function set(open) { link.setAttribute('aria-expanded', open ? 'true' : 'false'); }
-    item.addEventListener('mouseenter', function () { item.classList.remove('nav-closed'); set(true); });
-    item.addEventListener('mouseleave', function () { set(false); });
+    item.addEventListener('mouseenter', function () {
+      item.classList.remove('nav-closed'); set(true);
+      var h = document.querySelector('.site-header'); if (h) h.classList.add('nav-hovering');
+    });
+    item.addEventListener('mouseleave', function () {
+      set(false);
+      var h = document.querySelector('.site-header'); if (h) h.classList.remove('nav-hovering');
+    });
     item.addEventListener('focusin', function () { item.classList.remove('nav-closed'); set(true); });
     item.addEventListener('focusout', function (e) {
       if (!item.contains(e.relatedTarget)) set(false);
@@ -35,3 +43,21 @@
     });
   });
 })();
+
+// Returning visitor self-heal: new SW takes over -> one reload, no hard refresh.
+if ('serviceWorker' in navigator) {
+  var hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadController) return;
+    try {
+      if (sessionStorage.getItem('aa-sw-reloaded')) return;
+      sessionStorage.setItem('aa-sw-reloaded', '1');
+    } catch (e) {}
+    location.reload();
+  });
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+      .then(function (reg) { if (reg && reg.update) reg.update(); })
+      .catch(function () {});
+  });
+}
