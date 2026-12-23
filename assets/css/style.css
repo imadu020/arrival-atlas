@@ -215,7 +215,7 @@ textarea.field{height:auto;min-height:120px;padding-block:12px}
 .tool-top{display:flex;align-items:center;justify-content:space-between;color:var(--deep)}
 .tool-top>svg{width:17px;height:17px}
 .tool-icon{display:grid;width:44px;height:44px;place-items:center;border-radius:12px;background:#edf4ff;color:var(--deep)}
-.tool-card h3{font-size:18px;font-weight:800;letter-spacing:-.025em}
+.tool-card h2,.tool-card h3{font-size:18px;font-weight:800;letter-spacing:-.025em}
 .tool-card p{margin-top:4px;font-size:17px;line-height:1.375;color:var(--muted)}
 .grid-2{display:grid;gap:12px}
 @media(min-width:1024px){.grid-2{grid-template-columns:1fr 1fr}}

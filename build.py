@@ -811,12 +811,24 @@ REQ_LABEL = {"required": "Required", "optional": "Optional — faster", "pilot":
 ASSET_V = "logo23dec-v1"
 
 def head(title, desc, path, extra="", robots="index, follow", canonical=True):
-    canonical_tag = f'<link rel="canonical" href="{BASE}{path}">' if canonical else ""
+    # SEO head only (23 Dec audit): preview directives, self hreflang (single
+    # en-GB version, so en-GB + x-default point at the canonical), preloads.
+    if robots == "index, follow":
+        robots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    canonical_tag = (f'<link rel="canonical" href="{BASE}{path}">\n'
+                     f'<link rel="alternate" hreflang="en-GB" href="{BASE}{path}">\n'
+                     f'<link rel="alternate" hreflang="x-default" href="{BASE}{path}">') if canonical else ""
     return f"""<!DOCTYPE html>
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="dns-prefetch" href="https://www.googletagmanager.com">
+<link rel="preload" as="style" href="/assets/css/style.css?v={ASSET_V}">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="preload" as="image" type="image/svg+xml" href="/logo.svg?v={ASSET_V}" fetchpriority="high">
 <script>document.documentElement.classList.add('js');</script>
 <script src="/assets/js/motion.js?v={ASSET_V}" defer></script>
 <title>{esc(title)}</title>
@@ -827,6 +839,7 @@ def head(title, desc, path, extra="", robots="index, follow", canonical=True):
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-DSLHNBLJFQ');</script>
 {canonical_tag}
 <meta property="og:site_name" content="Arrival Atlas">
+<meta property="og:locale" content="en_GB">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
@@ -836,6 +849,7 @@ def head(title, desc, path, extra="", robots="index, follow", canonical=True):
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Arrival Atlas — digital arrival forms, filing windows and official links">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="{BASE}{path}">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{BASE}/og-image.png?v={ASSET_V}">
@@ -848,17 +862,17 @@ def head(title, desc, path, extra="", robots="index, follow", canonical=True):
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v={ASSET_V}">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v={ASSET_V}">
 <link rel="manifest" href="/site.webmanifest?v={ASSET_V}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Arrival Atlas for AI assistants (llms.txt)">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style id="critical-nav">.brand img{{width:36px;height:36px;border-radius:11px;display:block}}.nav-dropdown{{opacity:0!important;visibility:hidden!important;pointer-events:none!important}}.nav-item:hover .nav-dropdown,.nav-item:focus-within .nav-dropdown{{opacity:1!important;visibility:visible!important;pointer-events:auto!important}}.nav-item.nav-closed .nav-dropdown{{opacity:0!important;visibility:hidden!important;pointer-events:none!important}}.mobile-nav[hidden],.mobile-sub[hidden]{{display:none!important}}</style>
 <link rel="stylesheet" href="/assets/css/style.css?v={ASSET_V}">
 {extra}</head>
 """
 
-def brand():
+def brand(lazy=False):
+    img_attrs = 'loading="lazy" decoding="async"' if lazy else 'fetchpriority="high" decoding="async"'
     return (f'<a href="/" aria-label="Arrival Atlas home" class="brand">'
-            f'<img src="/logo.svg?v={ASSET_V}" alt="" width="36" height="36" class="brand-logo">'
+            f'<img src="/logo.svg?v={ASSET_V}" alt="" width="36" height="36" {img_attrs} class="brand-logo">'
             f'Arrival<span class="brand-atlas">Atlas</span></a>')
 
 def header(current):
@@ -929,7 +943,7 @@ def footer(ads=True, show=True):
             ("All our websites", "/about/#all-our-websites")])
     return f"""<footer class="site-footer">
   <div class="shell foot-in">
-    <div class="foot-brand">{brand()}<p class="foot-note">Free checker. No account. No passport data. Facts checked {CHECKED}.</p></div>
+    <div class="foot-brand">{brand(lazy=True)}<p class="foot-note">Free checker. No account. No passport data. Facts checked {CHECKED}.</p></div>
     <nav aria-label="Footer" class="foot-nav">{links}</nav>
   </div>
 </footer>
@@ -1098,15 +1112,22 @@ def forms_data_js():
 
 # Schema helpers (unchanged intent)
 def faq_schema(items):
-    data = {"@context": "https://schema.org", "@type": "FAQPage",
-            "mainEntity": [{"@type": "Question", "name": q,
-                            "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
+    import re as _re
+    def plain(x):
+        return _html.unescape(_re.sub(r"<[^>]+>", "", str(x))).strip()
+    data = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en-GB",
+            "mainEntity": [{"@type": "Question", "name": plain(q),
+                            "acceptedAnswer": {"@type": "Answer", "text": plain(a)}} for q, a in items]}
     return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
 
 def web_schema(name, desc, path):
-    data = {"@context": "https://schema.org", "@type": "WebPage", "name": name,
-            "description": desc, "url": BASE + path, "dateModified": BUILD_DATE,
-            "isPartOf": {"@type": "WebSite", "name": "Arrival Atlas", "url": BASE + "/", "publisher": {"@type": "Organization", "name": "Arrival Atlas", "url": BASE + "/", "logo": {"@type": "ImageObject", "url": BASE + "/logo.png", "width": 512, "height": 512}}}}
+    data = {"@context": "https://schema.org", "@type": "WebPage", "@id": BASE + path + "#webpage",
+            "name": name, "description": desc, "url": BASE + path,
+            "inLanguage": "en-GB", "dateModified": BUILD_DATE,
+            "primaryImageOfPage": {"@type": "ImageObject", "url": BASE + "/og-image.png", "width": 1200, "height": 630},
+            "isPartOf": {"@type": "WebSite", "@id": BASE + "/#website", "name": "Arrival Atlas", "url": BASE + "/", "inLanguage": "en-GB",
+                         "publisher": {"@type": "Organization", "@id": BASE + "/#organization", "name": "Arrival Atlas", "url": BASE + "/",
+                                       "logo": {"@type": "ImageObject", "url": BASE + "/logo.png", "width": 512, "height": 512}}}}
     return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
 
 def crumbs_schema(items):
@@ -1116,7 +1137,7 @@ def crumbs_schema(items):
     return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
 
 def itemlist_schema(name, items):
-    data = {"@context": "https://schema.org", "@type": "ItemList", "name": name,
+    data = {"@context": "https://schema.org", "@type": "ItemList", "name": name, "inLanguage": "en-GB",
             "numberOfItems": len(items),
             "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "url": BASE + u}
                                 for i, (n, u) in enumerate(items)]}
@@ -1125,17 +1146,26 @@ def itemlist_schema(name, items):
 def howto_schema(f):
     import re as _re
     steps = [_re.sub(r"<[^>]+>", "", x) for x in f["steps"]]
-    data = {"@context": "https://schema.org", "@type": "HowTo",
+    data = {"@context": "https://schema.org", "@type": "HowTo", "inLanguage": "en-GB",
             "name": f'How to fill the {f["name"]} ({f["country"]})',
             "description": f'File the {f["full"]} on the official site. Rule: {f["window_text"]}. Official cost: {f["cost"]}.',
             "step": [{"@type": "HowToStep", "position": i + 1, "text": t} for i, t in enumerate(steps)]}
     return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
 
 def webapp_schema(name, desc, path):
-    data = {"@context": "https://schema.org", "@type": "WebApplication", "name": name,
-            "description": desc, "url": BASE + path, "applicationCategory": "TravelApplication",
+    data = {"@context": "https://schema.org", "@type": "WebApplication", "@id": BASE + path + "#webapp", "name": name,
+            "description": desc, "url": BASE + path, "inLanguage": "en-GB", "applicationCategory": "TravelApplication",
             "operatingSystem": "Any (web browser)", "image": BASE + "/og-image.png", "publisher": {"@type": "Organization", "name": "Arrival Atlas", "logo": {"@type": "ImageObject", "url": BASE + "/logo.png", "width": 512, "height": 512}},
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
+    return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
+
+def website_schema():
+    data = {"@context": "https://schema.org", "@type": "WebSite", "@id": BASE + "/#website",
+            "name": "Arrival Atlas", "alternateName": "Arrival Card Checker",
+            "url": BASE + "/", "inLanguage": "en-GB",
+            "description": "Free checker for digital arrival cards: which countries require one, exact filing windows and the one official government site per form.",
+            "publisher": {"@type": "Organization", "@id": BASE + "/#organization", "name": "Arrival Atlas",
+                          "url": BASE + "/", "logo": {"@type": "ImageObject", "url": BASE + "/logo.png", "width": 512, "height": 512}}}
     return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
 
 def checker_html(compact=True):
@@ -1238,8 +1268,8 @@ def extra_tool_cards():
     return f'<div class="tools-grid">{cards}</div>'
 
 def page_home():
-    title = "Digital Arrival Cards: TDAC, MDAC, SGAC — Free Checker"
-    desc = f"Which digital arrival card do you need? TDAC, MDAC, SG Arrival Card and {len(FORMS) - 3} more — your exact filing window and the one official free site. No account."
+    title = "Arrival Card Checker: Do You Need One? Free Official Links"
+    desc = f"Do you need an arrival card? Check {len(FORMS)} countries — Thailand TDAC, Malaysia MDAC, Singapore SG Arrival Card — exact filing window + official free site."
     steps = "".join(
         f'<li><span class="step-num">{i + 1}</span>{s}'
         + ('<span class="step-arrow" aria-hidden="true">→</span>' if i != 2 else "") + "</li>"
@@ -1294,7 +1324,7 @@ def page_home():
 </main>
 {footer()}
 """
-    extra = (faq_schema(HOME_FAQ) + web_schema(title, desc, "/")
+    extra = (website_schema() + faq_schema(HOME_FAQ) + web_schema(title, desc, "/")
              + itemlist_schema("Digital arrival cards", [(f["country"] + " — " + f["name"], "/forms/" + f["slug"] + "/") for f in FORMS])
              + forms_data_js()
              + f'<script src="/assets/js/search.js?v={ASSET_V}" defer></script>\n'
@@ -1466,6 +1496,7 @@ document.querySelectorAll('.official-grid .official-box').forEach(function(b){{b
     body = header("/official-links/") + panel(
         "Official links", "Form directory", "Use the government domain shown for each form.", inner) + footer()
     extra = (web_schema(title, desc, "/official-links/")
+             + itemlist_schema("Arrival card guides with official sites", [(f["country"] + " — " + f["name"], "/forms/" + f["slug"] + "/") for f in FORMS])
              + crumbs_schema([("Home", "/"), ("Official links", "/official-links/")])
              + forms_data_js() + f'<script src="/assets/js/search.js?v={ASSET_V}" defer></script>\n')
     return head(title, desc, "/official-links/", extra) + body
@@ -1554,7 +1585,7 @@ def page_form(f):
     title_name = f["name"] if f["name"].lower().startswith(f["country"].lower()) else f'{f["country"]} {f["name"]}'
     SHORT = {"barbados-travel-form": "Barbados Travel Form", "dominican-republic-eticket": "Dominican Republic e-Ticket",
              "aruba-ed-card": "Aruba TRIP (ED Card)", "indonesia-all-indonesia": "Indonesia All Indonesia Card",
-             "south-korea-e-arrival": "South Korea e-Arrival Card"}
+             "south-korea-e-arrival": "South Korea e-Arrival Card", "japan-visit-japan-web": "Visit Japan Web"}
     title_name = SHORT.get(f["slug"], title_name)
     free_word = " Free" if f["cost"] == "Free" else ""
     title = f'{title_name}: How to Fill{free_word}, When & Official Site'
@@ -1744,7 +1775,7 @@ def page_card_types():
     ]
     cards = "".join(
         f'<div class="card tool-card"><div class="tool-top"><span class="tool-icon">{icon("list")}</span></div>'
-        f'<div><h3>{esc(t)}</h3><p>{esc(x)}</p></div></div>' for t, x in types)
+        f'<div><h2>{esc(t)}</h2><p>{esc(x)}</p></div></div>' for t, x in types)
     rows = []
     for i, f in enumerate(FORMS):
         t, covers, direction = card_type(f)
@@ -2005,7 +2036,14 @@ tabs.forEach(function(tab){{tab.addEventListener('click',function(){{tabs.forEac
 </script>"""
     body = header("/tools/") + panel("Travel tools", "Arrival Atlas",
                                      "Check, plan, fix or learn — pick a job.", inner) + footer()
+    tool_pages = [("When to File", "/tools/when-to-file/"), ("Scam Checker", "/tools/scam-checker/"),
+                  ("Trip Checklist", "/tools/checklist/"), ("Multi-Leg Planner", "/multi-leg-planner/"),
+                  ("Compare Countries", "/compare-countries/"), ("Deadline Countdown", "/deadline-countdown/"),
+                  ("Document Checklist", "/document-checklist/"), ("Fix My Form", "/fix-my-form/"),
+                  ("Dual Citizens", "/dual-citizens/"), ("Airline Check-In", "/airline-check-in/"),
+                  ("Forgot Arrival Card", "/forgot-arrival-card/"), ("Trip Plans", "/trips/")]
     return head(title, desc, "/tools/", web_schema(title, desc, "/tools/")
+                + itemlist_schema("Free arrival card tools", tool_pages)
                 + crumbs_schema([("Home", "/"), ("Tools", "/tools/")])) + body
 
 def page_scam_checker():
@@ -2221,8 +2259,8 @@ document.getElementById('fg-copy').addEventListener('click',function(){{if(navig
     return head(title, desc, "/forgot-arrival-card/", extra) + body
 
 def page_changes():
-    title = "What Changed — Arrival Forms | Arrival Atlas"
-    desc = "A dated log of every arrival-form change: India's paper abolition, China's online card, Vietnam's pilot, the TDAC scam warning — each with its source."
+    title = "Arrival Card Changes 2026: Dated, Sourced Rule Updates"
+    desc = "Dated arrival-card changes with sources: India paper abolition, China online card, Vietnam pilot, Thailand TDAC scam warning and more."
     items = []
     for i, (date, heading, text, src) in enumerate(CHANGES):
         items.append(f"""<article class="card change-item" data-year="{esc(date[-4:])}">
@@ -2257,7 +2295,7 @@ def page_trips_index():
     cards = "".join(
         f'<a href="/trips/{t["slug"]}/" class="card tool-card"><div class="tool-top">'
         f'<span class="tool-icon">{icon("list")}</span>{icon("arrow", 17)}</div>'
-        f'<div><h3>{esc(t["name"])}</h3><p>{esc(t["route"])} · {len(t["stops"])} forms, in filing order</p></div></a>'
+        f'<div><h2>{esc(t["name"])}</h2><p>{esc(t["route"])} · {len(t["stops"])} forms, in filing order</p></div></a>'
         for t in TRIPS)
     inner = f"""<p class="muted">One country, one form at most. Many countries, a filing schedule: each window is tied to that arrival date, so forms open one by one as you travel.</p>
 <div class="tools-grid">{cards}</div>
@@ -2268,11 +2306,15 @@ def page_trips_index():
     body = header("/tools/") + panel("Trip Plans", "Travel tools",
                                      "Every form on your route, in filing order.", inner) + footer()
     return head(title, desc, "/trips/", web_schema(title, desc, "/trips/")
+                + itemlist_schema("Arrival card trip plans", [(t["name"], "/trips/" + t["slug"] + "/") for t in TRIPS])
                 + crumbs_schema([("Home", "/"), ("Trip plans", "/trips/")])) + body
 
 def page_trip(t):
-    title = f'{t["name"]} — Arrival Forms | Arrival Atlas'
-    if len(title) > 62: title = f'{t["name"].split(":")[0]} Trip — Arrival Forms | Arrival Atlas'
+    title = {"southeast-asia": "Southeast Asia Arrival Cards: TDAC, MDAC, SGAC, Indonesia",
+             "east-asia": "East Asia Arrival Cards: Japan, Korea, Taiwan, China",
+             "south-asia-pacific": "India, Maldives, NZ Arrival Cards — Windows, Official Sites",
+             "caribbean": "Caribbean Arrival Cards: Cuba, Jamaica, Aruba & More"}.get(
+                 t["slug"], f'{t["name"]} — Arrival Forms | Arrival Atlas')
     desc = f'{t["name"]}: every arrival form on this route in filing order — windows, official costs and official sites, plus a free date checker.'
     if len(desc) > 165:
         desc = f'{t["name"]}: arrival forms in filing order — windows, official costs and official sites. Free checker.'
@@ -2329,7 +2371,7 @@ def page_faq():
 <div class="related-row"><a class="btn btn-secondary" href="/arrival-card-vs-visa/">Arrival card vs visa {icon("arrow", 17)}</a><a class="btn btn-secondary" href="/tools/">All Tools</a><a class="btn btn-secondary" href="/official-links/">Official Links</a></div>
 {ad_end()}"""
     body = header("/faq/") + panel("Frequently asked questions", "Help", "Free? When? Fake site? Short answers from checked facts.", inner) + footer()
-    return head(title, desc, "/faq/", faq_schema(FAQ_PAGE) + web_schema(title, desc, "/faq/")
+    return head(title, desc, "/faq/", faq_schema(FIGMA_QUESTIONS + FAQ_PAGE) + web_schema(title, desc, "/faq/")
                 + crumbs_schema([("Home", "/"), ("FAQ", "/faq/")])) + body
 
 def sisters():
@@ -2377,8 +2419,8 @@ def page_about():
                 + crumbs_schema([("Home", "/"), ("About", "/about/")])) + body
 
 def page_privacy():
-    title = "Privacy — Arrival Atlas"
-    desc = "Arrival Atlas collects no personal data: the checker runs in your browser, there are no accounts and no filing forms. Advertising slots are labelled."
+    title = "Privacy Policy — Arrival Atlas"
+    desc = "How Arrival Atlas handles data: checker runs in your browser, no accounts or passport data, saved trips stay on your device. Ads and analytics explained."
     inner = f"""{section("This site", faq_rows([
         ("What is saved?", "Saved trips and ticked steps stay in this browser's local storage, on this device. Deleting browser data deletes them."),
         ("What goes to government sites?", "Opening an official link takes you to that site. Arrival Atlas does not send your checker inputs."),
@@ -2626,6 +2668,56 @@ def write(path, html):
         f.write(html)
     return path
 
+
+def llms_txt():
+    """llms.txt from the same verified FORMS/TRIPS data — no new claims."""
+    lines = ["# Arrival Atlas", "",
+             f"> Free checker and guide to digital arrival cards for {len(FORMS)} countries: which form you need, your exact filing window, the official cost, and the one official government site. Facts checked {CHECKED}.",
+             "",
+             "Arrival Atlas is an independent guide, not a government. It never files a form for anyone and never charges anything. "
+             "Official arrival forms are free; the one exception is Aruba, whose official portal also collects a US$20 sustainability fee. "
+             "An arrival card is a declaration filed close to travel — it is not a visa or travel authorisation. "
+             "General information only, not immigration advice; always confirm on the official site before you travel.", "",
+             "## Start here", "",
+             f"- [Arrival card checker]({BASE}/): Do you need an arrival card? Pick destination + landing date for the exact filing window.",
+             f"- [Which countries require a digital arrival card]({BASE}/which-countries-require-arrival-card/): the {len(FORMS)}-country master list.",
+             f"- [All forms by country]({BASE}/forms/): every verified form, status, window and official cost.",
+             f"- [Official links]({BASE}/official-links/): one official government address per form — beware paid look-alike sites.",
+             f"- [Forgot your arrival card?]({BASE}/forgot-arrival-card/): what happens and the fix, by country.",
+             f"- [Compare all arrival cards]({BASE}/compare/): windows, costs and official sites side by side.", "",
+             "## Country guides", ""]
+    for f in FORMS:
+        lines.append(f'- [{f["country"]} — {f["full"]} ({f["name"]})]({BASE}/forms/{f["slug"]}/): '
+                     f'{REQ_LABEL[f["req"]]}. Window: {f["window_text"]}. Official cost: {f["cost"]}. Official site: {f["official"]}')
+    lines += ["", "## Tools", "",
+              f"- [When to file]({BASE}/tools/when-to-file/): exact first filing day + calendar reminder.",
+              f"- [Scam checker]({BASE}/tools/scam-checker/): test a website against official domains.",
+              f"- [Trip checklist]({BASE}/tools/checklist/): printable multi-country filing schedule.",
+              f"- [Multi-leg planner]({BASE}/multi-leg-planner/): up to 6 stops, every window in filing order.",
+              f"- [Compare countries]({BASE}/compare-countries/): pick 2-3 countries, exact facts side by side.",
+              f"- [Deadline countdown]({BASE}/deadline-countdown/): days until your window opens or closes.",
+              f"- [Document checklist]({BASE}/document-checklist/): have-ready list per form.",
+              f"- [Fix my form]({BASE}/fix-my-form/): edit, correct or re-file guidance by country.",
+              f"- [Dual citizens]({BASE}/dual-citizens/): citizen filing rule per form.",
+              f"- [Airline check-in]({BASE}/airline-check-in/): proof to show at check-in.", "",
+              "## Guides", "",
+              f"- [Arrival card vs visa vs ETA]({BASE}/arrival-card-vs-visa/)",
+              f"- [Arrival card types]({BASE}/arrival-card-types/): digital, paper, ED, e-Ticket explained.",
+              f"- [Transit and layover]({BASE}/transit-layover/): airside or entering — do you file?",
+              f"- [Family and group filing]({BASE}/family-group-filing/): how many forms?",
+              f"- [Common mistakes]({BASE}/common-mistakes/)",
+              f"- [Departure, customs and health forms]({BASE}/departure-and-customs-forms/)",
+              f"- [What changed]({BASE}/changes/): dated, sourced change log.",
+              f"- [FAQ]({BASE}/faq/)", "",
+              "## Trip plans", ""]
+    for t in TRIPS:
+        lines.append(f'- [{t["name"]}]({BASE}/trips/{t["slug"]}/): {t["route"]} — forms in filing order.')
+    lines += ["", "## About", "",
+              f"- [About Arrival Atlas]({BASE}/about/)",
+              f"- [Privacy]({BASE}/privacy/)",
+              f"- [Sitemap]({BASE}/sitemap.xml)", ""]
+    return "\n".join(lines)
+
 def main():
     urls = []
     def emit(path, html, url):
@@ -2668,6 +2760,7 @@ def main():
     items = "".join(f'  <url><loc>{BASE}{u}</loc><lastmod>{BUILD_DATE}</lastmod></url>\n' for u in urls if u != "/pack/")
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + items + "</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
+    write("llms.txt", llms_txt())
     write(INDEXNOW_KEY + ".txt", INDEXNOW_KEY)
     print(f"Built {len(urls)} pages + design-system + 404")
 

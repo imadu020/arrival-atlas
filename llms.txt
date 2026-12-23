@@ -1,0 +1,76 @@
+# Arrival Atlas
+
+> Free checker and guide to digital arrival cards for 22 countries: which form you need, your exact filing window, the official cost, and the one official government site. Facts checked 23 December 2026.
+
+Arrival Atlas is an independent guide, not a government. It never files a form for anyone and never charges anything. Official arrival forms are free; the one exception is Aruba, whose official portal also collects a US$20 sustainability fee. An arrival card is a declaration filed close to travel — it is not a visa or travel authorisation. General information only, not immigration advice; always confirm on the official site before you travel.
+
+## Start here
+
+- [Arrival card checker](https://arrival-atlas.pages.dev/): Do you need an arrival card? Pick destination + landing date for the exact filing window.
+- [Which countries require a digital arrival card](https://arrival-atlas.pages.dev/which-countries-require-arrival-card/): the 22-country master list.
+- [All forms by country](https://arrival-atlas.pages.dev/forms/): every verified form, status, window and official cost.
+- [Official links](https://arrival-atlas.pages.dev/official-links/): one official government address per form — beware paid look-alike sites.
+- [Forgot your arrival card?](https://arrival-atlas.pages.dev/forgot-arrival-card/): what happens and the fix, by country.
+- [Compare all arrival cards](https://arrival-atlas.pages.dev/compare/): windows, costs and official sites side by side.
+
+## Country guides
+
+- [Thailand — Thailand Digital Arrival Card (TDAC)](https://arrival-atlas.pages.dev/forms/thailand-tdac/): Required. Window: Within the 3 days before arrival, including the arrival day. Official cost: Free. Official site: https://tdac.immigration.go.th
+- [Malaysia — Malaysia Digital Arrival Card (MDAC)](https://arrival-atlas.pages.dev/forms/malaysia-mdac/): Required. Window: Within the 3 days before arrival, including the submission day. Official cost: Free. Official site: https://imigresen-online.imi.gov.my/mdac/main
+- [Singapore — SG Arrival Card with Electronic Health Declaration (SG Arrival Card)](https://arrival-atlas.pages.dev/forms/singapore-sgac/): Required. Window: Within the 3 days before arrival, including the arrival day. Official cost: Free. Official site: https://eservices.ica.gov.sg/sgarrivalcard
+- [Indonesia — All Indonesia Arrival Card (All Indonesia)](https://arrival-atlas.pages.dev/forms/indonesia-all-indonesia/): Required. Window: From 3 days before arrival. Official cost: Free. Official site: https://allindonesia.imigrasi.go.id
+- [Philippines — Philippines eTravel (eTravel)](https://arrival-atlas.pages.dev/forms/philippines-etravel/): Required. Window: Within 72 hours before arrival (or departure). Official cost: Free. Official site: https://etravel.gov.ph
+- [Cambodia — Cambodia e-Arrival (CeA) (Cambodia e-Arrival)](https://arrival-atlas.pages.dev/forms/cambodia-e-arrival/): Required. Window: Within 7 days before arrival. Official cost: Free. Official site: https://www.arrival.gov.kh
+- [Taiwan — Taiwan Online Arrival Card (TWAC) (TWAC)](https://arrival-atlas.pages.dev/forms/taiwan-twac/): Required. Window: Within the 7 days before arrival, including the arrival day. Official cost: Free. Official site: https://twac.immigration.gov.tw
+- [South Korea — South Korea e-Arrival Card (e-Arrival Card)](https://arrival-atlas.pages.dev/forms/south-korea-e-arrival/): Optional — faster. Window: Within 3 days before arrival (Korea time). Official cost: Free. Official site: https://www.e-arrivalcard.go.kr
+- [Japan — Visit Japan Web (Visit Japan Web)](https://arrival-atlas.pages.dev/forms/japan-visit-japan-web/): Optional — faster. Window: No fixed window — register your trip any time before you travel. Official cost: Free. Official site: https://vjw.digital.go.jp
+- [China — China Online Arrival Card Filling (Online Arrival Card)](https://arrival-atlas.pages.dev/forms/china-arrival-card/): Optional — faster. Window: No fixed window — fill it in online before you travel, or on arrival. Official cost: Free. Official site: https://s.nia.gov.cn/ArrivalCardFillingPC/
+- [India — India e-Arrival Card (e-Arrival Card)](https://arrival-atlas.pages.dev/forms/india-e-arrival/): Required. Window: Within 72 hours before arrival — and not earlier. Official cost: Free. Official site: https://indianvisaonline.gov.in/earrival
+- [Vietnam — Vietnam Pre-Arrival Information (PAI) (Pre-Arrival Information)](https://arrival-atlas.pages.dev/forms/vietnam-pai/): Pilot — rolling out. Window: Within 3 days before arrival. Official cost: Free. Official site: https://prearrival.immigration.gov.vn
+- [Maldives — IMUGA Traveller Declaration (IMUGA)](https://arrival-atlas.pages.dev/forms/maldives-imuga/): Required. Window: No earlier than 96 hours before your flight. Official cost: Free. Official site: https://imuga.immigration.gov.mv
+- [Laos — Lao Digital Immigration Form (LDIF)](https://arrival-atlas.pages.dev/forms/laos-ldif/): Required. Window: Within 3 days before arrival — and again before departure. Official cost: Free. Official site: https://www.immigration.gov.la
+- [New Zealand — New Zealand Traveller Declaration (NZTD)](https://arrival-atlas.pages.dev/forms/new-zealand-nztd/): Required. Window: Submit within the 24 hours before your trip to New Zealand starts. Official cost: Free. Official site: https://www.travellerdeclaration.govt.nz
+- [Papua New Guinea — Papua New Guinea Digital Arrival Card (PNGDAC) (PNGDAC)](https://arrival-atlas.pages.dev/forms/papua-new-guinea-pngdac/): Required. Window: Up to 72 hours before arrival, including the arrival day. Official cost: Free. Official site: https://pngdac.ica.gov.pg
+- [Cuba — D'Viajeros Online Form (D'Viajeros)](https://arrival-atlas.pages.dev/forms/cuba-dviajeros/): Required. Window: Within 72 hours before arrival. Official cost: Free. Official site: https://dviajeros.mitrans.gob.cu
+- [Dominican Republic — Dominican Republic e-Ticket (e-Ticket)](https://arrival-atlas.pages.dev/forms/dominican-republic-eticket/): Required. Window: No fixed window — complete it before check-in, for entry and again for exit. Official cost: Free. Official site: https://eticket.migracion.gob.do
+- [Aruba — TRIP Aruba Travel Authorization (replaced the ED Card) (TRIP Aruba)](https://arrival-atlas.pages.dev/forms/aruba-ed-card/): Required. Window: Within 7 days before arrival. Official cost: Form free + US$20 sustainability fee (air arrivals; repeat travellers re-entering within one year of their last visit are exempt). Official site: https://trip.aw
+- [Curaçao — Curaçao Digital Immigration Card (DI Card)](https://arrival-atlas.pages.dev/forms/curacao-di-card/): Required. Window: Within 7 days before departure. Official cost: Free. Official site: https://dicardcuracao.com
+- [Barbados — Barbados Online Immigration & Customs Form (Immigration & Customs Form)](https://arrival-atlas.pages.dev/forms/barbados-travel-form/): Required. Window: Within 72 hours before arrival. Official cost: Free. Official site: https://www.travelform.gov.bb
+- [Jamaica — Jamaica C5 — Immigration & Customs Form (C5)](https://arrival-atlas.pages.dev/forms/jamaica-c5/): Required. Window: Up to 30 days before arrival. Official cost: Free. Official site: https://enterjamaica.gov.jm
+
+## Tools
+
+- [When to file](https://arrival-atlas.pages.dev/tools/when-to-file/): exact first filing day + calendar reminder.
+- [Scam checker](https://arrival-atlas.pages.dev/tools/scam-checker/): test a website against official domains.
+- [Trip checklist](https://arrival-atlas.pages.dev/tools/checklist/): printable multi-country filing schedule.
+- [Multi-leg planner](https://arrival-atlas.pages.dev/multi-leg-planner/): up to 6 stops, every window in filing order.
+- [Compare countries](https://arrival-atlas.pages.dev/compare-countries/): pick 2-3 countries, exact facts side by side.
+- [Deadline countdown](https://arrival-atlas.pages.dev/deadline-countdown/): days until your window opens or closes.
+- [Document checklist](https://arrival-atlas.pages.dev/document-checklist/): have-ready list per form.
+- [Fix my form](https://arrival-atlas.pages.dev/fix-my-form/): edit, correct or re-file guidance by country.
+- [Dual citizens](https://arrival-atlas.pages.dev/dual-citizens/): citizen filing rule per form.
+- [Airline check-in](https://arrival-atlas.pages.dev/airline-check-in/): proof to show at check-in.
+
+## Guides
+
+- [Arrival card vs visa vs ETA](https://arrival-atlas.pages.dev/arrival-card-vs-visa/)
+- [Arrival card types](https://arrival-atlas.pages.dev/arrival-card-types/): digital, paper, ED, e-Ticket explained.
+- [Transit and layover](https://arrival-atlas.pages.dev/transit-layover/): airside or entering — do you file?
+- [Family and group filing](https://arrival-atlas.pages.dev/family-group-filing/): how many forms?
+- [Common mistakes](https://arrival-atlas.pages.dev/common-mistakes/)
+- [Departure, customs and health forms](https://arrival-atlas.pages.dev/departure-and-customs-forms/)
+- [What changed](https://arrival-atlas.pages.dev/changes/): dated, sourced change log.
+- [FAQ](https://arrival-atlas.pages.dev/faq/)
+
+## Trip plans
+
+- [The Southeast Asia Loop](https://arrival-atlas.pages.dev/trips/southeast-asia/): Thailand · Malaysia · Singapore · Indonesia — forms in filing order.
+- [East Asia: Japan, Korea, Taiwan, China](https://arrival-atlas.pages.dev/trips/east-asia/): Japan · South Korea · Taiwan · China — forms in filing order.
+- [South Asia & the Pacific](https://arrival-atlas.pages.dev/trips/south-asia-pacific/): India · Maldives · New Zealand — forms in filing order.
+- [The Caribbean Set](https://arrival-atlas.pages.dev/trips/caribbean/): Cuba · Dominican Republic · Aruba · Curaçao · Barbados · Jamaica — forms in filing order.
+
+## About
+
+- [About Arrival Atlas](https://arrival-atlas.pages.dev/about/)
+- [Privacy](https://arrival-atlas.pages.dev/privacy/)
+- [Sitemap](https://arrival-atlas.pages.dev/sitemap.xml)
