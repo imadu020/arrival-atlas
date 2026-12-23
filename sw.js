@@ -8,19 +8,20 @@
    the next load; cache is only the offline fallback, matched exactly so
    ?v= cache-busting works). Images are cache-first. install calls
    skipWaiting and activate calls clients.claim. Bump VERSION per deploy. */
-var VERSION = "arrival-atlas-v7-figma23dec-feat1";
+var VERSION = "arrival-atlas-v8-lock23dec-v1";
 var SHELL = [
   "/",
   "/pack/",
-  "/assets/css/style.css?v=figma23dec-feat1",
-  "/assets/js/checker.js?v=figma23dec-feat1",
-  "/assets/js/mytrips.js?v=figma23dec-feat1",
-  "/assets/js/trippack.js?v=figma23dec-feat1",
-  "/assets/js/ads.js?v=figma23dec-feat1",
-  "/assets/js/tools.js?v=figma23dec-feat1",
-  "/assets/js/when.js?v=figma23dec-feat1",
-  "/assets/js/menu.js?v=figma23dec-feat1",
-  "/assets/js/search.js?v=figma23dec-feat1",
+  "/assets/css/style.css?v=lock23dec-v1",
+  "/assets/js/checker.js?v=lock23dec-v1",
+  "/assets/js/mytrips.js?v=lock23dec-v1",
+  "/assets/js/trippack.js?v=lock23dec-v1",
+  "/assets/js/ads.js?v=lock23dec-v1",
+  "/assets/js/tools.js?v=lock23dec-v1",
+  "/assets/js/when.js?v=lock23dec-v1",
+  "/assets/js/menu.js?v=lock23dec-v1",
+  "/assets/js/search.js?v=lock23dec-v1",
+  "/assets/js/lock-tools.js?v=lock23dec-v1",
   "/site.webmanifest",
   "/favicon.svg",
   "/favicon-32.png",

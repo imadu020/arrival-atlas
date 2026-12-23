@@ -121,15 +121,15 @@ ok("trip pack refuses unknown trips", () => {
 /* ---------- 3. Offline wallet: SW cache list + pack page wiring ---------- */
 ok("service worker precaches the pack route and every asset the pack needs", () => {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  for (const need of ["/pack/", "/", "/assets/css/style.css?v=figma23dec-feat1", "/assets/js/mytrips.js?v=figma23dec-feat1",
-                      "/assets/js/trippack.js?v=figma23dec-feat1", "/assets/js/checker.js?v=figma23dec-feat1", "/site.webmanifest"]) {
+  for (const need of ["/pack/", "/", "/assets/css/style.css?v=lock23dec-v1", "/assets/js/mytrips.js?v=lock23dec-v1",
+                      "/assets/js/trippack.js?v=lock23dec-v1", "/assets/js/checker.js?v=lock23dec-v1", "/site.webmanifest"]) {
     assert(sw.includes('"' + need + '"'), "SW SHELL must include " + need);
   }
   assert(sw.includes("addEventListener(\"fetch\""), "SW handles fetches");
   assert(sw.includes("addEventListener(\"install\""), "SW installs a precache");
   assert(sw.includes("skipWaiting"), "SW skips waiting on install");
   assert(sw.includes("clients.claim"), "SW claims clients on activate");
-  assert(sw.includes("arrival-atlas-v7-figma23dec-feat1"), "SW version bumped for feature pass");
+  assert(sw.includes("arrival-atlas-v8-lock23dec-v1"), "SW version bumped for feature pass");
 });
 
 ok("built pack page exists, wires the pack scripts and prints one pack per trip", () => {

@@ -126,6 +126,7 @@
       (actions ? '<div class="verdict-actions">' + actions + "</div>" : "") +
       "</div>";
   }
+  function reqLabel(f) { return f.req === "required" ? "Required" : f.req === "pilot" ? "Pilot — rolling out" : "Optional — faster"; }
   function render() {
     var r = current(), f = r.form;
     if (!f) { out.innerHTML = ""; return; }
@@ -140,38 +141,38 @@
       return;
     }
     if (r.state === "citizen-exempt") {
-      out.innerHTML = verdict("none", "official", "Nothing needed",
+      out.innerHTML = verdict("none", "official", reqLabel(f) + " · Nothing needed",
         "No " + f.name + " for " + f.country + " citizens",
-        "This form is for foreign arrivals. Citizens of " + f.country + " do not file it.",
-        guideBtn(f));
+        "This form is for foreign arrivals. Citizens of " + f.country + " do not file it. Official site: " + f.official_label + ".",
+        officialBtn(f) + guideBtn(f));
       return;
     }
     if (r.state === "no-window") {
-      out.innerHTML = verdict("none", "neutral", "No fixed window",
+      out.innerHTML = verdict("none", "neutral", reqLabel(f) + " · No fixed window",
         sentence(f.window_text).replace(/^No fixed window\s*[—-]\s*/i, "").replace(/^./, function (c) { return c.toUpperCase(); }),
-        "File once your flights are confirmed. Official cost: " + sentence(f.cost) + "." + citizenFiles,
+        "File once your flights are confirmed on " + f.official_label + ". Official cost: " + sentence(f.cost) + "." + citizenFiles,
         officialBtn(f) + guideBtn(f));
       return;
     }
     if (r.state === "past") {
-      out.innerHTML = verdict("past", "neutral", "Past",
+      out.innerHTML = verdict("past", "neutral", reqLabel(f) + " · Past",
         "Landed " + r.arrivalText,
-        "Check the official site for your next step." + citizenFiles,
-        officialBtn(f));
+        "Check the official site (" + f.official_label + ") for your next step." + citizenFiles,
+        officialBtn(f) + guideBtn(f));
       return;
     }
     if (r.state === "too-early") {
-      out.innerHTML = verdict("early", "early", "Too early",
-        "Opens " + r.openText,
-        "File by " + r.arrivalText + ". Window: " + r.openText + " → " + r.arrivalText +
+      out.innerHTML = verdict("early", "early", reqLabel(f) + " · Too early",
+        "Opens " + r.openText + " — in " + r.daysToOpen + " day(s)",
+        "File by " + r.arrivalText + ". Official site: " + f.official_label + ". Window: " + r.openText + " → " + r.arrivalText +
           ". Rule: " + sentence(f.window_text) + ". Official cost: " + sentence(f.cost) + "." + citizenFiles,
         officialBtn(f) + guideBtn(f));
       return;
     }
-    out.innerHTML = verdict("open", "official", "Open now",
+    out.innerHTML = verdict("open", "official", reqLabel(f) + " · Open now",
       "File by " + r.arrivalText,
       "Window opened " + r.openText + ". Rule: " + sentence(f.window_text) +
-        ". Official cost: " + sentence(f.cost) + "." + citizenFiles,
+        ". Official cost: " + sentence(f.cost) + ". File only on " + f.official_label + "." + citizenFiles,
       officialBtn(f) + guideBtn(f));
   }
   sel.addEventListener("change", render);

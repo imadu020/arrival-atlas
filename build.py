@@ -11,7 +11,7 @@ import json, os, datetime
 
 BASE = "https://arrival-atlas.pages.dev"
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CHECKED = "4 December 2026"
+CHECKED = "23 December 2026"
 BUILD_DATE = datetime.date.today().isoformat()  # sitemap lastmod + schema dateModified for this rebuild
 INDEXNOW_KEY = "98690a281261e1d07929251c68a59e48"
 ACCENT = "#0066FF"
@@ -593,7 +593,7 @@ CHANGES = [
 ]
 
 HOME_FAQ = [
- ("What is a digital arrival card?", "It is the online replacement for the paper arrival card you used to fill in on the plane. A growing list of countries — Thailand, Malaysia, India, Indonesia and more — now want it filed online before you arrive, inside a short window of 1 to 7 days. It is a declaration about you and your trip, not a visa."),
+ ("What is a digital arrival card?", "It is the online replacement for the paper arrival card you used to fill in on the plane. A growing list of countries — Thailand, Malaysia, India, Indonesia and more — now want it filed online before you arrive, inside a short window — most open 1 to 7 days before arrival, Jamaica up to 30 days, and three have no fixed window. It is a declaration about you and your trip, not a visa."),
  ("Are arrival cards really free?", "Yes — every official arrival form on this site is free, with one honest exception: Aruba's form is free but its official portal also collects a US$20 sustainability fee from most air visitors. If any other site asks you to pay for an arrival form, you are on an unofficial site."),
  ("Why do the windows matter so much?", "Because most forms cannot be filed early. Thailand, Malaysia, Singapore, India and others only accept filings inside the last 3 days before arrival, and New Zealand only inside the last 24 hours before your trip starts. File too early and the form rejects you; forget, and you are completing it in the arrivals hall. Our checker works out your exact window from your arrival date."),
  ("Is an arrival card the same as a visa or an ETA?", "No. A visa or travel authorisation (ESTA, ETIAS, UK ETA) is permission to travel, arranged first. An arrival card is a declaration you file afterwards, close to the trip, about this specific journey and what you are bringing. Many trips need both — our sister site ETA Atlas covers the authorisations."),
@@ -757,6 +757,44 @@ def icon(name, size=20):
 
 NAV = [("All Forms", "/forms/"), ("Which Countries", "/which-countries-require-arrival-card/"),
        ("Tools", "/tools/"), ("Official Links", "/official-links/"), ("FAQ", "/faq/")]
+NAV_DROPDOWNS = {
+ "All Forms": [("list", "All Forms", "/forms/", "Every verified form by country."),
+               ("compass", "Which Countries", "/which-countries-require-arrival-card/", "Who requires a form — master list."),
+               ("list", "Compare All Forms", "/compare/", "Windows, costs, official sites."),
+               ("list", "Compare Countries", "/compare-countries/", "Pick 2–3 side by side."),
+               ("list", "Card Types", "/arrival-card-types/", "Digital, paper, ED, e-Ticket."),
+               ("shield", "Official Links", "/official-links/", "One government address each.")],
+ "Which Countries": [("compass", "Which Countries", "/which-countries-require-arrival-card/", "Answer in 10 seconds + table."),
+               ("list", "All Forms", "/forms/", "Filter by region, type, cost."),
+               ("list", "Compare Countries", "/compare-countries/", "Exact facts side by side."),
+               ("compass", "Transit & Layover", "/transit-layover/", "Airside or entering?"),
+               ("help", "Dual Citizens", "/dual-citizens/", "Citizen rule per form."),
+               ("shield", "Airline Check-In", "/airline-check-in/", "Proof to show at check-in.")],
+ "Tools": [("calendar", "When to File", "/tools/when-to-file/", "Exact first filing day."),
+               ("shield", "Scam Checker", "/tools/scam-checker/", "Test any website address."),
+               ("calendar", "Multi-Leg Planner", "/multi-leg-planner/", "Up to 6 stops, every window."),
+               ("list", "Trip Checklist", "/tools/checklist/", "Printable filing schedule."),
+               ("list", "Document Checklist", "/document-checklist/", "Have-ready list, tick + print."),
+               ("calendar", "Deadline Countdown", "/deadline-countdown/", "Days to window open/close."),
+               ("help", "Fix My Form", "/fix-my-form/", "Edit, correct, re-file."),
+               ("help", "Forgot Arrival Card", "/forgot-arrival-card/", "Next step by country.")],
+ "Official Links": [("shield", "Official Links", "/official-links/", "Government domains + windows."),
+               ("shield", "Scam Checker", "/tools/scam-checker/", "Copycat verdict in seconds."),
+               ("compass", "Which Countries", "/which-countries-require-arrival-card/", "Verified master list."),
+               ("help", "Forgot your card?", "/forgot-arrival-card/", "File now, official site."),
+               ("shield", "Airline Check-In", "/airline-check-in/", "Show your confirmation."),
+               ("help", "Fix My Form", "/fix-my-form/", "Correct a mistake safely.")],
+ "FAQ": [("help", "FAQ", "/faq/", "Short answers, checked facts."),
+               ("help", "Arrival Card vs Visa", "/arrival-card-vs-visa/", "Three documents, three clocks."),
+               ("shield", "Common Mistakes", "/common-mistakes/", "Avoid the real errors."),
+               ("list", "Family & Group", "/family-group-filing/", "How many forms?"),
+               ("calendar", "Departure & Customs", "/departure-and-customs-forms/", "Exit + customs + health."),
+               ("calendar", "What Changed", "/changes/", "Dated, sourced log.")],
+ "Scam Checker": [("shield", "Scam Checker", "/tools/scam-checker/", "Test any website address."),
+               ("shield", "Official Links", "/official-links/", "The real government domains."),
+               ("help", "Forgot your card?", "/forgot-arrival-card/", "File now, official site."),
+               ("help", "Fix My Form", "/fix-my-form/", "Paid a copycat? Start here.")],
+}
 TOOLS = [
     ("calendar", "When to File", "/tools/when-to-file/", "Find your filing dates and set a reminder."),
     ("shield", "Scam Checker", "/tools/scam-checker/", "Check a website against official domains."),
@@ -770,7 +808,7 @@ FIGMA_QUESTIONS = [
     ("Is every arrival card free?", f"{len(FORMS) - 1} of the {len(FORMS)} cards here are free. Aruba is a US$20 exception."),
 ]
 REQ_LABEL = {"required": "Required", "optional": "Optional — faster", "pilot": "Pilot — rolling out"}
-ASSET_V = "figma23dec-feat1"
+ASSET_V = "lock23dec-v1"
 
 def head(title, desc, path, extra="", robots="index, follow", canonical=True):
     canonical_tag = f'<link rel="canonical" href="{BASE}{path}">' if canonical else ""
@@ -831,12 +869,29 @@ def header(current):
         if href == "/forms/" and current.startswith("/forms/"):
             return True
         return href == current
+    def drop_items(label):
+        return "".join(
+            f'<a href="{href}" class="nav-drop-item" role="menuitem"><span class="tool-icon">{icon(ic, 18)}</span>'
+            f'<span><strong>{esc(t)}</strong><small>{esc(x)}</small></span>{icon("arrow", 15)}</a>'
+            for ic, t, href, x in NAV_DROPDOWNS.get(label, []))
     links = "".join(
-        f'<a href="{href}" class="nav-link{" is-active" if is_active(href) else ""}"'
-        f'{" aria-current=\"page\"" if is_active(href) else ""}>{label}</a>'
+        f'<div class="nav-item"><a href="{href}" class="nav-link{" is-active" if is_active(href) else ""}"'
+        f'{" aria-current=\"page\"" if is_active(href) else ""} aria-haspopup="true" aria-expanded="false">'
+        f'{label}{icon("chevron", 14)}</a>'
+        f'<div class="nav-dropdown" role="menu" aria-label="{esc(label)} functions">{drop_items(label)}</div></div>'
         for label, href in NAV)
-    mobile = "".join(
-        f'<a href="{href}">{label}{icon("arrow", 16)}</a>' for label, href in NAV)
+    def mobile_item(label, href):
+        subs = "".join(
+            f'<a href="{h}" class="mobile-sub-link"><span class="tool-icon">{icon(ic, 17)}</span>'
+            f'<span><strong>{esc(t)}</strong><small>{esc(x)}</small></span></a>'
+            for ic, t, h, x in NAV_DROPDOWNS.get(label, []))
+        return (f'<div class="mobile-item"><div class="mobile-item-row">'
+                f'<a href="{href}" class="mobile-main-link">{label}</a>'
+                f'<button type="button" class="mobile-expand" aria-expanded="false" '
+                f'aria-label="Show {esc(label)} functions">{icon("chevron", 18)}</button></div>'
+                f'<div class="mobile-sub" hidden>{subs}</div></div>')
+    mobile = "".join(mobile_item(label, href) for label, href in NAV)
+    scam_drop = drop_items("Scam Checker")
     return f"""<body>
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header">
@@ -844,7 +899,8 @@ def header(current):
     {brand()}
     <nav aria-label="Main navigation" class="main-nav">{links}</nav>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">{icon("menu")}</button>
-    <a href="/tools/scam-checker/" class="scam-pill">{icon("shield", 17)} Scam Checker</a>
+    <div class="nav-item scam-item"><a href="/tools/scam-checker/" class="scam-pill" aria-haspopup="true" aria-expanded="false">{icon("shield", 17)} Scam Checker{icon("chevron", 14)}</a>
+    <div class="nav-dropdown nav-dropdown-right" role="menu" aria-label="Scam Checker functions">{scam_drop}</div></div>
   </div>
   <nav id="mobile-nav" aria-label="Mobile navigation" class="shell mobile-nav" hidden>{mobile}</nav>
 </header>
@@ -859,14 +915,20 @@ def footer(ads=True, show=True):
     ads_script = f'<script src="/assets/js/ads.js?v={ASSET_V}" defer></script>' if ads else ''
     links = "".join(
         f'<a href="{href}">{label}</a>' for label, href in [
+            ("All forms", "/forms/"), ("Compare", "/compare/"), ("Trip plans", "/trips/"),
+            ("Tools", "/tools/"), ("When to file", "/tools/when-to-file/"),
+            ("Arrival card vs visa", "/arrival-card-vs-visa/"),
+            ("Forgot your card?", "/forgot-arrival-card/"),
+            ("Which countries?", "/which-countries-require-arrival-card/"),
+            ("Official links", "/official-links/"), ("What changed", "/changes/"),
             ("Card Types", "/arrival-card-types/"), ("Transit & Layover", "/transit-layover/"),
             ("Family & Group", "/family-group-filing/"), ("Common Mistakes", "/common-mistakes/"),
             ("Departure & Customs", "/departure-and-customs-forms/"),
-            ("Changes", "/changes/"), ("FAQ", "/faq/"), ("About", "/about/"),
-            ("Privacy", "/privacy/"), ("Design system", "/design-system/")])
+            ("FAQ", "/faq/"), ("About", "/about/"), ("Privacy", "/privacy/"),
+            ("All our websites", "/about/#all-our-websites")])
     return f"""<footer class="site-footer">
   <div class="shell foot-in">
-    <div class="foot-brand">{brand()}<p class="foot-note">Free checker. No account. No passport data.</p></div>
+    <div class="foot-brand">{brand()}<p class="foot-note">Free checker. No account. No passport data. Facts checked {CHECKED}.</p></div>
     <nav aria-label="Footer" class="foot-nav">{links}</nav>
   </div>
 </footer>
@@ -879,11 +941,11 @@ def footer(ads=True, show=True):
 # Ads: real Adsterra slots in Figma placeholder positions. Codes untouched
 # in assets/js/ads.js; loader labels on fill, reserved height in CSS.
 def ad_native():
-    return '<aside class="ad-slot" data-slot="native" aria-label="Advertisement"><span class="ad-label">Advertisement</span></aside>\n'
+    return '<aside class="ad-slot" data-slot="native" aria-label="Advertisement"></aside>\n'
 def ad_300(slot="results"):
-    return f'<aside class="ad-slot" data-slot="{slot}" aria-label="Advertisement"><span class="ad-label">Advertisement</span></aside>\n'
+    return f'<aside class="ad-slot" data-slot="{slot}" aria-label="Advertisement"></aside>\n'
 def ad_728():
-    return '<aside class="ad-slot" data-slot="page-top" aria-label="Advertisement"><span class="ad-label">Advertisement</span></aside>\n'
+    return '<aside class="ad-slot" data-slot="page-top" aria-label="Advertisement"></aside>\n'
 def ad_end():
     return '<div class="ad-end">' + ad_728() + ad_300("page-bottom") + '</div>\n'
 
@@ -896,8 +958,9 @@ def faq_rows(items):
 def faq_html(items, level=3):
     return faq_rows(items)
 
-def section(title, inner):
-    return f'<section class="section"><h2 class="section-title">{esc(title)}</h2>{inner}</section>'
+def section(title, inner, sid=""):
+    id_attr = f' id="{sid}"' if sid else ""
+    return f'<section class="section"{id_attr}><h2 class="section-title">{esc(title)}</h2>{inner}</section>'
 
 def panel(title, tag, sub, inner, crumb=""):
     tag_html = f'<p class="page-tag">{esc(tag)}</p>' if tag else ""
@@ -913,7 +976,10 @@ def badge(text, kind="neutral"):
     return f'<span class="badge badge-{kind}">{text}</span>'
 
 def cost_short(f):
-    return "Free" if f["cost"] == "Free" else "Form free + US$20 sustainability fee"
+    # Full official cost text (Aruba fee conditions included) for tables/board.
+    return f["cost"]
+def cost_compact(f):
+    return "Free" if f["cost"] == "Free" else "Form free + US$20 fee"
 
 def cost_badge(f):
     if f["cost"] == "Free":
@@ -921,10 +987,22 @@ def cost_badge(f):
     return badge("US$20 fee", "early")
 
 def window_short(f):
+    slug = f["slug"]
+    if slug == "new-zealand-nztd":
+        return "Within 24 hours before your trip starts"
+    if slug == "maldives-imuga":
+        return "No earlier than 96 hours before your flight"
+    if slug in ("india-e-arrival", "philippines-etravel", "cuba-dviajeros",
+                "barbados-travel-form", "papua-new-guinea-pngdac"):
+        return "Within 72 hours before arrival"
+    if slug == "curacao-di-card":
+        return "Within 7 days before departure"
+    if slug == "dominican-republic-eticket":
+        return "Entry + exit · before check-in"
+    if slug == "laos-ldif":
+        return "Within 3 days · entry + exit"
     if f["window_days"] is None:
         return "No fixed window"
-    if f["slug"] == "new-zealand-nztd":
-        return "Within 24 hours"
     return f'Within {f["window_days"]} days'
 
 def card_type(f):
@@ -956,19 +1034,37 @@ def official_box(f, with_country=False):
     head_line = ""
     if with_country:
         head_line = (f'<p class="official-country"><span aria-hidden="true">{flag(f)}</span> '
-                     f'<strong>{esc(f["country"])}</strong> · {esc(f["name"])}</p>')
+                     f'<strong>{esc(f["country"])}</strong> · {esc(f["name"])} · {esc(f["region"])}</p>')
     badge_text = "Official · Free" if f["cost"] == "Free" else "Official · US$20 fee"
     return f"""<div class="card official-box">
 {head_line}{badge(icon("shield", 15) + " " + badge_text, "official")}
 <strong class="domain">{esc(f["official_label"])}</strong>
+<p class="muted">Window: {esc(f["window_text"])} · {esc(cost_short(f))}</p>
 <p class="muted">Checked on: {esc(f.get("checked", CHECKED))} · {esc(f["operator"])}</p>
+<p class="muted">File only on this exact address. {"The US$20 sustainability fee inside this portal is the only official charge." if f["cost"] != "Free" else "A payment step for the form means you are on a copycat site."}</p>
 <div>{official_button(f)}</div>
 </div>"""
 
+SEARCH_ALIASES = {
+ "thailand-tdac": "tailand thailnd tdac tm6", "malaysia-mdac": "malasia malayasia mdac",
+ "singapore-sgac": "singapor singpore sgac sg arrival", "indonesia-all-indonesia": "indoneisa bali all indonesia",
+ "philippines-etravel": "philipines phillippines etravel e-travel", "cambodia-e-arrival": "cambodai cea e-arrival",
+ "taiwan-twac": "taiwn twac", "south-korea-e-arrival": "korea corea keta e-arrival",
+ "japan-visit-japan-web": "japn visit japan web vjw", "china-arrival-card": "chian china arrival",
+ "india-e-arrival": "indai e-arrival oci", "vietnam-pai": "vietanm viet nam pai pre-arrival",
+ "maldives-imuga": "maldivs imuga traveller declaration", "laos-ldif": "lao ldif",
+ "new-zealand-nztd": "new zealnd nztd nzealand traveller declaration",
+ "papua-new-guinea-pngdac": "papua png pngdac new guinea", "cuba-dviajeros": "dviajeros d viajeros havana",
+ "dominican-republic-eticket": "dominican eticket e-ticket punta cana",
+ "aruba-ed-card": "trip aruba ed card edcard", "curacao-di-card": "curacao curasao di card",
+ "barbados-travel-form": "barbadoes barbados travel form",
+ "jamaica-c5": "jamacia jamaica c5 enterjamaica",
+}
 def country_card(f):
-    return f"""<a href="/forms/{f["slug"]}/" class="card country-card" data-search="{esc((f["country"] + " " + f["name"] + " " + f["full"] + " " + f["region"] + " " + card_type(f)[0]).lower())}">
+    paid = "paid" if f["cost"] != "Free" else "free"
+    return f"""<a href="/forms/{f["slug"]}/" class="card country-card" data-region="{esc(f["region"])}" data-type="{esc(card_type(f)[0])}" data-cost="{paid}" data-req="{esc(f["req"])}" data-search="{esc((f["country"] + " " + f["name"] + " " + f["full"] + " " + f["region"] + " " + card_type(f)[0] + " " + SEARCH_ALIASES.get(f["slug"], "")).lower())}">
 <span class="flag-tile" aria-hidden="true">{flag(f)}</span>
-<span class="country-main"><strong class="country-name">{esc(f["country"])}</strong><span class="country-sub">{esc(f["name"])} · {esc(cost_short(f))}</span><span class="country-sub country-type">{esc(card_type(f)[0])}</span></span>
+<span class="country-main"><strong class="country-name">{esc(f["country"])}</strong><span class="country-sub">{esc(f["name"])} · {esc(cost_compact(f))} · {esc(f["region"])}</span><span class="country-sub country-type">{esc(REQ_LABEL[f["req"]])} · {esc(window_short(f))}</span></span>
 <span class="arrow-circle">{icon("arrow", 17)}</span></a>"""
 
 def country_cards(forms):
@@ -992,7 +1088,11 @@ def forms_data_js():
           "checked": f.get("checked", CHECKED), "operator": f["operator"],
           "type": card_type(f)[0], "covers": card_type(f)[1], "direction": card_type(f)[2],
           "family": FAMILY_NOTE.get(f["slug"], FAMILY_DEFAULT),
-          "transit": TRANSIT_NOTE.get(f["slug"], TRANSIT_DEFAULT)}
+          "transit": TRANSIT_NOTE.get(f["slug"], TRANSIT_DEFAULT),
+          "need": f["need"], "status": f["status"], "status_line": f["status_line"],
+          "who": f["who"], "since": f["since"],
+          "edit": EDIT_NOTE.get(f["slug"], EDIT_DEFAULT),
+          "fallback": FORGOT_TIER.get(f["slug"], FORGOT_DEFAULT)[1]}
          for f in FORMS]) + ";</script>\n")
 
 # Schema helpers (unchanged intent)
@@ -1103,6 +1203,39 @@ def atlas_art():
 </svg>"""
 
 # ---------------------------------------------------------------- pages
+def board_html():
+    rows = "".join(
+        f'<tr><th scope="row"><a href="/forms/{f["slug"]}/" class="table-country"><span aria-hidden="true">{flag(f)}</span>{esc(f["country"])}</a></th>'
+        f'<td>{esc(f["name"])}</td><td>{esc(REQ_LABEL[f["req"]])}</td><td>{esc(f["window_text"])}</td><td>{esc(cost_short(f))}</td></tr>'
+        for f in FORMS)
+    return (f'<div class="card table-card"><div class="table-scroll"><table class="data-table responsive">'
+            f'<thead><tr><th scope="col">Country</th><th scope="col">Form</th><th scope="col">Status</th>'
+            f'<th scope="col">Filing window</th><th scope="col">Official cost</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div></div>'
+            f'<p class="muted">Facts checked {CHECKED}. <a href="/forms/">All forms</a> · <a href="/compare/">Compare</a></p>')
+
+def latest_changes_html():
+    items = "".join(
+        f'<article class="card change-item"><p class="change-date">{esc(d)}</p><h3>{esc(t)}</h3><p>{esc(b)}</p><p class="src">Source: {esc(src)}</p></article>'
+        for d, t, b, src in CHANGES[:4])
+    return f'<div class="change-list">{items}</div><div><a class="btn btn-secondary" href="/changes/">See every change {icon("arrow", 17)}</a></div>'
+
+def how_it_works_html():
+    steps = [("1 · Check", "Pick destination + landing date. We name the form and your exact filing window."),
+             ("2 · Wait for the window", "Most forms open 1–7 days before arrival (Jamaica 30). Filing early is impossible — set the reminder."),
+             ("3 · File officially — free", "File on the one government address. We never file forms or charge anything.")]
+    cells = "".join(f'<div class="quick-item"><p class="quick-q">{esc(q)}</p><p class="muted">{esc(a)}</p></div>' for q, a in steps)
+    return f'<div class="card quick-card"><div class="quick-grid how-grid">{cells}</div></div>'
+
+def extra_tool_cards():
+    extra = [("help", "Arrival Card vs Visa", "/arrival-card-vs-visa/", "Three documents, three clocks — which order to sort them."),
+             ("list", "Compare Countries", "/compare-countries/", "Pick 2–3 countries. Exact facts side by side."),
+             ("calendar", "Multi-Leg Planner", "/multi-leg-planner/", "Every stop, every window, in filing order.")]
+    cards = "".join(
+        f'<a href="{href}" class="card tool-card"><div class="tool-top"><span class="tool-icon">{icon(ic)}</span>{icon("arrow", 17)}</div>'
+        f'<div><h3>{esc(t)}</h3><p>{esc(x)}</p></div></a>' for ic, t, href, x in extra)
+    return f'<div class="tools-grid">{cards}</div>'
+
 def page_home():
     title = "Digital Arrival Cards: TDAC, MDAC, SGAC — Free Checker"
     desc = f"Which digital arrival card do you need? TDAC, MDAC, SG Arrival Card and {len(FORMS) - 3} more — your exact filing window and the one official free site. No account."
@@ -1131,14 +1264,31 @@ def page_home():
   {country_cards(FORMS[:3])}
 </section>
 {ad_300("results")}
-{section("Travel tools", tool_cards())}
-{section("Frequently asked questions", faq_rows(FIGMA_QUESTIONS[:3]))}
-{ad_end()}
-<section class="section" id="my-trips" hidden>
+<section class="card official-box" aria-label="Scam alert">
+<h2 class="section-title">Scam alert</h2>
+<p class="muted">Thai Immigration measured at least 10% of arrivals registering through fraudulent TDAC sites in March 2026. Every form here is free on its official site (Aruba US$20 fee excepted) — test any website before you trust it.</p>
+<div><a class="btn btn-secondary" href="/tools/scam-checker/">Use Scam Checker {icon("arrow", 17)}</a></div>
+</section>
+{section("Arrivals board — all " + str(len(FORMS)) + " forms", board_html())}
+{section("Latest changes", latest_changes_html())}
+{section("How it works", how_it_works_html())}
+{section("Travel tools", tool_cards() + extra_tool_cards())}
+<p class="muted">Checker privacy: it runs in your browser, asks for no passport details, and stores nothing until you tap Save trip.</p>
+{section("Frequently asked questions", faq_rows([(q, esc(a)) for q, a in HOME_FAQ]))}
+<section class="section" id="my-trips">
   <h2 class="section-title">My trips</h2>
-  <p class="muted" id="mt-empty">No saved trips yet.</p>
+  <p class="muted">Save a destination and landing date: My trips builds its filing checklist — form, official address, window-open day — with a printable <a href="/pack/">trip pack</a> and calendar file. Saved on this device only; clearing browser data deletes them.</p>
+  <p class="muted" id="mt-empty">No saved trips yet — run the checker above and tap Save trip.</p>
   <div id="mt-list" class="timeline-list"></div>
 </section>
+{ad_end()}
+<section class="card official-box">
+<h2 class="section-title">Land with your arrival form already filed — free.</h2>
+<p class="muted">Pick your destination and landing date. Confirm on the official site before you travel — rules change.</p>
+<div><a class="btn btn-primary" href="#checker">Check your trip {icon("arrow", 17)}</a></div>
+</section>
+{sisters()}
+{directory()}
 </div>
 </main>
 {footer()}
@@ -1171,9 +1321,18 @@ def page_forms_index():
     for f in FORMS:
         if f["region"] not in regions:
             regions.append(f["region"])
-    chips = "".join(f'<button type="button" class="chip-btn" data-region="{esc(r)}">{esc(r)}</button>' for r in regions)
+    chips = "".join(f'<button type="button" class="chip-btn" data-filter="region" data-value="{esc(r)}">{esc(r)}</button>' for r in regions)
+    types = []
+    for f in FORMS:
+        if card_type(f)[0] not in types:
+            types.append(card_type(f)[0])
+    type_chips = "".join(f'<button type="button" class="chip-btn" data-filter="type" data-value="{esc(t)}">{esc(t)}</button>' for t in types)
     inner = f"""{search_block()}
-<div class="chips" id="region-chips"><button type="button" class="chip-btn is-selected" data-region="">All regions</button>{chips}</div>
+<p class="muted">{len(FORMS)} verified forms · status, exact window and official cost on every card · facts checked {CHECKED}.</p>
+<div class="chips filter-chips" role="group" aria-label="Filter by region"><button type="button" class="chip-btn is-selected" data-filter="region" data-value="">All regions</button>{chips}</div>
+<div class="chips filter-chips" role="group" aria-label="Filter by type"><button type="button" class="chip-btn is-selected" data-filter="type" data-value="">All types</button>{type_chips}</div>
+<div class="chips filter-chips" role="group" aria-label="Filter by cost"><button type="button" class="chip-btn is-selected" data-filter="cost" data-value="">Free + paid</button><button type="button" class="chip-btn" data-filter="cost" data-value="free">Free</button><button type="button" class="chip-btn" data-filter="cost" data-value="paid">Paid fee</button></div>
+<p class="muted" id="forms-count" aria-live="polite"></p>
 <div class="cards-3" id="forms-grid">{''.join(cards)}</div>
 <section class="card official-box">
 <h2 class="section-title">Can't find your country?</h2>
@@ -1183,11 +1342,13 @@ def page_forms_index():
 </section>
 {ad_end()}
 <script>
-(function(){{var q=document.getElementById('site-search'),grid=document.getElementById('forms-grid'),chips=document.querySelectorAll('#region-chips .chip-btn'),region='';
-function apply(){{var v=(q.value||'').toLowerCase();grid.querySelectorAll('.country-card').forEach(function(c){{var t=c.getAttribute('data-search');var ok=(!v||t.indexOf(v)!==-1)&&(!region||t.indexOf(region.toLowerCase())!==-1);c.style.display=ok?'':'none';}});}}
+(function(){{var q=document.getElementById('site-search'),grid=document.getElementById('forms-grid'),count=document.getElementById('forms-count'),state={{region:'',type:'',cost:''}};
+function apply(){{var v=(q.value||'').toLowerCase().trim(),shown=0,active=!!(v||state.region||state.type||state.cost);
+grid.querySelectorAll('.country-card').forEach(function(c){{var ok=(!v||c.getAttribute('data-search').indexOf(v)!==-1)&&(!state.region||c.getAttribute('data-region')===state.region)&&(!state.type||c.getAttribute('data-type')===state.type)&&(!state.cost||c.getAttribute('data-cost')===state.cost);c.style.display=ok?'':'none';if(ok)shown++;}});
+grid.querySelectorAll('.ad-slot').forEach(function(a){{a.style.display=active?'none':'';}});
+if(count)count.textContent=shown+' of '+grid.querySelectorAll('.country-card').length+' forms shown';}}
 q.addEventListener('input',apply);
-chips.forEach(function(ch){{ch.addEventListener('click',function(){{chips.forEach(function(x){{x.classList.remove('is-selected');}});ch.classList.add('is-selected');region=ch.getAttribute('data-region');
-apply();}});}});}})();
+document.querySelectorAll('.filter-chips .chip-btn').forEach(function(ch){{ch.addEventListener('click',function(){{var g=ch.getAttribute('data-filter');document.querySelectorAll('.filter-chips .chip-btn[data-filter="'+g+'"]').forEach(function(x){{x.classList.remove('is-selected');}});ch.classList.add('is-selected');state[g]=ch.getAttribute('data-value');apply();}});}});apply();}})();
 </script>"""
     body = header("/forms/") + panel("All forms", "Form directory", f"Search {len(FORMS)} verified arrival forms.", inner) + footer()
     extra = (itemlist_schema("Digital arrival cards by country", [(f["country"] + " — " + f["name"], "/forms/" + f["slug"] + "/") for f in FORMS])
@@ -1201,24 +1362,36 @@ def directory_table(forms, native_after=9):
         rows.append(f"""<tr>
 <th scope="row"><a href="/forms/{f["slug"]}/" class="table-country"><span aria-hidden="true">{flag(f)}</span>{esc(f["country"])} {icon("arrow", 14)}</a></th>
 <td>{esc(f["name"])}</td>
-<td>{cost_badge(f)}</td>
-<td>{esc(window_short(f))}</td>
+<td>{esc(REQ_LABEL[f["req"]])}</td>
+<td>{esc(f["window_text"])}</td>
+<td>{esc(cost_short(f))}</td>
 <td><a href="{esc(f["official"])}" target="_blank" rel="noopener" class="table-domain">{esc(f["official_label"])}{icon("external", 15)}</a></td>
 </tr>""")
         if i + 1 == native_after:
-            rows.append(f'<tr class="ad-row"><td colspan="5">{ad_native()}</td></tr>')
+            rows.append(f'<tr class="ad-row"><td colspan="6">{ad_native()}</td></tr>')
     return f"""<div class="card table-card"><div class="table-scroll">
 <table class="data-table responsive">
-<thead><tr><th scope="col">Country</th><th scope="col">Form</th><th scope="col">Cost</th><th scope="col">Filing window</th><th scope="col">Official domain</th></tr></thead>
+<thead><tr><th scope="col">Country</th><th scope="col">Form</th><th scope="col">Status</th><th scope="col">Filing window</th><th scope="col">Official cost</th><th scope="col">Official domain</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div></div>"""
 
 def page_which_countries():
     title = "Which Countries Require a Digital Arrival Card in 2026?"
     desc = f"The {len(FORMS)}-country master list: Thailand TDAC, Malaysia MDAC, Singapore SGAC and more — free official forms, filing windows, transit and scam warnings."
-    inner = f"""{directory_table(FORMS, native_after=10)}
-<p class="muted">{len(FORMS)} verified forms. Aruba's form is free; its portal collects a US$20 sustainability fee. Confirm on the official site before you travel.</p>
+    mined = [
+        ("Thailand, Malaysia or Singapore first?", 'All three open 3 days before arrival including the arrival/submission day. <a href="/forms/thailand-tdac/">TDAC</a> · <a href="/forms/malaysia-mdac/">MDAC</a> · <a href="/forms/singapore-sgac/">SGAC</a>'),
+        ("Which window is longest?", 'Jamaica C5: up to 30 days before arrival. <a href="/forms/jamaica-c5/">Jamaica guide</a>'),
+        ("Which is shortest?", 'New Zealand NZTD: within 24 hours before your trip starts. <a href="/forms/new-zealand-nztd/">NZTD guide</a>'),
+        ("Any form with no fixed window?", 'Japan, China and Dominican Republic. <a href="/compare/">Compare all windows</a>'),
+        ("Brazil?", 'No official digital arrival card portal found (checked 20 December 2026). Do not pay for one. <a href="/official-links/">Official links</a>'),
+    ]
+    inner = f"""<div class="card official-box"><h2 class="section-title">Answer in 10 seconds</h2>
+<p class="muted">{len(FORMS)} countries in our verified set require (or strongly expect) a digital arrival form. Official forms are free — Aruba's portal collects a US$20 sustainability fee. Most windows open only days before travel, so filing too early fails.</p></div>
+{directory_table(FORMS, native_after=10)}
+<p class="muted">{len(FORMS)} verified forms · facts checked {CHECKED}. Confirm on the official site before you travel.</p>
 {ad_300("results")}
-{section("Frequently asked questions", faq_rows(WHICH_FAQ))}
+{section("Quick answers", faq_rows(mined))}
+{section("Frequently asked questions", faq_rows([(q, esc(a)) for q, a in WHICH_FAQ]))}
+<div class="related-row"><a class="btn btn-secondary" href="/forms/">All Forms</a><a class="btn btn-secondary" href="/compare-countries/">Compare Countries</a><a class="btn btn-secondary" href="/forgot-arrival-card/">Forgot your card?</a></div>
 {ad_end()}"""
     body = header("/which-countries-require-arrival-card/") + panel(
         "Which countries?", "Form directory", f"{len(FORMS)} verified arrival forms. Free official links.", inner) + footer()
@@ -1243,8 +1416,15 @@ def page_compare():
 <table class="data-table responsive">
 <thead><tr><th scope="col">Country</th><th scope="col">Form</th><th scope="col">Status</th><th scope="col">Filing window</th><th scope="col">Cost</th><th scope="col">Official domain</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div></div>
-<p class="muted">Windows and costs checked against official sources. Confirm on the official site before you travel.</p>
-<div class="related-row"><a class="btn btn-secondary" href="/which-countries-require-arrival-card/">Which Countries</a>
+<p class="muted">Windows and costs checked {CHECKED} against official sources. Confirm on the official site before you travel.</p>
+{section("The three rules that keep you safe", faq_rows([
+    ("1 · The window is the product", "Most forms open only days before arrival — a site offering to file yours weeks ahead, guaranteed, cannot do what it promises."),
+    ("2 · Free is the tell", "Every form here is free on its official site. Aruba's portal also collects a genuine US$20 sustainability fee — the only official charge in this table."),
+    ("3 · None of them is a visa", 'An arrival form never replaces a visa or travel authorisation. <a href="/arrival-card-vs-visa/">Arrival card vs visa</a>'),
+]))}
+{ad_300("results")}
+{section("Big destinations with no online arrival form", '<div class="card official-box"><p class="muted">The United States, United Kingdom and Schengen area run no traveller-filed arrival form — ESTA, UK ETA and EES are authorisations and border records, covered by <a href="https://eta-atlas.pages.dev" target="_blank" rel="noopener">ETA Atlas</a>. Australia still hands out a paper incoming passenger card. Brazil: no official digital arrival card portal found (checked 20 December 2026). If a site sells you an arrival form for these, close it.</p></div>')}
+<div class="related-row"><a class="btn btn-secondary" href="/compare-countries/">Compare 2–3 Countries</a><a class="btn btn-secondary" href="/which-countries-require-arrival-card/">Which Countries</a>
 <a class="btn btn-secondary" href="/tools/when-to-file/">When to File</a></div>
 {ad_end()}"""
     body = header("/compare/") + panel("Compare arrival cards", "Form directory",
@@ -1256,27 +1436,31 @@ def page_compare():
 def page_official_links():
     title = "Arrival Card Official Sites by Country — Free, No Fee (2026)"
     desc = f"Official arrival card sites by country: TDAC, MDAC, Singapore, Cuba, Aruba, Curaçao + {len(FORMS) - 6} more. Free government links and filing windows."
-    boxes = []
-    for i, f in enumerate(FORMS):
-        boxes.append(official_box(f, with_country=True))
-        if i + 1 == 6:
-            boxes.append(ad_native())
-        if i + 1 == 12:
-            boxes.append(ad_300("results"))
+    half = (len(FORMS) + 1) // 2
+    boxes1 = "".join(official_box(f, with_country=True) for f in FORMS[:half])
+    boxes2 = "".join(official_box(f, with_country=True) for f in FORMS[half:])
     inner = f"""{search_block()}
-<div class="grid-2" id="official-grid">{''.join(boxes)}</div>
+<p class="muted">One official government address per form, with its exact window · facts checked {CHECKED}. We are not the government and never ask for passport or payment.</p>
+<div class="grid-2 official-grid">{boxes1}</div>
+{ad_native()}
+<div class="grid-2 official-grid">{boxes2}</div>
+{ad_300("results")}
 <section class="card official-box">
 <h2 class="section-title">Brazil</h2>
-<p class="muted">Brazil has no official digital arrival card portal that we found (checked 20 December 2026). Do not pay a site selling a Brazil arrival card.</p>
+<p class="muted">Brazil is not in our {len(FORMS)} arrival-card countries and we found no official Brazil digital arrival card portal (checked 20 December 2026). Do not pay a site selling a Brazil arrival card — check <a href="https://www.gov.br/mre/pt-br/assuntos/portal-consular/vistos/qgrv-simples-ing-07oct26.pdf" target="_blank" rel="noopener">Brazil's official visa table (gov.br, updated 7 October 2026)</a>.</p>
 </section>
-{section("Copycat signs", faq_rows([
-    ("A similar-looking address", "Match the complete hostname, not just the first words."),
-    ("Payment for a listed free form", "Close the page and open the listed government domain."),
+{section("Five signs you are on a copycat site", faq_rows([
+    ("1 · It asks you to pay for the form", "Every arrival form is free on its official site. Aruba's US$20 fee is charged inside the official TRIP Aruba portal only."),
+    ("2 · The address is almost right", "Look-alike domains add words like online, apply or official around the real name. Match the complete hostname."),
+    ("3 · It promises to file weeks early", "Most windows open 1–7 days before arrival (Jamaica 30). Early filing is rejected, not queued."),
+    ("4 · It sells urgency", "Countdown timers and express processing do not exist on the real systems."),
+    ("5 · It came from an ad", "Type the official address yourself, or start from this page."),
 ]) + f'<div><a href="/tools/scam-checker/" class="btn btn-secondary">Use Scam Checker {icon("arrow", 17)}</a></div>')}
+<div class="related-row"><a class="btn btn-secondary" href="/forms/">All Forms</a><a class="btn btn-secondary" href="/which-countries-require-arrival-card/">Which Countries</a><a class="btn btn-secondary" href="/forgot-arrival-card/">Forgot your card?</a></div>
 {ad_end()}
 <script>
 (function(){{var q=document.getElementById('site-search');q.addEventListener('input',function(){{var v=q.value.toLowerCase();
-document.querySelectorAll('#official-grid .official-box').forEach(function(b){{b.style.display=(!v||b.textContent.toLowerCase().indexOf(v)!==-1)?'':'none';}});}});}})();
+document.querySelectorAll('.official-grid .official-box').forEach(function(b){{b.style.display=(!v||b.textContent.toLowerCase().indexOf(v)!==-1)?'':'none';}});}});}})();
 </script>"""
     body = header("/official-links/") + panel(
         "Official links", "Form directory", "Use the government domain shown for each form.", inner) + footer()
@@ -1313,7 +1497,7 @@ def weekday_table(f):
 <div class="card table-card"><div class="table-scroll">
 <table class="data-table"><thead><tr><th scope="col">You land on</th><th scope="col">Earliest you can file</th><th scope="col">Latest</th></tr></thead>
 <tbody>{rows}</tbody></table></div></div>
-<p class="muted">Count back from the day you land in {esc(f["country"])}, not the day you leave home.</p></section>"""
+<p class="muted">How to read this: find your landing weekday, file on or after the middle column, and no later than arrival day. Count back from the day you land in {esc(f["country"])}, not the day you leave home. Exact dates: <a href="/tools/when-to-file/?form={f["slug"]}">when-to-file calculator</a> · <a href="/deadline-countdown/">deadline countdown</a>.</p></section>"""
 
 def ics_block(f):
     if f.get("open_days", f["window_days"]) is None:
@@ -1330,12 +1514,40 @@ def ics_block(f):
   <button type="button" class="btn btn-primary check-btn fp-ics-btn">{icon("calendar", 18)} Add calendar reminder</button>
 </form>
 <p class="fp-ics-preview verdict-text" aria-live="polite"></p>
-<p class="muted">Rule: {esc(f["window_text"])}.</p>
+<p class="muted">Rule: {esc(f["window_text"])}. The .ics file covers the day your window opens through arrival day — open it to add the reminder. Generated in your browser; nothing is sent anywhere.</p>
 <div class="verdict-actions">
 <button type="button" class="btn btn-secondary fp-copy">Copy reminder</button>
 <span class="muted fp-ics-msg" aria-live="polite"></span>
 <span class="muted fp-copy-msg" aria-live="polite"></span></div>
 </div>"""
+
+def exemption_line(f):
+    import re as _re
+    sents = []
+    for t in [f["who"]] + list(f["notes"]) + [a for q, a in f["faq"]]:
+        sents += _re.split(r"(?<=[.!?])\s+", t)
+    hits = []
+    for sent in sents:
+        low = sent.lower()
+        if "visa-exemption" in low or "visa exemption" in low:
+            continue
+        if _re.search(r"exempt|residents? (use|entering|travelling)|do not file|not required|without clearing|without passing|airside|k-eta|under 8|alien resident|permanent resident|diplomat", low):
+            clean = sent.strip()
+            if clean and clean not in hits and clean != f["who"].strip():
+                hits.append(clean)
+    citizen = (f"Citizens of {f['country']} file this too." if f["citizen"] == "files"
+               else f"Citizens of {f['country']} do not file this form.")
+    if hits:
+        return citizen + " " + " ".join(hits[:2])
+    return citizen + " No other exemption is stated in our verified guide — check the official site before you travel."
+
+def facts_table(f):
+    rows = [("Status", f["status"]), ("Filing window", f["window_text"]),
+            ("Official cost", f["cost"]), ("Since", f["since"]),
+            ("Run by", f["operator"]), ("Region", f["region"])]
+    body = "".join(f'<tr><th scope="row">{esc(k)}</th><td>{esc(v)}</td></tr>' for k, v in rows)
+    return (f'<div class="card table-card"><div class="table-scroll"><table class="data-table responsive">'
+            f'<tbody>{body}</tbody></table></div></div>')
 
 def page_form(f):
     title_name = f["name"] if f["name"].lower().startswith(f["country"].lower()) else f'{f["country"]} {f["name"]}'
@@ -1345,8 +1557,8 @@ def page_form(f):
     title_name = SHORT.get(f["slug"], title_name)
     free_word = " Free" if f["cost"] == "Free" else ""
     title = f'{title_name}: How to Fill{free_word}, When & Official Site'
-    if len(esc(title)) > 62: title = f'{title_name}: When, Cost & Official Site'
-    if len(esc(title)) > 62: title = f'{title_name} — Official Site & Window'
+    if len(title) > 62: title = f'{title_name}: When, Cost & Official Site'
+    if len(title) > 62: title = f'{title_name} — Official Site & Window'
     window_short_text = f["window_text"].split(",")[0].split(" — ")[0].lower()
     desc = (f'How to fill the {title_name}{free_word.lower()}: who must file, when to file '
             f'({window_short_text}), official cost and the one official site.')
@@ -1362,32 +1574,37 @@ def page_form(f):
         t = x.split(". ")[0].split(" — ")[0].split(": ")[0].strip().rstrip(".")
         return t if len(t) <= 72 else t[:69].rsplit(" ", 1)[0] + "…"
     watch = [(watch_title(x), esc(x)) for x in f["notes"]]
-    related = [o for o in FORMS if o["region"] == f["region"] and o["slug"] != f["slug"]][:3]
-    if len(related) < 3:
-        related += [o for o in FORMS if o["slug"] != f["slug"] and o not in related][:3 - len(related)]
+    related = [o for o in FORMS if o["region"] == f["region"] and o["slug"] != f["slug"]]
     badges = (cost_badge(f) + " " + badge(icon("shield", 15) + " Official link verified", "official")
               + " " + badge(esc(window_short(f)), "neutral")
               + " " + badge(esc(REQ_LABEL[f["req"]]), "neutral")
-              + " " + badge(esc(card_type(f)[0]), "neutral"))
+              + " " + badge(esc(card_type(f)[0]), "neutral")
+              + " " + badge(esc(f["region"]), "neutral"))
     japan_note = ""
     if f["slug"] == "japan-visit-japan-web":
         japan_note = '<p class="muted">Official information: services.digital.go.jp/en/visit-japan-web/</p>'
-    inner = f"""<div class="badges-row">{badges}</div>
-<div class="grid-2">{quick_answer(f)}{official_box(f)}</div>
+    inner = f"""<nav class="chips guide-tabs no-print" aria-label="Guide sections">
+<a class="chip-btn" href="#quick-answer">Quick answer</a><a class="chip-btn" href="#dates">Dates</a>
+<a class="chip-btn" href="#steps">Steps</a><a class="chip-btn" href="#mistakes">Mistakes</a>
+<a class="chip-btn" href="#guide-faq">FAQ</a>
+<button type="button" class="chip-btn" onclick="window.print()">{icon("print", 16)} Print one page</button></nav>
+<div class="badges-row">{badges}</div>
+<div class="grid-2" id="quick-answer">{quick_answer(f)}{official_box(f)}</div>
+{section("Facts", facts_table(f))}
 {japan_note}
 {card_type_card(f)}
 {ad_native()}
-{section("Check your exact dates", ics_block(f))}
+{section("Check your exact dates", ics_block(f), sid="dates")}
 {section("What you need", f'<div class="card official-box need-box"><p>{esc(f["need"])}</p><p class="muted">Status: {esc(f["status"])} · Since: {esc(f["since"])} · Run by: {esc(f["operator"])}</p></div>')}
 {section("Who files — and who is exempt", faq_rows([
     ("Visitors", esc(f["who"])),
     ("Citizens of " + f["country"], "Citizens file this too." if f["citizen"] == "files" else "Citizens do not file this form."),
-    ("Residents & exempt categories", esc(f["who"]) if ("resident" in f["who"].lower() or "exempt" in f["who"].lower()) else "Not stated in our verified guide — check the official site before you travel."),
+    ("Residents & exempt categories", esc(exemption_line(f))),
 ]))}
-{section("How to file", f'<ol class="card steps-card">{steps}</ol>')}
+{section("How to file", f'<ol class="card steps-card">{steps}</ol>', sid="steps")}
 {ad_300("results")}
 {weekday_table(f)}
-{section("Watch out", faq_rows(watch))}
+{section("Watch out", faq_rows(watch), sid="mistakes")}
 {section("Family, transit & fixing mistakes", faq_rows([
     ("Family and group travel", esc(FAMILY_NOTE.get(f["slug"], FAMILY_DEFAULT)) + ' <a href="/family-group-filing/">Count your forms</a>'),
     ("Connecting or transiting?", esc(TRANSIT_NOTE.get(f["slug"], TRANSIT_DEFAULT)) + ' <a href="/transit-layover/">Transit checker</a>'),
@@ -1395,9 +1612,18 @@ def page_form(f):
     ("Common mistakes", 'Use your landing date, not your departure date. Check the full hostname before filing. <a href="/common-mistakes/">All common mistakes</a>'),
     ("Do I file on Arrival Atlas?", "No. File on the official government site."),
 ]))}
-{section("Questions", faq_rows([(q, esc(a)) for q, a in f["faq"]]))}
+{section("Questions", faq_rows([(q, esc(a)) for q, a in f["faq"]]), sid="guide-faq")}
 <p class="src">Source: {esc(f["source"])}. Checked on {esc(f.get("checked", CHECKED))}. General information only, not immigration advice — confirm on the official site before you travel.</p>
-{section("Related forms", country_cards(related) + f'<div class="related-row"><a href="/official-links/" class="btn btn-secondary">Official Links</a><a href="/tools/scam-checker/" class="btn btn-secondary">Scam Checker</a></div>')}
+<section class="section"><h2 class="section-title">Next steps</h2>
+<div class="related-row">
+<a href="/tools/when-to-file/?form={f["slug"]}" class="btn btn-secondary">Your exact filing dates</a>
+<a href="/tools/scam-checker/" class="btn btn-secondary">Scam Checker</a>
+<a href="/tools/checklist/" class="btn btn-secondary">Multi-country checklist</a>
+<a href="/document-checklist/" class="btn btn-secondary">Document checklist</a>
+<a href="/arrival-card-vs-visa/" class="btn btn-secondary">Arrival card vs visa</a>
+<a href="/official-links/" class="btn btn-secondary">Official Links</a>
+</div></section>
+{section("More forms in " + f["region"], country_cards(related))}
 {ad_end()}
 <div class="sticky-official no-print"><strong class="sticky-label">{esc(f["name"])} · Official government portal</strong>{official_button(f)}</div>
 <div class="sticky-spacer" aria-hidden="true"></div>
@@ -1408,8 +1634,8 @@ if(navigator.clipboard)navigator.clipboard.writeText(t);var m=document.querySele
 </script>"""
     crumb = f'<a href="/forms/">All forms</a> / {esc(f["name"])}'
     body = header("/forms/") + panel(
-        f["full"], f'{flag(f)} {f["country"]} · {f["name"]}',
-        "Filing window and official government site.", inner, crumb=crumb) + footer()
+        f["full"], f'{flag(f)} {f["country"]} · {f["name"]} · {f["region"]}',
+        f["status_line"], inner, crumb=crumb) + footer()
     extra = (howto_schema(f) + faq_schema(f["faq"]) + web_schema(title, desc, f'/forms/{f["slug"]}/')
              + crumbs_schema([("Home", "/"), ("All Forms", "/forms/"), (f["name"], f'/forms/{f["slug"]}/')]))
     if f.get("open_days", f["window_days"]) is not None:
@@ -1525,16 +1751,16 @@ def page_card_types():
 <th scope="row"><a href="/forms/{f["slug"]}/" class="table-country"><span aria-hidden="true">{flag(f)}</span>{esc(f["country"])} {icon("arrow", 14)}</a></th>
 <td>{esc(f["name"])}</td><td>{esc(t)}</td><td>{esc(" · ".join(covers))}</td><td>{esc(direction)}</td></tr>""")
         if i + 1 == 11:
-            rows.append(f'<tr class="ad-row"><td colspan="5">{ad_300("results")}</td></tr>')
+            rows.append(f'<tr class="ad-row"><td colspan="5">{ad_native()}</td></tr>')
     faq = [("Is an ED card the same as an arrival card?", "Yes. ED (embarkation/disembarkation) card, DI card, landing card and arrival card are local names for the same declaration."),
            ("Is an arrival card an ETA or eVisa?", "No. An ETA or visa is permission to travel or enter, arranged first. The arrival card is a declaration filed close to the trip. Many trips need both."),
            ("Which forms also cover customs or health?", "See the Covers column above: declaration bundles (Indonesia, Philippines, Cuba) and immigration-plus-customs forms (Japan, Barbados, Jamaica) cover more than immigration alone.")]
     inner = f"""<div class="tools-grid type-grid">{cards}</div>
-{ad_native()}
 {section("Every form by type", f'''<div class="card table-card"><div class="table-scroll">
 <table class="data-table responsive">
 <thead><tr><th scope="col">Country</th><th scope="col">Form</th><th scope="col">Type</th><th scope="col">Covers</th><th scope="col">Direction</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div></div>''')}
+{ad_300("results")}
 {section("Questions", faq_rows([(q, esc(a)) for q, a in faq]))}
 <div class="related-row"><a class="btn btn-primary" href="/forms/">All Forms {icon("arrow", 17)}</a>
 <a class="btn btn-secondary" href="/arrival-card-vs-visa/">Arrival Card vs Visa</a>
@@ -1726,28 +1952,58 @@ def page_departure_customs():
 
 def page_tools():
     title = "Free Arrival Card Tools — Scam & Window Checker"
-    desc = "Free arrival-card tools: when-to-file calculator, scam-site checker against the official addresses, and a printable multi-country filing checklist."
-    more = [
-        ("list", "Trip Plans", "/trips/", "Every form on your route, in filing order."),
-        ("calendar", "Compare Forms", "/compare/", "Windows, costs and official sites side by side."),
-        ("help", "Arrival Card vs Visa", "/arrival-card-vs-visa/", "What each document does, and which order to sort them."),
-        ("compass", "Which Countries?", "/which-countries-require-arrival-card/", f"{len(FORMS)} verified arrival forms in one list."),
-        ("list", "Card Types", "/arrival-card-types/", "Digital, paper, ED, e-Ticket — what each card covers."),
-        ("compass", "Transit & Layover", "/transit-layover/", "Airside, entering, or self-transfer — do you file?"),
-        ("list", "Family & Group Filing", "/family-group-filing/", "How many forms for your travellers, children included."),
-        ("shield", "Common Mistakes", "/common-mistakes/", "Real mistakes from every guide, grouped."),
-        ("calendar", "Departure & Customs Forms", "/departure-and-customs-forms/", "Exit, customs and health forms inside arrival cards."),
+    desc = "Free arrival-card tools grouped Check, Plan, Fix, Learn: when-to-file, scam checker, multi-leg planner, compare countries, deadline countdown and more."
+    groups = [
+        ("Check", [("compass", "Arrival Checker", "/#checker", "Destination + landing date → exact window."),
+                   ("calendar", "When to File", "/tools/when-to-file/", "First filing day + calendar reminder."),
+                   ("shield", "Scam Checker", "/tools/scam-checker/", "Test a site against official domains."),
+                   ("compass", "Which Countries?", "/which-countries-require-arrival-card/", f"{len(FORMS)} verified forms in one list."),
+                   ("shield", "Official Links", "/official-links/", "One government address per form."),
+                   ("list", "Compare Countries", "/compare-countries/", "Pick 2–3 countries side by side."),
+                   ("calendar", "Deadline Countdown", "/deadline-countdown/", "Countdown to window open/close + .ics.")]),
+        ("Plan", [("calendar", "Multi-Leg Planner", "/multi-leg-planner/", "Up to 6 stops, windows in order."),
+                  ("list", "Trip Checklist", "/tools/checklist/", "Printable multi-country filing schedule."),
+                  ("list", "Trip Plans", "/trips/", "Popular routes in filing order."),
+                  ("list", "Document Checklist", "/document-checklist/", "Have-ready list per form, tick + print."),
+                  ("list", "My Trips + Pack", "/pack/", "Saved trips, printable pack, offline."),
+                  ("calendar", "Compare All Forms", "/compare/", "Windows, costs, official sites.")]),
+        ("Fix", [("help", "Forgot Arrival Card", "/forgot-arrival-card/", "Next step by country + situation."),
+                 ("help", "Fix My Form", "/fix-my-form/", "Edit, correct, rejected — per country."),
+                 ("shield", "Common Mistakes", "/common-mistakes/", "Real mistakes, grouped."),
+                 ("compass", "Transit & Layover", "/transit-layover/", "Airside or entering — do you file?"),
+                 ("list", "Family & Group", "/family-group-filing/", "How many forms, children included."),
+                 ("help", "Dual Citizens", "/dual-citizens/", "Citizen rules per form."),
+                 ("shield", "Airline Check-In", "/airline-check-in/", "Proof to show at check-in.")]),
+        ("Learn", [("help", "Arrival Card vs Visa", "/arrival-card-vs-visa/", "Three documents, three clocks."),
+                   ("list", "Card Types", "/arrival-card-types/", "Digital, paper, ED, e-Ticket."),
+                   ("calendar", "Departure & Customs", "/departure-and-customs-forms/", "Exit, customs, health in one filing."),
+                   ("list", "All Forms", "/forms/", "Every verified form by country."),
+                   ("calendar", "What Changed", "/changes/", "Dated, sourced change log."),
+                   ("help", "FAQ", "/faq/", "Short answers, checked facts."),
+                   ("compass", "About", "/about/", "What this site is — and is not.")]),
     ]
-    more_cards = "".join(
-        f'<a href="{href}" class="card tool-card"><div class="tool-top">'
-        f'<span class="tool-icon">{icon(ic)}</span>{icon("arrow", 17)}</div>'
-        f'<div><h3>{esc(t)}</h3><p>{esc(x)}</p></div></a>' for ic, t, href, x in more)
-    inner = f"""{tool_cards()}
+    tabs = "".join(
+        f'<button type="button" class="chip-btn{" is-selected" if i == 0 else ""}" data-tab="{name}" aria-pressed="{"true" if i == 0 else "false"}">{name}</button>'
+        for i, (name, _) in enumerate(groups))
+    panels = ""
+    for i, (name, items) in enumerate(groups):
+        cards = "".join(
+            f'<a href="{href}" class="card tool-card"><div class="tool-top"><span class="tool-icon">{icon(ic)}</span>{icon("arrow", 17)}</div>'
+            f'<div><h3>{esc(t)}</h3><p>{esc(x)}</p></div></a>' for ic, t, href, x in items)
+        panels += f'<section class="section tool-panel" data-panel="{name}"{" hidden" if i else ""}><h2 class="section-title">{name}</h2><div class="tools-grid">{cards}</div></section>'
+    inner = f"""<p class="muted">Every tool and page, grouped by job. Two clicks from anywhere: Tools → pick.</p>
+<div class="chips tool-tabs" role="group" aria-label="Tool groups">{tabs}</div>
+{panels}
 {ad_native()}
-{section("More travel pages", f'<div class="tools-grid">{more_cards}</div>')}
-{ad_end()}"""
+{ad_300("results")}
+<p class="muted">Facts checked {CHECKED}. Tools run in your browser — no account, no passport data.</p>
+{ad_end()}
+<script>
+(function(){{var tabs=document.querySelectorAll('.tool-tabs .chip-btn'),panels=document.querySelectorAll('.tool-panel');
+tabs.forEach(function(tab){{tab.addEventListener('click',function(){{tabs.forEach(function(x){{x.classList.remove('is-selected');x.setAttribute('aria-pressed','false');}});tab.classList.add('is-selected');tab.setAttribute('aria-pressed','true');panels.forEach(function(pn){{pn.hidden=pn.getAttribute('data-panel')!==tab.getAttribute('data-tab');}});}});}});}})();
+</script>"""
     body = header("/tools/") + panel("Travel tools", "Arrival Atlas",
-                                     "Check dates, verify links, or plan your stops.", inner) + footer()
+                                     "Check, plan, fix or learn — pick a job.", inner) + footer()
     return head(title, desc, "/tools/", web_schema(title, desc, "/tools/")
                 + crumbs_schema([("Home", "/"), ("Tools", "/tools/")])) + body
 
@@ -1765,6 +2021,7 @@ def page_scam_checker():
 <button type="button" class="btn btn-secondary sc-example" data-url="example.invalid">Unknown example</button>
 </div>
 <div id="sc-result" aria-live="polite"></div>
+<p class="muted">Runs in your browser — the address you paste is never sent anywhere. Official domains checked {CHECKED}.</p>
 </form>
 {ad_native()}
 {section("Check a price", f'''<div class="card checker-card">
@@ -1802,6 +2059,8 @@ def page_checklist():
 <div id="cl-result" aria-live="polite"></div>
 </div>
 {ad_native()}
+<p class="muted">Runs in your browser — no passport details, nothing stored or sent. More stops? <a href="/multi-leg-planner/">Multi-Leg Planner</a> · <a href="/document-checklist/">Document Checklist</a></p>
+{ad_300("results")}
 {section("Questions", faq_rows([(q, esc(a)) for q, a in TOOL_FAQ_LIST]))}
 {ad_end()}"""
     body = header("/tools/") + panel("Trip Checklist", "Travel tools",
@@ -1823,7 +2082,7 @@ def page_when_to_file():
 <th scope="row"><a href="/forms/{f["slug"]}/" class="table-country"><span aria-hidden="true">{flag(f)}</span>{esc(f["country"])} — {esc(f["name"])}</a></th>
 <td>{esc(opens)}</td><td>{esc(f["window_text"])}</td><td>{esc(cost_short(f))}</td></tr>""")
         if i + 1 == 10:
-            rows.append(f'<tr class="ad-row"><td colspan="4">{ad_native()}</td></tr>')
+            rows.append(f'<tr class="ad-row"><td colspan="4">{ad_300("results")}</td></tr>')
     inner = f"""<div class="card checker-card">
 <div class="checker-head"><h2 class="checker-title">Arrival card checker</h2>
 <span class="free-note">{icon("shield", 17)} Free · No account</span></div>
@@ -1840,7 +2099,8 @@ def page_when_to_file():
 <span id="wf-msg" class="muted" aria-live="polite"></span>
 </div>
 </div>
-{ad_300("results")}
+<p class="muted">Count back from the day you land, not the day you leave. Runs in your browser — no passport data. Facts checked {CHECKED}.</p>
+{ad_native()}
 {section("Every arrival card, and how early it opens", f'''<div class="card table-card"><div class="table-scroll">
 <table class="data-table responsive">
 <thead><tr><th scope="col">Form</th><th scope="col">Window opens</th><th scope="col">Official rule</th><th scope="col">Official cost</th></tr></thead>
@@ -1861,7 +2121,9 @@ def page_when_to_file():
 def page_vs_visa():
     title = "Arrival Card vs Visa vs ETA — What Is the Difference?"
     desc = "Is the TDAC a visa? No. Arrival card, visa and ETA explained: what each document does, when you apply, what it costs, and which order to sort them in."
-    inner = f"""<div class="card table-card"><div class="table-scroll">
+    inner = f"""<div class="card official-box"><h2 class="section-title">Answer in 10 seconds</h2>
+<p class="muted">Visa = permission, sorted first. ETA = pre-travel authorisation. Arrival card = free declaration filed days before landing. None replaces another.</p></div>
+<div class="card table-card"><div class="table-scroll">
 <table class="data-table">
 <thead><tr><th scope="col"></th><th scope="col">Arrival card</th><th scope="col">Visa</th><th scope="col">ETA / travel authorisation</th></tr></thead>
 <tbody>
@@ -1927,7 +2189,9 @@ def page_forgot():
 <div class="verdict-actions"><button type="button" class="btn btn-secondary" id="fg-copy">Copy this verdict</button>
 <span class="muted">Your pick is saved on this device only.</span></div>
 </div>
+<p class="muted"><strong>Answer in 10 seconds:</strong> file now on the official site if your window is open — most include arrival day. Already landed: paper/kiosk where it remains, otherwise expect delay at immigration. Airside transit usually needs nothing.</p>
 {ad_native()}
+<p class="muted">Three real tiers, from each form's own verified status — paper still accepted, airport kiosk/tablet backup, or no fallback stated. We do not promise a kiosk where our guide records none. Facts checked {CHECKED}.</p>
 {section("How bad is forgetting, by country?", f'''<div class="card table-card"><div class="table-scroll">
 <table class="data-table responsive">
 <thead><tr><th scope="col">Country</th><th scope="col">Form</th><th scope="col">Status</th><th scope="col">If you forget</th></tr></thead>
@@ -1960,16 +2224,27 @@ def page_changes():
     desc = "A dated log of every arrival-form change: India's paper abolition, China's online card, Vietnam's pilot, the TDAC scam warning — each with its source."
     items = []
     for i, (date, heading, text, src) in enumerate(CHANGES):
-        items.append(f"""<article class="card change-item">
+        items.append(f"""<article class="card change-item" data-year="{esc(date[-4:])}">
 <p class="change-date">{esc(date)}</p><h2>{esc(heading)}</h2><p>{esc(text)}</p>
 <p class="src">Source: {esc(src)}</p></article>""")
         if i + 1 == 3:
             items.append(ad_native())
         if i + 1 == 8:
             items.append(ad_300("results"))
-    inner = f"""<div class="change-list">{''.join(items)}</div>
+    inner = f"""<p class="muted">New systems launch, paper cards are abolished, windows shift — this dated, sourced log keeps the rest of the site honest. Facts checked {CHECKED}.</p>
+<div class="chips change-tabs" role="group" aria-label="Filter changes">
+<button type="button" class="chip-btn is-selected" data-year="">All changes</button>
+<button type="button" class="chip-btn" data-year="recent">Recently changed</button>
+<button type="button" class="chip-btn" data-year="2026">2026</button>
+<button type="button" class="chip-btn" data-year="2025">2025</button>
+<button type="button" class="chip-btn" data-year="2024">2024</button></div>
+<div class="change-list">{''.join(items)}</div>
 <div><a class="btn btn-primary" href="/official-links/">Check official links {icon("arrow", 17)}</a></div>
-{ad_end()}"""
+{ad_end()}
+<script>
+(function(){{var tabs=document.querySelectorAll('.change-tabs .chip-btn'),items=document.querySelectorAll('.change-item');
+tabs.forEach(function(tab){{tab.addEventListener('click',function(){{tabs.forEach(function(x){{x.classList.remove('is-selected');}});tab.classList.add('is-selected');var y=tab.getAttribute('data-year');items.forEach(function(it,i){{it.style.display=(!y||(y==='recent'?i<4:it.getAttribute('data-year')===y))?'':'none';}});}});}});}})();
+</script>"""
     body = header("") + panel("Changes", "Arrival Atlas",
                               f"{len(CHANGES)} verified changes, latest first.", inner) + footer()
     return head(title, desc, "/changes/", web_schema(title, desc, "/changes/")
@@ -1983,9 +2258,11 @@ def page_trips_index():
         f'<span class="tool-icon">{icon("list")}</span>{icon("arrow", 17)}</div>'
         f'<div><h3>{esc(t["name"])}</h3><p>{esc(t["route"])} · {len(t["stops"])} forms, in filing order</p></div></a>'
         for t in TRIPS)
-    inner = f"""<div class="tools-grid">{cards}</div>
+    inner = f"""<p class="muted">One country, one form at most. Many countries, a filing schedule: each window is tied to that arrival date, so forms open one by one as you travel.</p>
+<div class="tools-grid">{cards}</div>
 {ad_native()}
-<p class="muted">Different route? <a href="/tools/checklist/">Build your checklist</a> stop by stop.</p>
+{ad_300("results")}
+<p class="muted">Different route? <a href="/multi-leg-planner/">Multi-Leg Planner</a> or <a href="/tools/checklist/">build your checklist</a> stop by stop. Facts checked {CHECKED}.</p>
 {ad_end()}"""
     body = header("/tools/") + panel("Trip Plans", "Travel tools",
                                      "Every form on your route, in filing order.", inner) + footer()
@@ -2026,7 +2303,8 @@ def page_pack():
     desc = "One printable pack per saved trip: destination, arrival date, filing-window dates and the tick-off checklist, from the same verified facts as My trips."
     inner = f"""{section("Filing timeline", '''
 <div id="pack-list" class="timeline-list"></div>
-<p class="muted" id="pack-empty">No stops yet. Save a trip in the checker, then come back here.</p>
+<p class="muted">One printable page per saved trip: destination, arrival date, exact filing-window dates and the tick-off checklist — assembled on this device from your saved trip and the verified guide facts. After one visit it opens offline. Ticking here ticks My trips too.</p>
+<p class="muted" id="pack-empty">No saved trips on this device yet — run the checker and tap Save trip, then come back here.</p>
 <div class="verdict-actions no-print">
 <button type="button" class="btn btn-primary" id="pack-print">Print trip pack</button>
 <a href="/tools/checklist/" class="btn btn-secondary">Edit stops</a>
@@ -2042,13 +2320,14 @@ def page_pack():
 
 def page_faq():
     title = "Arrival Cards FAQ: Free? When to File? | Arrival Atlas"
-    desc = "Answers to the questions travellers ask most: Are arrival cards free? When does the TDAC window open? How do I spot a fake site? Checked 4 December 2026."
+    desc = "Answers to the questions travellers ask most: Are arrival cards free? When does the TDAC window open? How do I spot a fake site? Checked 23 December 2026."
     inner = f"""{faq_rows(FIGMA_QUESTIONS)}
 {ad_native()}
 {section("More answers", faq_rows([(q, esc(a)) for q, a in FAQ_PAGE]))}
-<div><a class="btn btn-secondary" href="/arrival-card-vs-visa/">Arrival card vs visa {icon("arrow", 17)}</a></div>
+{ad_300("results")}
+<div class="related-row"><a class="btn btn-secondary" href="/arrival-card-vs-visa/">Arrival card vs visa {icon("arrow", 17)}</a><a class="btn btn-secondary" href="/tools/">All Tools</a><a class="btn btn-secondary" href="/official-links/">Official Links</a></div>
 {ad_end()}"""
-    body = header("/faq/") + panel("Frequently asked questions", "Help", "", inner) + footer()
+    body = header("/faq/") + panel("Frequently asked questions", "Help", "Free? When? Fake site? Short answers from checked facts.", inner) + footer()
     return head(title, desc, "/faq/", faq_schema(FAQ_PAGE) + web_schema(title, desc, "/faq/")
                 + crumbs_schema([("Home", "/"), ("FAQ", "/faq/")])) + body
 
@@ -2075,14 +2354,19 @@ def directory():
 def page_about():
     title = "About Arrival Atlas — What This Site Is (and Is Not)"
     desc = "Arrival Atlas is an independent, free guide to digital arrival forms. We never file forms or charge fees — we show your window and the official site."
-    inner = f"""{faq_rows([
+    inner = f"""<div class="card official-box">
+<p class="muted">Arrival Atlas exists because the paper arrival card is disappearing — unevenly. Country by country it becomes an online form with a window of a few days, an official address nobody remembers, and copycat sites charging for a form that is free. Thailand measured it in March 2026: at least 10% of foreign arrivals had registered through fraudulent websites.</p>
+<p class="muted">We show the form, your exact window, and the one official address. Facts checked {CHECKED}.</p></div>
+{faq_rows([
         ("What we do", f"Show filing windows, official costs and government domains for {len(FORMS)} arrival forms."),
-        ("What we never do", "File forms, charge, or request passport details."),
+        ("What we are not", "Not a government, not an agent, not immigration advice. We never file forms, charge fees, or request passport details."),
         ("How we keep it honest", "Every fact names its official source and checked-on date. The changes log records each update."),
+        ("Ads on this site", "Labelled Advertisement slots keep the checker free. Ads never sit next to official or Check buttons, and there is no popunder or social bar."),
         ("Is Arrival Atlas a government website?", "No. An independent guide. Always confirm on the official site before you travel."),
     ])}
 <div><a class="btn btn-primary" href="/">Open the checker {icon("arrow", 17)}</a></div>
 {ad_native()}
+{ad_300("results")}
 {sisters()}
 {directory()}
 {ad_end()}"""
@@ -2100,7 +2384,12 @@ def page_privacy():
         ("What do we never collect?", "No names, passport numbers, dates of birth, accounts, sign-ups or contact forms."),
         ("Advertising and analytics", "Ad slots are labelled Advertisement and served by Adsterra, which may use cookies as its policy describes. Google Analytics gives anonymous, aggregated visit statistics."),
         ("Offline cache", "A service worker caches this site's own pages and scripts so your trip pack opens offline. It never holds your trip details."),
-    ]))}"""
+        ("Checker, scam and planner inputs", "Destination, dates and pasted website addresses are processed in your browser only. Checking stores nothing; only a trip you explicitly save is kept, on this device."),
+        ("Calendar files", ".ics reminders are generated in your browser and downloaded by you. Nothing about them is sent anywhere."),
+        ("External links", "Official-site and sister-site links leave Arrival Atlas. Those sites have their own privacy policies; we send them none of your checker inputs."),
+        ("Cookies", "We set no account or tracking cookies of our own. Adsterra and Google Analytics may use cookies as their policies describe."),
+    ]))}
+<p class="muted">Privacy facts checked {CHECKED}. No ads run on this page.</p>"""
     body = header("") + panel("Privacy", "Arrival Atlas",
                               "No account. No passport data. No payments.", inner) + footer(ads=False)
     return head(title, desc, "/privacy/", web_schema(title, desc, "/privacy/")
@@ -2111,7 +2400,12 @@ def page_404():
     desc = "That page does not exist. Check which arrival form you need from the Arrival Atlas home page."
     inner = f"""{section("Top Forms", country_cards(FORMS[:3]))}
 <div class="related-row"><a class="btn btn-primary" href="/">Open the checker {icon("arrow", 17)}</a>
-<a class="btn btn-secondary" href="/forms/">All Forms</a></div>"""
+<a class="btn btn-secondary" href="/forms/">All Forms</a>
+<a class="btn btn-secondary" href="/which-countries-require-arrival-card/">Which Countries</a>
+<a class="btn btn-secondary" href="/official-links/">Official Links</a>
+<a class="btn btn-secondary" href="/tools/">Tools</a>
+<a class="btn btn-secondary" href="/forgot-arrival-card/">Forgot your card?</a>
+<a class="btn btn-secondary" href="/tools/scam-checker/">Scam Checker</a></div>"""
     body = header("") + panel("Page not found", "Arrival Atlas",
                               "That page landed somewhere else.", inner) + footer(ads=False)
     return head(title, desc, "/404.html", robots="noindex, nofollow", canonical=False) + body
@@ -2148,14 +2442,169 @@ def page_design_system():
 {section("Domain, badges & FAQ", official_box(FORMS[0])
     + '<div class="badges-row">' + badge("Official", "official") + badge("Look-alike", "scam")
     + badge("Cannot confirm", "neutral") + "</div>" + faq_rows(FIGMA_QUESTIONS))}
-{section("Cards, ads & timeline", country_cards(FORMS[:3]) + tool_cards() + ad_native() + ad_end())}"""
+{section("Cards & timeline", country_cards(FORMS[:3]) + tool_cards() + '<p class="muted">Ad slots are not shown on this page.</p>')}"""
     body = header("") + panel("Design system", "Arrival Atlas",
-                              "Foundations and reusable components.", inner) + footer()
+                              "Foundations and reusable components.", inner) + footer(ads=False)
     extra = (forms_data_js() + f'<script src="/assets/js/search.js?v={ASSET_V}" defer></script>\n'
              + f'<script src="/assets/js/checker.js?v={ASSET_V}" defer></script>\n'
              + f'<script src="/assets/js/mytrips.js?v={ASSET_V}" defer></script>\n'
              + f'<script src="/assets/js/trippack.js?v={ASSET_V}" defer></script>\n')
     return head(title, desc, "/design-system/", extra, robots="noindex, follow") + body
+
+
+# ---------------------------------------------------------------- lock feature pages (23 Dec 2026)
+def lock_page(title, desc, path, tag, sub, tool_html, steps, faq, related):
+    steps_html = "".join(
+        f'<li class="step-row"><span class="step-badge">{i + 1}</span><span>{esc(x)}</span></li>'
+        for i, x in enumerate(steps))
+    rel = "".join(f'<a class="btn btn-secondary" href="{href}">{esc(label)}</a>' for label, href in related)
+    inner = f"""{tool_html}
+{section("How it works", f'<ol class="card steps-card">{steps_html}</ol>')}
+{ad_native()}
+{section("Questions", faq_rows([(q, esc(a)) for q, a in faq]))}
+{ad_300("results")}
+<p class="muted">Facts checked {CHECKED}. Runs in your browser — no account, no passport data.</p>
+<div class="related-row">{rel}<a class="btn btn-secondary" href="/tools/">All Tools</a></div>
+{ad_end()}"""
+    body = header("/tools/") + panel(title.split(" — ")[0].split(" | ")[0], tag, sub, inner) + footer()
+    extra = (webapp_schema(title, desc, path) + faq_schema(faq) + web_schema(title, desc, path)
+             + crumbs_schema([("Home", "/"), ("Tools", "/tools/"), (title.split(" — ")[0], path)])
+             + forms_data_js()
+             + f'<script src="/assets/js/mytrips.js?v={ASSET_V}" defer></script>\n'
+             + f'<script src="/assets/js/trippack.js?v={ASSET_V}" defer></script>\n'
+             + f'<script src="/assets/js/lock-tools.js?v={ASSET_V}" defer></script>\n')
+    return head(title, desc, path, extra) + body
+
+def page_multi_leg():
+    tool = """<div class="card checker-card">
+<div id="ml-legs" class="cl-legs"></div>
+<div class="verdict-actions">
+<button type="button" class="btn btn-secondary" id="ml-add">+ Add stop (max 6)</button>
+<button type="button" class="btn btn-primary" id="ml-build">Plan my stops</button>
+<button type="button" class="btn btn-secondary" id="ml-save" hidden>Save to My trips / pack</button>
+<span class="muted" id="ml-save-msg" aria-live="polite"></span>
+</div>
+<div id="ml-result" aria-live="polite"></div>
+</div>"""
+    return lock_page(
+        "Multi-Leg Arrival Form Planner — Every Stop, Every Window",
+        "Plan up to 6 stops: each arrival form's window open/close dates, status, official link and guide. Save stops to My trips and your printable pack. Free.",
+        "/multi-leg-planner/", "Plan", "Every stop. Every window. In filing order.",
+        tool,
+        ["Add each country you land in, with its landing date (max 6 stops).",
+         "Plan: see each window open/close, status, official link and guide.",
+         "Save stops to My trips — they appear in your printable trip pack."],
+        [("Can I file every stop before I leave?", "Only if every window is already open. Each window is tied to that stop's landing date, so later stops usually open later."),
+         ("Does saving send my trip anywhere?", "No. Saved stops stay in this browser's local storage, on this device.")],
+        [("Trip Checklist", "/tools/checklist/"), ("Trip Plans", "/trips/"), ("Deadline Countdown", "/deadline-countdown/")])
+
+def page_compare_countries():
+    tool = """<div class="card checker-card">
+<form class="checker-form checker-form-2" id="cc-picks" onsubmit="return false"></form>
+<div id="cc-result" aria-live="polite"></div>
+</div>"""
+    return lock_page(
+        "Compare Arrival Cards by Country — Pick 2–3 Side by Side",
+        "Pick 2–3 countries and compare exact arrival-card facts side by side: status, window, cost, citizen rule, type, official site. Free.",
+        "/compare-countries/", "Check", "Pick 2–3 countries. Exact facts, side by side.",
+        tool,
+        ["Pick two countries (third optional).", "Read status, window, cost and citizen rule side by side.",
+         "Open a guide or the official site from the table."],
+        [("How is this different from Compare?", "Compare lists all 22 forms in one table. This page puts only your 2–3 countries side by side, fact by fact."),
+         ("Are the facts the same as the guides?", "Yes — same verified data, checked " + CHECKED + ".")],
+        [("Compare All Forms", "/compare/"), ("Which Countries", "/which-countries-require-arrival-card/"), ("All Forms", "/forms/")])
+
+def page_countdown():
+    tool = """<div class="card checker-card">
+<form class="checker-form" onsubmit="return false">
+<label class="field-label">Form<select id="dc-form" class="field"></select></label>
+<label class="field-label">Landing date<input type="date" lang="en-GB" id="dc-date" class="field"></label>
+<button type="button" class="btn btn-secondary" id="dc-ics">Add calendar reminder (.ics)</button>
+</form>
+<div id="dc-result" aria-live="polite"></div>
+<p class="muted" id="dc-msg" aria-live="polite"></p>
+</div>"""
+    return lock_page(
+        "Arrival Card Deadline Countdown — Days Until Your Window",
+        "Country + landing date → countdown to your filing window opening and closing, with a calendar (.ics) reminder. Free, in-browser.",
+        "/deadline-countdown/", "Check", "How many days until you can — and must — file?",
+        tool,
+        ["Pick your form and landing date.", "See days until the window opens, or days left to file.",
+         "Download the .ics reminder for window-open morning."],
+        [("Why can't I file earlier?", "Most official systems reject filings before the window opens. The countdown tells you the first day they will accept you."),
+         ("What does the .ics cover?", "The day your window opens through your landing day, generated in your browser.")],
+        [("When to File", "/tools/when-to-file/"), ("Multi-Leg Planner", "/multi-leg-planner/"), ("Forgot your card?", "/forgot-arrival-card/")])
+
+def page_document_checklist():
+    tool = """<div class="card checker-card">
+<form class="checker-form" onsubmit="return false">
+<label class="field-label">Form<select id="doc-form" class="field"></select></label>
+<button type="button" class="btn btn-secondary" id="doc-print">Print checklist</button>
+</form>
+<div id="doc-result" aria-live="polite"></div>
+</div>"""
+    return lock_page(
+        "Arrival Form Document Checklist — Have Ready, Tick, Print",
+        "Pick a form: the exact have-ready list from its verified guide, with tick boxes and print. Free, no passport data asked.",
+        "/document-checklist/", "Plan", "Have everything ready before the window opens.",
+        tool,
+        ["Pick your form.", "Tick each have-ready item from the guide.", "Print it and file on the official site inside the window."],
+        [("Do you ask for my passport number?", "Never. This page lists what to have ready; you enter details only on the official government site."),
+         ("Where does the list come from?", "Each form's verified guide — the same need list, checked " + CHECKED + ".")],
+        [("Trip Checklist", "/tools/checklist/"), ("Multi-Leg Planner", "/multi-leg-planner/"), ("All Forms", "/forms/")])
+
+def page_fix_my_form():
+    tool = """<div class="card checker-card">
+<form class="checker-form" onsubmit="return false">
+<label class="field-label">Form<select id="fix-form" class="field"></select></label>
+</form>
+<div id="fix-result" aria-live="polite"></div>
+</div>"""
+    return lock_page(
+        "Fix My Arrival Form — Edit, Correct or Re-File by Country",
+        "Made a mistake, rejected, or forgot? Edit/correct guidance per country from each verified guide, with the official site. Honest where unknown.",
+        "/fix-my-form/", "Fix", "Mistake, rejection or forgotten — your next step.",
+        tool,
+        ["Pick your form.", "Follow its edit/re-file guidance exactly.", "File the correction only on the official site."],
+        [("What if my country has no update option?", "Where our guide records none, we say so honestly: check the official site, re-file if it accepts a new filing, and tell the officer on arrival."),
+         ("I paid a copycat site. Now what?", "File again on the official site inside your window, then contact your card issuer about the charge.")],
+        [("Forgot your card?", "/forgot-arrival-card/"), ("Common Mistakes", "/common-mistakes/"), ("Scam Checker", "/tools/scam-checker/")])
+
+def page_dual_citizens():
+    tool = """<div class="card checker-card">
+<form class="checker-form" onsubmit="return false">
+<label class="field-label">Destination form<select id="dual-form" class="field"></select></label>
+</form>
+<div id="dual-result" aria-live="polite"></div>
+</div>"""
+    return lock_page(
+        "Dual Citizens & Arrival Cards — Do Citizens File?",
+        "Holding the destination passport? Citizen filing rule per arrival form: who is exempt, who files anyway, from verified guide data.",
+        "/dual-citizens/", "Fix", "Your passport, their form — do you file?",
+        tool,
+        ["Pick the destination form.", "Read its citizen rule: exempt, or citizens file too.",
+         "Enter on the passport the rule assumes; confirm on the official site."],
+        [("I hold two passports. Which rule applies?", "The rule for the passport you enter on. If you enter as a citizen where citizens are exempt, the form is not yours; where citizens file too, file it."),
+         ("Residents?", "Resident rules differ per form and are stated in each guide's exemptions — open the guide from your result.")],
+        [("All Forms", "/forms/"), ("Arrival Card vs Visa", "/arrival-card-vs-visa/"), ("Family & Group", "/family-group-filing/")])
+
+def page_airline_checkin():
+    tool = """<div class="card checker-card">
+<form class="checker-form" onsubmit="return false">
+<label class="field-label">Destination form<select id="air-form" class="field"></select></label>
+</form>
+<div id="air-result" aria-live="polite"></div>
+</div>"""
+    return lock_page(
+        "Airline Check-In & Arrival Cards — Proof to Show",
+        "Will the airline ask for your arrival card at check-in? Required-form guidance per country: file in the window, show the confirmation.",
+        "/airline-check-in/", "Fix", "What to show at check-in, by destination.",
+        tool,
+        ["Pick your destination form.", "File inside its window on the official site.",
+         "Keep the confirmation/QR on your phone for check-in and immigration."],
+        [("Do all airlines check?", "Practice varies by route and airline and is not stated for every airline — we say so honestly. Required forms should always be filed in the window regardless."),
+         ("What proof do I show?", "The official confirmation or QR code, saved offline on your phone before check-in.")],
+        [("Forgot your card?", "/forgot-arrival-card/"), ("Official Links", "/official-links/"), ("Scam Checker", "/tools/scam-checker/")])
 
 # ---------------------------------------------------------------- main
 def fix_ads_html(html, site):
@@ -2195,6 +2644,13 @@ def main():
     emit("tools/scam-checker/index.html", page_scam_checker(), "/tools/scam-checker/")
     emit("tools/checklist/index.html", page_checklist(), "/tools/checklist/")
     emit("tools/when-to-file/index.html", page_when_to_file(), "/tools/when-to-file/")
+    emit("multi-leg-planner/index.html", page_multi_leg(), "/multi-leg-planner/")
+    emit("compare-countries/index.html", page_compare_countries(), "/compare-countries/")
+    emit("deadline-countdown/index.html", page_countdown(), "/deadline-countdown/")
+    emit("document-checklist/index.html", page_document_checklist(), "/document-checklist/")
+    emit("fix-my-form/index.html", page_fix_my_form(), "/fix-my-form/")
+    emit("dual-citizens/index.html", page_dual_citizens(), "/dual-citizens/")
+    emit("airline-check-in/index.html", page_airline_checkin(), "/airline-check-in/")
     emit("arrival-card-vs-visa/index.html", page_vs_visa(), "/arrival-card-vs-visa/")
     emit("arrival-card-types/index.html", page_card_types(), "/arrival-card-types/")
     emit("transit-layover/index.html", page_transit(), "/transit-layover/")

@@ -222,6 +222,7 @@
     });
   }
 
+  function reqLabel(f) { return f.req === "required" ? "Required" : f.req === "pilot" ? "Pilot — rolling out" : "Optional — faster"; }
   function render() {
     var f = current();
     syncLabels();
@@ -231,10 +232,10 @@
       ? " Citizens of " + f.country + " file this too." : "";
 
     if (citizen && f.citizen === "exempt") {
-      out.innerHTML = verdict("none", "official", "Nothing needed",
+      out.innerHTML = verdict("none", "official", reqLabel(f) + " · Nothing needed",
         "No " + f.name + " for " + f.country + " citizens",
-        "This form is for foreign arrivals. Citizens of " + f.country + " do not file it.",
-        guideBtn(f));
+        "This form is for foreign arrivals. Citizens of " + f.country + " do not file it. Official site: " + f.official_label + ".",
+        officialBtn(f) + guideBtn(f));
       return;
     }
     if (!arrival) {
@@ -245,33 +246,33 @@
       return;
     }
     if (f.wd === null || f.wd === undefined) {
-      out.innerHTML = verdict("none", "neutral", "No fixed window",
+      out.innerHTML = verdict("none", "neutral", reqLabel(f) + " · No fixed window",
         sentence(f.window_text).replace(/^No fixed window\s*[—-]\s*/i, "").replace(/^./, function (c) { return c.toUpperCase(); }),
-        "File once your flights are confirmed. Official cost: " + sentence(f.cost) + "." + citizenFiles,
+        "File once your flights are confirmed on " + f.official_label + ". Official cost: " + sentence(f.cost) + "." + citizenFiles,
         officialBtn(f) + guideBtn(f));
       return;
     }
     var open = addDays(arrival, -f.wd);
     if (dayDiff(arrival, today) < 0) {
-      out.innerHTML = verdict("past", "neutral", "Past",
+      out.innerHTML = verdict("past", "neutral", reqLabel(f) + " · Past",
         "Landed " + fmt(arrival),
-        "Check the official site for your next step." + citizenFiles,
-        officialBtn(f));
+        "Check the official site (" + f.official_label + ") for your next step." + citizenFiles,
+        officialBtn(f) + guideBtn(f));
       return;
     }
     if (dayDiff(open, today) > 0) {
-      out.innerHTML = verdict("early", "early", "Too early",
-        "Opens " + fmt(open),
-        "File by " + fmt(arrival) + ". Window: " + fmt(open) + " → " + fmt(arrival) +
+      out.innerHTML = verdict("early", "early", reqLabel(f) + " · Too early",
+        "Opens " + fmt(open) + " — in " + dayDiff(open, today) + " day(s)",
+        "File by " + fmt(arrival) + ". Official site: " + f.official_label + ". Window: " + fmt(open) + " → " + fmt(arrival) +
           ". Rule: " + sentence(f.window_text) + ". Official cost: " + sentence(f.cost) + "." + citizenFiles,
         calendarBtn(true) + guideBtn(f));
       bindCalendar(f);
       return;
     }
-    out.innerHTML = verdict("open", "official", "Open now",
+    out.innerHTML = verdict("open", "official", reqLabel(f) + " · Open now",
       "File by " + fmt(arrival),
       "Window opened " + fmt(open) + ". Rule: " + sentence(f.window_text) +
-        ". Official cost: " + sentence(f.cost) + "." + citizenFiles,
+        ". Official cost: " + sentence(f.cost) + ". File only on " + f.official_label + "." + citizenFiles,
       officialBtn(f) + calendarBtn(false) + guideBtn(f));
     bindCalendar(f);
   }

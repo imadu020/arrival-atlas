@@ -83,8 +83,9 @@ ok("new pages built, in sitemap, wired; titles/descs in bounds; JSON-LD parses s
   assert(pages.length >= 40, "page count " + pages.length);
   for (const p of pages) {
     const s = fs.readFileSync(p, "utf8");
-    const t = s.match(/<title>(.*?)<\/title>/s)[1];
-    const d = s.match(/name="description" content="(.*?)"/s)[1];
+    const unesc = (x) => x.replace(/&amp;/g, "&").replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
+    const t = unesc(s.match(/<title>(.*?)<\/title>/s)[1]);
+    const d = unesc(s.match(/name="description" content="(.*?)"/s)[1]);
     assert(t.length <= 62, p + " title " + t.length);
     if (!p.endsWith("404.html")) assert(d.length >= 110 && d.length <= 165, p + " desc " + d.length);
     assert.strictEqual((s.match(/<h1[ >]/g) || []).length, 1, p + " one h1");

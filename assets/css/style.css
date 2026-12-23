@@ -456,3 +456,62 @@ textarea.field{height:auto;min-height:120px;padding-block:12px}
 @media(min-width:640px){.checker-form-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}}
 .page-h1{overflow-wrap:anywhere}
 @media(min-width:1024px){.fam-form{grid-template-columns:minmax(0,1.4fr) 130px 170px auto}}
+
+/* ---------- lock additions (same Figma tokens) ---------- */
+.guide-tabs a.chip-btn{text-decoration:none}
+.how-grid{grid-template-columns:1fr}
+@media(min-width:768px){.how-grid{grid-template-columns:repeat(3,1fr)}}
+.dir-grid{display:grid;gap:16px;padding:20px}
+@media(min-width:768px){.dir-grid{grid-template-columns:repeat(3,1fr)}}
+.dir-group h3{font-size:16px;font-weight:800;margin-bottom:8px}
+.dir-group ul{list-style:none;display:grid;gap:2px}
+.dir-group a{display:inline-flex;min-height:36px;align-items:center;font-weight:700;color:var(--deep);font-size:14px}
+.dir-group a:hover{text-decoration:underline}
+.dir-group span{font-size:13px;color:var(--muted)}
+.cl-leg,.ml-leg{display:grid;gap:10px;padding-block:10px}
+@media(min-width:768px){.cl-leg,.ml-leg{grid-template-columns:1fr 1fr auto;align-items:end}}
+.tool-panel[hidden]{display:none!important}
+/* ads: invisible until loader runs; label only on confirmed fill */
+.ad-slot{display:none!important;border:0;background:transparent}
+.ad-slot.ad-loading{display:flex!important}
+.ad-slot.ad-loading[data-slot="page-top"]{display:none!important}
+@media(min-width:768px){.ad-slot.ad-loading[data-slot="page-top"]{display:flex!important}}
+.ad-slot.filled{display:flex!important;border:1px solid var(--line);background:#fff}
+@media(max-width:767px){.ad-slot[data-slot="page-top"]{display:none!important}}
+/* nav dropdowns */
+.main-nav{position:relative}
+.nav-item{position:relative}
+.nav-item .nav-link{gap:4px}
+.nav-dropdown{position:absolute;top:calc(100% + 8px);left:50%;transform:translate(-50%,6px);z-index:60;width:340px;max-width:90vw;display:grid;gap:2px;padding:8px;border-radius:24px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-float);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s ease,transform .16s ease,visibility .16s}
+.nav-dropdown::before{content:"";position:absolute;top:-10px;left:0;right:0;height:10px}
+.nav-item:hover .nav-dropdown,.nav-item:focus-within .nav-dropdown{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
+.nav-item.nav-closed .nav-dropdown{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+.nav-dropdown-right{left:auto;right:0;transform:translate(0,6px)}
+.nav-item:hover .nav-dropdown-right,.nav-item:focus-within .nav-dropdown-right{transform:translate(0,0)}
+.nav-drop-item{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;border-radius:14px;color:var(--ink)}
+.nav-drop-item:hover,.nav-drop-item:focus-visible{background:#eff6ff}
+.nav-drop-item .tool-icon{width:38px;height:38px;flex-shrink:0}
+.nav-drop-item strong{display:block;font-size:15px;font-weight:800;letter-spacing:-.02em}
+.nav-drop-item small{display:block;font-size:13px;color:var(--muted);line-height:1.35}
+.nav-drop-item>svg{margin-left:auto;color:var(--deep)}
+.scam-item{display:none}
+@media(min-width:1024px){.scam-item{display:block}}
+/* mobile accordion */
+.mobile-item{border-top:1px solid var(--line)}
+.mobile-item-row{display:flex;align-items:center}
+.mobile-main-link{flex:1;display:flex;min-height:56px;align-items:center;font-weight:800;color:var(--deep);font-size:17px}
+.mobile-expand{display:grid;width:56px;height:56px;place-items:center;border-radius:14px;color:var(--deep)}
+.mobile-expand svg{transition:transform .16s ease}
+.mobile-expand[aria-expanded="true"] svg{transform:rotate(180deg)}
+.mobile-sub{display:grid;gap:2px;padding:0 0 12px 8px}
+.mobile-sub[hidden]{display:none!important}
+.mobile-sub-link{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;border-radius:14px}
+.mobile-sub-link:active{background:#eff6ff}
+.mobile-sub-link .tool-icon{width:38px;height:38px;flex-shrink:0}
+.mobile-sub-link strong{display:block;font-size:15px;font-weight:800}
+.mobile-sub-link small{display:block;font-size:13px;color:var(--muted);line-height:1.35}
+@media print{.nav-dropdown,.guide-tabs{display:none!important}}
+.main-nav .nav-drop-item{border:0;background:transparent;border-radius:14px;justify-content:flex-start;text-align:left}
+.main-nav .nav-drop-item:hover{background:#eff6ff}
+.mobile-nav .mobile-sub-link{justify-content:flex-start;text-align:left}
+.mobile-nav .mobile-main-link{justify-content:flex-start}

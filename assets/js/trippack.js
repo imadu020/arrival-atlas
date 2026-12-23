@@ -174,6 +174,7 @@
       var arrival = T.parseDate(dateIn.value);
       if (!arrival) { preview.textContent = "Pick your arrival date to see your exact filing window."; return; }
       var open = T.windowOpenFor(f, arrival);
+      var today = new Date(); today.setHours(0, 0, 0, 0);
       if (!open) { preview.textContent = "No fixed window — file before you travel. You arrive " + T.fmt(arrival) + "."; return; }
       var days = Math.round((open - today) / 86400000);
       var when = days > 0 ? " Opens in " + days + (days === 1 ? " day." : " days.")

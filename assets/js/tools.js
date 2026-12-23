@@ -69,7 +69,7 @@
         return;
       }
       /* D5a: the input is a genuine official PARENT domain of one of the
-         20 official addresses (e.g. www.ica.gov.sg, parent of the SGAC
+         22 official addresses (e.g. www.ica.gov.sg, parent of the SGAC
          host eservices.ica.gov.sg). Say exactly that — it is the official
          organisation's domain, but NOT the exact filing address — and
          link the exact official address. This is deliberately not the
@@ -102,7 +102,7 @@
         lookAlike ? "scam" : "neutral",
         lookAlike ? "Look-alike" : "Cannot confirm", host,
         (lookAlike ? "This address does not match the official link. Don’t enter details. " : "") +
-          "<strong>" + esc(host) + "</strong> is not one of the 20 official addresses — it is not the official address for any arrival form on this site. It may be a paid agent or an outright copycat — either way, the form itself is free on the official address, and a copycat submission may never reach the immigration system.",
+          "<strong>" + esc(host) + "</strong> is not one of the 22 official addresses — it is not the official address for any arrival form on this site. It may be a paid agent or an outright copycat — either way, the form itself is free on the official address, and a copycat submission may never reach the immigration system.",
         '<a class="btn btn-primary" href="/official-links/">See official links</a>',
         list ? '<ul class="notes verdict-flags">' + list + "</ul>" : "");
     }

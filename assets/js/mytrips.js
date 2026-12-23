@@ -166,7 +166,7 @@
   function render() {
     if (emptyNote) emptyNote.style.display = trips.length ? "none" : "";
     var secEl = document.getElementById("my-trips");
-    if (secEl) secEl.hidden = !trips.length;
+    if (secEl) secEl.hidden = false;
     if (!trips.length) { listBox.innerHTML = ""; return; }
     listBox.innerHTML = trips.map(function (t, ti) {
       var f = bySlug(t.slug);

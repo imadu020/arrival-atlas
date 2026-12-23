@@ -4,7 +4,7 @@
    native = Native banner near result/tool, before FAQ.
    results = 300x250 at the results screen.
    page-bottom = 300x250 at page end.
-   One Native per page, every slot labelled from the start, no popunder,
+   One Native per page, label only on confirmed fill, no popunder,
    no social bar, no sticky. Empty slots render nothing. */
 window.ADS_CONFIG = {
   slots: {
@@ -15,47 +15,37 @@ window.ADS_CONFIG = {
   }
 };
 
-/* Loader (16 Dec fix, same as ImageTools): fills any .ad-slot whose
-   data-slot has a code.
-   - Slots load ONE AT A TIME. The banner units share the global
-     `atOptions`; injecting them together let the last unit's config
-     overwrite the others before their scripts ran, so at most one
-     banner format could show. Sequential loading keeps each config
-     with its script.
-   - The "Advertisement" label is in the HTML from the start, dashed
-     Figma-style border, reserved height per format.
-   - A slot with no visible ad content collapses at 9s; a blank iframe
-     counts as empty. Exactly one Advertisement label per slot.
-   - A slot hidden by CSS at this width (728px leaderboard on phones)
-     is not loaded at all - no invisible impressions. */
+/* Loader (lock 23 Dec 2026):
+   - No label/shell in HTML; CSS hides slots until this loader runs
+     (no-JS = no shell). "Advertisement" label added ONLY on confirmed fill.
+   - Sequential loading: banner units share global atOptions, so the queue
+     waits for each external script load/error before the next slot.
+     No timed queue-advance: a late script would read the next slot's
+     config. Stall guard (60s) abandons the queue and collapses the rest
+     rather than overwriting a pending config.
+   - Collapse clock starts AFTER the slot's scripts have run; generous
+     20s window. An iframe with real dimensions counts as filled
+     regardless of src; a blank/tiny iframe collapses after the window.
+   - A slot hidden at this width (728 on phones) is removed, never loaded. */
 (function () {
   var cfg = window.ADS_CONFIG;
   if (!cfg || !cfg.slots) return;
   function run() {
     var queue = Array.prototype.slice.call(document.querySelectorAll(".ad-slot"));
     function filled(el) {
-      /* Visible content only: a blank iframe (no src, about:blank, or a
-         collapsed/tiny frame) is an empty slot, not a fill. */
       var ok = false;
       el.querySelectorAll("iframe").forEach(function (f) {
-        var src = (f.getAttribute("src") || "").trim();
-        if (src && src !== "about:blank" && f.offsetWidth >= 50 && f.offsetHeight >= 50) ok = true;
+        if (f.offsetWidth >= 50 && f.offsetHeight >= 50) ok = true;
       });
-      if (!ok) {
-        el.querySelectorAll("img, ins, video").forEach(function (m) {
-          if (m.offsetWidth >= 50 && m.offsetHeight >= 50) ok = true;
-        });
-      }
-      if (!ok) {
-        el.querySelectorAll("[id^='container-']").forEach(function (c) {
-          if (c.childElementCount > 0 && c.offsetHeight >= 50) ok = true;
-        });
-      }
+      if (!ok) el.querySelectorAll("img, ins, video").forEach(function (m) {
+        if (m.offsetWidth >= 50 && m.offsetHeight >= 50) ok = true;
+      });
+      if (!ok) el.querySelectorAll("[id^='container-']").forEach(function (c) {
+        if (c.childElementCount > 0 && c.offsetHeight >= 50) ok = true;
+      });
       return ok;
     }
-    function oneLabel(el) {
-      /* Exactly one Advertisement label per slot, even if a stale cached
-         loader or the ad network added another. */
+    function addLabel(el) {
       var labels = el.querySelectorAll(".ad-label");
       for (var i = 1; i < labels.length; i++) labels[i].remove();
       if (!labels.length) {
@@ -65,8 +55,9 @@ window.ADS_CONFIG = {
         el.insertBefore(label, el.firstChild);
       }
     }
+    function rowOf(el) { return el.closest ? el.closest(".ad-row") : null; }
     function removeSlot(el) {
-      var row = el.closest ? el.closest(".ad-row") : null;
+      var row = rowOf(el);
       var end = el.closest ? el.closest(".ad-end") : null;
       el.remove();
       if (row) row.remove();
@@ -77,12 +68,13 @@ window.ADS_CONFIG = {
       var t = setInterval(function () {
         tries++;
         if (filled(el)) {
-          oneLabel(el);
-          el.classList.add("filled");
           clearInterval(t);
-        } else if (tries >= 18) {
-          /* 9s with no visible ad content (blank iframe counts empty):
-             collapse the slot so no empty dashed box is left behind. */
+          addLabel(el);
+          el.classList.remove("ad-loading");
+          el.classList.add("filled");
+          var row = rowOf(el);
+          if (row) row.style.visibility = "";
+        } else if (tries >= 40) { /* 20s after scripts ran */
           clearInterval(t);
           removeSlot(el);
         }
@@ -92,23 +84,20 @@ window.ADS_CONFIG = {
       var el = queue.shift();
       if (!el) return;
       var code = cfg.slots[el.getAttribute("data-slot")];
-      if (!code || getComputedStyle(el).display === "none") {
-        if (!code) removeSlot(el);
-        loadNext();
-        return;
-      }
-      oneLabel(el);
+      var hiddenHere = el.getAttribute("data-slot") === "page-top" &&
+        window.matchMedia && window.matchMedia("(max-width: 767px)").matches;
+      if (!code || hiddenHere) { removeSlot(el); loadNext(); return; }
+      el.classList.add("ad-loading");
+      var row = rowOf(el);
+      if (row) row.style.visibility = "hidden"; /* keep dimensions so fill detection works */
       var body = document.createElement("div");
       body.className = "ad-body";
       body.innerHTML = code;
       el.appendChild(body);
-      watch(el);
-      // Re-run scripts in order; wait for each external script to execute
-      // before touching the next slot, so `atOptions` is never clobbered.
       var scripts = Array.prototype.slice.call(body.querySelectorAll("script"));
       (function runScript() {
         var old = scripts.shift();
-        if (!old) { loadNext(); return; }
+        if (!old) { watch(el); loadNext(); return; }
         var s = document.createElement("script");
         for (var i = 0; i < old.attributes.length; i++) {
           s.setAttribute(old.attributes[i].name, old.attributes[i].value);
@@ -119,7 +108,14 @@ window.ADS_CONFIG = {
         if (s.src) {
           s.onload = advance;
           s.onerror = advance;
-          setTimeout(advance, 4000); /* never stall the queue */
+          setTimeout(function () {
+            if (!advanced) {
+              advanced = true;
+              removeSlot(el);
+              queue.forEach(removeSlot);
+              queue = [];
+            }
+          }, 60000);
         }
         old.replaceWith(s);
         if (!s.src) advance();
