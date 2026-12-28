@@ -8,7 +8,7 @@
    the next load; cache is only the offline fallback, matched exactly so
    ?v= cache-busting works). Images are cache-first. install calls
    skipWaiting and activate calls clients.claim. Bump VERSION per deploy. */
-var VERSION = "arrival-atlas-v9-logo23dec-v1";
+var VERSION = "arrival-atlas-v10-seo28dec";
 var SHELL = [
   "/",
   "/pack/",

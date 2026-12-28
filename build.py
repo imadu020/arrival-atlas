@@ -949,6 +949,7 @@ def footer(ads=True, show=True):
 </footer>
 <script src="/assets/js/menu.js?v={ASSET_V}" defer></script>
 {ads_script}
+<noscript><nav aria-label="Trip plans"><a href="/trips/southeast-asia/">Southeast Asia Arrival Cards: TDAC, MDAC, SGAC, Indonesia</a><a href="/trips/east-asia/">East Asia Arrival Cards: Japan, Korea, Taiwan, China</a><a href="/trips/south-asia-pacific/">India, Maldives, NZ Arrival Cards</a><a href="/trips/caribbean/">Caribbean Arrival Cards: Cuba, Jamaica, Aruba</a></nav></noscript>
 </body>
 </html>
 """
@@ -1466,7 +1467,7 @@ def page_compare():
 
 def page_official_links():
     title = "Arrival Card Official Sites by Country — Free, No Fee (2026)"
-    desc = f"Official arrival card sites by country: TDAC, MDAC, Singapore, Cuba, Aruba, Curaçao + {len(FORMS) - 6} more. Free government links and filing windows."
+    desc = f"Official arrival card websites for {len(FORMS)} countries: Thailand TDAC, Malaysia MDAC, Singapore SG Arrival Card + {len(FORMS) - 3} more. Free government links — avoid fee sites."
     half = (len(FORMS) + 1) // 2
     boxes1 = "".join(official_box(f, with_country=True) for f in FORMS[:half])
     boxes2 = "".join(official_box(f, with_country=True) for f in FORMS[half:])
@@ -1807,7 +1808,7 @@ def page_card_types():
 
 def page_transit():
     title = "Transit & Layover: Do You Need an Arrival Card?"
-    desc = "Changing planes? Airside transit, entering the country, or self-transfer — pick your country and transit type for the exact arrival-card verdict and official link."
+    desc = "Changing planes? Airside transit, entering the country, or self-transfer — pick country + transit type for the arrival-card verdict and official link."
     faq = [("Do transit passengers need an arrival card?", "Usually not if you stay airside without passing immigration. Clearing immigration — bags, hotel, self-transfer — makes you an arrival, and the form applies. Exemptions vary by country."),
            ("What is a self-transfer?", "Separate tickets where you collect bags and check in again. You pass immigration, so you file the arrival card like any arrival."),
            ("Where is the transit rule confirmed?", "On the official government site for your form — the verdict above links straight to it.")]
@@ -2690,6 +2691,7 @@ def llms_txt():
         lines.append(f'- [{f["country"]} — {f["full"]} ({f["name"]})]({BASE}/forms/{f["slug"]}/): '
                      f'{REQ_LABEL[f["req"]]}. Window: {f["window_text"]}. Official cost: {f["cost"]}. Official site: {f["official"]}')
     lines += ["", "## Tools", "",
+              f"- [All tools]({BASE}/tools/): when to file, scam checker, checklist, planners.",
               f"- [When to file]({BASE}/tools/when-to-file/): exact first filing day + calendar reminder.",
               f"- [Scam checker]({BASE}/tools/scam-checker/): test a website against official domains.",
               f"- [Trip checklist]({BASE}/tools/checklist/): printable multi-country filing schedule.",
@@ -2709,7 +2711,8 @@ def llms_txt():
               f"- [Departure, customs and health forms]({BASE}/departure-and-customs-forms/)",
               f"- [What changed]({BASE}/changes/): dated, sourced change log.",
               f"- [FAQ]({BASE}/faq/)", "",
-              "## Trip plans", ""]
+              "## Trip plans", "",
+              f"- [All trip plans]({BASE}/trips/): multi-country routes, forms in filing order.", ""]
     for t in TRIPS:
         lines.append(f'- [{t["name"]}]({BASE}/trips/{t["slug"]}/): {t["route"]} — forms in filing order.')
     lines += ["", "## About", "",

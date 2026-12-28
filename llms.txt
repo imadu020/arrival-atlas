@@ -40,6 +40,8 @@ Arrival Atlas is an independent guide, not a government. It never files a form f
 
 ## Tools
 
+- [All tools](https://arrival-atlas.pages.dev/tools/): when to file, scam checker, checklist, planners.
+
 - [When to file](https://arrival-atlas.pages.dev/tools/when-to-file/): exact first filing day + calendar reminder.
 - [Scam checker](https://arrival-atlas.pages.dev/tools/scam-checker/): test a website against official domains.
 - [Trip checklist](https://arrival-atlas.pages.dev/tools/checklist/): printable multi-country filing schedule.
@@ -63,6 +65,8 @@ Arrival Atlas is an independent guide, not a government. It never files a form f
 - [FAQ](https://arrival-atlas.pages.dev/faq/)
 
 ## Trip plans
+
+- [All trip plans](https://arrival-atlas.pages.dev/trips/): multi-country routes, forms in filing order.
 
 - [The Southeast Asia Loop](https://arrival-atlas.pages.dev/trips/southeast-asia/): Thailand · Malaysia · Singapore · Indonesia — forms in filing order.
 - [East Asia: Japan, Korea, Taiwan, China](https://arrival-atlas.pages.dev/trips/east-asia/): Japan · South Korea · Taiwan · China — forms in filing order.
